@@ -395,13 +395,13 @@ function updateTopicCount() {
 let hasGeolocated = false;
 let geolocationTimeout = null;
 
-const MAITLAND = [-32.75, 151.57];
+const BRISBANE = [-27.4705, 153.0260];
 const FALLBACK_ZOOM = 12;
 const USER_ZOOM = 14;
 
 function initialiseMap() {
     try {
-        // Create map WITHOUT a view — avoids rendering Maitland tiles before we know the user's location
+        // Create map WITHOUT a view — avoids rendering Brisbane tiles before we know the user's location
         map = L.map('map');
     } catch (err) {
         console.error('Leaflet map init failed:', err);
@@ -424,14 +424,14 @@ function initialiseMap() {
 
     if (!('geolocation' in navigator) || !secure) {
         console.warn('Geolocation unavailable — using default location.');
-        applyPosition(MAITLAND[0], MAITLAND[1], FALLBACK_ZOOM);
+        applyPosition(BRISBANE[0], BRISBANE[1], FALLBACK_ZOOM);
         return;
     }
 
-    // Hard fallback — if nothing succeeds within 3 s, load Maitland
+    // Hard fallback — if nothing succeeds within 3 s, load Brisbane
     geolocationTimeout = setTimeout(() => {
         console.log('Geolocation timed out — loading default location.');
-        applyPosition(MAITLAND[0], MAITLAND[1], FALLBACK_ZOOM);
+        applyPosition(BRISBANE[0], BRISBANE[1], FALLBACK_ZOOM);
     }, 3000);
 
     // First: try a quick look-up that accepts a cached position (instant on return visits)
@@ -455,7 +455,7 @@ function initialiseMap() {
                 },
                 (err) => {
                     console.warn('Geolocation error:', err.message);
-                    applyPosition(MAITLAND[0], MAITLAND[1], FALLBACK_ZOOM);
+                    applyPosition(BRISBANE[0], BRISBANE[1], FALLBACK_ZOOM);
                 },
                 { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
             );
