@@ -259,14 +259,21 @@ class EventbriteAPI:
                 parsed_event['venue_region'] = None
                 parsed_event['venue_postal_code'] = None
             
-            # Add latitude and longitude from mapping
+            # Coordinates: manual mapping wins (hand-corrected venues), otherwise use
+            # Eventbrite's own venue coordinates (venue names change, e.g.
+            # "Cessnock City Library" -> "Cessnock City Library, Vincent St").
+            parsed_event['latitude'] = None
+            parsed_event['longitude'] = None
             if venue_name and venue_name in VENUE_COORDINATES:
                 coords = VENUE_COORDINATES[venue_name]
                 parsed_event['latitude'] = coords['latitude']
                 parsed_event['longitude'] = coords['longitude']
-            else:
-                parsed_event['latitude'] = None
-                parsed_event['longitude'] = None
+            elif venue and isinstance(venue, dict):
+                try:
+                    parsed_event['latitude'] = float(venue.get('latitude'))
+                    parsed_event['longitude'] = float(venue.get('longitude'))
+                except (TypeError, ValueError):
+                    pass
             
             # Flatten ticket availability
             ticket_availability = event.get('ticket_availability')
