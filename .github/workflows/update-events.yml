@@ -8,25 +8,24 @@ on:
 jobs:
   update-events:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Trigger Supabase Edge Function
-        run: |
-          response=$(curl -s -w "\n%{http_code}" -X POST \
-            'https://mrcodrddkxvoszuwdaks.supabase.co/functions/v1/get-brisbane-events' \
-            -H 'Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}' \
-            -H 'Content-Type: application/json' \
-            --max-time 600)
-          
-          http_code=$(echo "$response" | tail -n1)
-          body=$(echo "$response" | head -n-1)
-          
-          echo "HTTP Status: $http_code"
-          echo "Response: $body"
-          
-          # Accept both 200 and 202 as success
-          if [ "$http_code" -ne 200 ] && [ "$http_code" -ne 202 ]; then
-            echo "Error: Function failed with status $http_code"
-            exit 1
-          fi
-          
-          echo "✅ Function triggered successfully"
+    - name: Checkout repository
+      uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+
+    - name: Install dependencies
+      run: |
+        pip install requests supabase
+
+    - name: Scrape Brisbane City Council kid-friendly events and upload to Supabase
+      env:
+        SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+        SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+      run: |
+        cd event_scrapers
+        python scrape_brisbane_events.py
