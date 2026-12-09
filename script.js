@@ -188,12 +188,17 @@ const sizeSliderConfig = {
     }
 };
 
+// CARTO basemaps require an API key (free tier): https://carto.com/basemaps/apikey
+// Note: this key is visible to anyone viewing the page source (normal for tile keys).
+const CARTO_API_KEY = 'cb1_5nhv_1_2542f7dc864c68fec8f3e9e2';
+const CARTO_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/attribution/">CARTO</a>';
+
 const baseLayers = {
-    "Greyscale": L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap contributors'
+    "Greyscale": L.tileLayer(`https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?key=${CARTO_API_KEY}`, {
+        attribution: CARTO_ATTRIBUTION
     }),
-    "Dark": L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        attribution: 'Map data: &copy; OpenStreetMap contributors, SRTM'
+    "Dark": L.tileLayer(`https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=${CARTO_API_KEY}`, {
+        attribution: CARTO_ATTRIBUTION
     }),
     "Street Map": L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors'
