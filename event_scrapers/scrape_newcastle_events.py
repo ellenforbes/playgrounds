@@ -7,6 +7,9 @@ from typing import List, Dict
 import re
 import os
 from supabase import create_client, Client
+from scraper_guard import require_min_records, require_supabase_credentials
+
+MIN_EVENTS = 1  # fail the Action (and leave the table alone) if fewer are scraped
 
 # Venue mapping with coordinates
 VENUE_COORDINATES = {
@@ -212,6 +215,7 @@ class NewcastleEventsScraper:
         supabase: Client = create_client(supabase_url, supabase_key)
         columns = ['title', 'date', 'start_datetime', 'time', 'location', 'latitude', 'longitude', 'url']
         clean = [{k: e.get(k) for k in columns} for e in events if 'error' not in e]
+        require_min_records(clean, MIN_EVENTS, "Newcastle events")
         supabase.table(table).delete().neq('title', '').execute()
         supabase.table(table).insert(clean).execute()
         print(f"Uploaded {len(clean)} records to {table}")
@@ -226,7 +230,7 @@ def main():
     if supabase_url and supabase_key:
         scraper.upload_to_supabase(events, supabase_url, supabase_key)
     else:
-        print("⚠ Supabase credentials missing. Skipping upload.")
+        require_supabase_credentials()
 
 if __name__ == "__main__":
     main()

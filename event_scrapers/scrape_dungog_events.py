@@ -10,6 +10,9 @@ import os
 import time
 from datetime import datetime
 from supabase import create_client, Client
+from scraper_guard import require_min_records, require_supabase_credentials
+
+MIN_EVENTS = 1  # fail the Action (and leave the table alone) if fewer are scraped
 
 class DungogEventsScraper:
     def __init__(self):
@@ -332,6 +335,8 @@ class DungogEventsScraper:
                 }
                 clean.append({k: mapped_event.get(k) for k in columns})
         
+        require_min_records(clean, MIN_EVENTS, "Dungog events")
+
         # Delete all existing records
         supabase.table(table).delete().neq('title', '').execute()
         
@@ -354,7 +359,7 @@ def main():
     if supabase_url and supabase_key:
         scraper.upload_to_supabase(events, supabase_url, supabase_key)
     else:
-        print("⚠ Supabase credentials missing. Skipping upload.")
+        require_supabase_credentials()
     
     print("\n" + "=" * 60)
     print("SCRAPING COMPLETE")

@@ -5,6 +5,9 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException, NoSuchElementException
 from selenium.webdriver.chrome.options import Options
 from supabase import create_client, Client
+from scraper_guard import require_min_records, require_supabase_credentials
+
+MIN_EVENTS = 1  # fail the Action (and leave the table alone) if fewer are scraped
 import time
 import os
 import re
@@ -222,9 +225,7 @@ class PlaygroupScraper:
 
     def upload_to_supabase(self, supabase_url, supabase_key, table='playgroups_nsw'):
         """Upload events to Supabase"""
-        if not self.events:
-            print("No events to upload.")
-            return
+        require_min_records(self.events, MIN_EVENTS, "Playgroup NSW")
         
         try:
             supabase: Client = create_client(supabase_url, supabase_key)

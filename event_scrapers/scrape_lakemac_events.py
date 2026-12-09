@@ -7,6 +7,9 @@ from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.chrome.options import Options
 from bs4 import BeautifulSoup
 from supabase import create_client, Client
+from scraper_guard import require_min_records, require_supabase_credentials
+
+MIN_EVENTS = 1  # fail the Action (and leave the table alone) if fewer are scraped
 import json
 import time
 from datetime import datetime, timedelta
@@ -935,9 +938,7 @@ class LakeMacSeleniumScraper:
     
     def upload_to_supabase(self, events, supabase_url, supabase_key, table='events_lakemac'):
         """Upload events to Supabase"""
-        if not events:
-            print("No events to upload.")
-            return
+        require_min_records(events, MIN_EVENTS, "Lake Macquarie events")
         supabase: Client = create_client(supabase_url, supabase_key)
         columns = ['name', 'url', 'readable_date', 'start_date', 'location', 'latitude', 'longitude']
         clean = [{k: e.get(k) for k in columns} for e in events if 'error' not in e]
@@ -996,9 +997,7 @@ def main():
     supabase_url = os.getenv('SUPABASE_URL')
     supabase_key = os.getenv('SUPABASE_KEY')
     
-    if not supabase_url or not supabase_key:
-        print("ERROR: SUPABASE_URL and SUPABASE_KEY environment variables must be set")
-        return None
+    supabase_url, supabase_key = require_supabase_credentials()
     
     with LakeMacSeleniumScraper(headless=True) as scraper:
         events = scraper.get_all_events(wait_time=10, scroll_pages=3)
@@ -1008,8 +1007,7 @@ def main():
             scraper.print_events(events)
             scraper.upload_to_supabase(events, supabase_url, supabase_key)
         else:
-            print("\n✗ No family/kids events found with valid details.")
-            print("⚠ Supabase credentials missing or no events scraped.")
+            require_min_records(events, MIN_EVENTS, "Lake Macquarie events")
     
     return events
 

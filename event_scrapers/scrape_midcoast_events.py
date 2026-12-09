@@ -11,6 +11,9 @@ import time
 import re
 import os
 from supabase import create_client, Client
+from scraper_guard import require_min_records, require_supabase_credentials
+
+MIN_EVENTS = 1  # fail the Action (and leave the table alone) if fewer are scraped
 
 # Venue coordinates
 VENUE_COORDINATES = {
@@ -153,9 +156,7 @@ class SeleniumLibraryScraper:
                 e['longitude'] = None
 
     def upload_to_supabase(self, supabase_url, supabase_key, table='events_midcoast'):
-        if not self.events:
-            print("No events to upload.")
-            return
+        require_min_records(self.events, MIN_EVENTS, "MidCoast events")
 
         supabase: Client = create_client(supabase_url, supabase_key)
         columns = ['title', 'date', 'time', 'start_datetime', 'location', 'url', 'latitude', 'longitude']
@@ -177,7 +178,7 @@ def main():
     if supabase_url and supabase_key:
         scraper.upload_to_supabase(supabase_url, supabase_key)
     else:
-        print("⚠ Supabase credentials missing. Skipping upload.")
+        require_supabase_credentials()
 
     scraper.driver.quit()
 

@@ -4,6 +4,9 @@ from datetime import datetime
 import os
 import time
 from supabase import create_client, Client
+from scraper_guard import require_min_records, require_supabase_credentials
+
+MIN_EVENTS = 1  # fail the Action (and leave the table alone) if fewer are scraped
 
 def extract_event_details(event_url):
     """
@@ -191,9 +194,7 @@ def upload_to_supabase(events, supabase_url, supabase_key, table='events_muswell
     """
     Upload events to Supabase
     """
-    if not events:
-        print("No events to upload.")
-        return
+    require_min_records(events, MIN_EVENTS, "Muswellbrook events")
     
     supabase: Client = create_client(supabase_url, supabase_key)
     
@@ -220,9 +221,7 @@ def main():
     supabase_url = os.environ.get('SUPABASE_URL')
     supabase_key = os.environ.get('SUPABASE_KEY')
     
-    if not supabase_url or not supabase_key:
-        print("Error: SUPABASE_URL and SUPABASE_KEY environment variables must be set")
-        return
+    require_supabase_credentials()
     
     # Scrape events
     events = scrape_muswellbrook_library_events()
@@ -234,7 +233,7 @@ def main():
         # Upload to Supabase
         upload_to_supabase(events, supabase_url, supabase_key)
     else:
-        print("No matching events found.")
+        require_min_records(events, MIN_EVENTS, "Muswellbrook events")
 
 if __name__ == "__main__":
     main()

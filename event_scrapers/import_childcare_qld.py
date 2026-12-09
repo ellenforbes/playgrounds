@@ -23,6 +23,9 @@ import urllib.request
 import urllib.parse
 from datetime import datetime
 from supabase import create_client, Client
+from scraper_guard import require_min_records
+
+MIN_ROWS = 100  # fail the Action (and leave the table alone) if fewer rows are loaded
 
 # ── Config ────────────────────────────────────────────────────────────────────
 
@@ -159,6 +162,7 @@ def save_geocode_cache(supabase: Client, new_entries: list):
 
 def insert_childcare(supabase: Client, rows: list):
     """Truncate table then insert all rows in batches."""
+    require_min_records(rows, MIN_ROWS, "QLD childcare services")
     print(f"\nTruncating {TABLE_CHILDCARE}...")
     supabase.table(TABLE_CHILDCARE).delete().neq('id', 0).execute()
 

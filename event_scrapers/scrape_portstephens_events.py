@@ -4,6 +4,9 @@ from datetime import datetime, timedelta
 import re
 import os
 from supabase import create_client, Client
+from scraper_guard import require_min_records, require_supabase_credentials
+
+MIN_EVENTS = 1  # fail the Action (and leave the table alone) if fewer are scraped
 
 # School term dates for NSW
 SCHOOL_TERM_DATES = {
@@ -281,9 +284,7 @@ def scrape_portstephens_library_events():
 
 def upload_to_supabase(events, supabase_url, supabase_key, table='events_portstephens'):
     """Upload events to Supabase"""
-    if not events:
-        print("No events to upload.")
-        return
+    require_min_records(events, MIN_EVENTS, "Port Stephens events")
 
     supabase: Client = create_client(supabase_url, supabase_key)
     columns = ['title', 'description', 'datetime', 'location', 'url', 'latitude', 'longitude']
@@ -326,9 +327,9 @@ def main():
         if supabase_url and supabase_key:
             upload_to_supabase(events, supabase_url, supabase_key)
         else:
-            print("⚠ Supabase credentials missing. Skipping upload.")
+            require_supabase_credentials()
     else:
-        print("No upcoming events found in the next month.")
+        require_min_records(events, MIN_EVENTS, "Port Stephens events")
 
 if __name__ == "__main__":
     main()
