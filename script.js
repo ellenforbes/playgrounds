@@ -1196,7 +1196,7 @@ function filterEvents() {
     const selTypes        = Array.from(document.querySelectorAll('.event-type-cb:checked')).map(cb => cb.value);
 
     const today = new Date(); today.setHours(0, 0, 0, 0);
-    const fromDate = dateFrom ? new Date(dateFrom) : null;
+    const fromDate = dateFrom ? new Date(dateFrom + 'T00:00:00') : null;  // local midnight, not UTC
     const toDate   = dateTo   ? new Date(dateTo + 'T23:59:59') : null;
 
     eventsClusterGroup.clearLayers();
@@ -1207,8 +1207,9 @@ function filterEvents() {
         // Future-only gate
         if (futureOnly && eventDate && eventDate < today) return;
 
-        // Date-from gate
-        if (fromDate && eventDate && eventDate < fromDate) return;
+        // Date-from gate: compare the end time so ongoing events (e.g. exhibitions) still show
+        const eventEnd = event.end_datetime ? new Date(event.end_datetime) : eventDate;
+        if (fromDate && eventEnd && eventEnd < fromDate) return;
 
         // Date-to gate
         if (toDate && eventDate && eventDate > toDate) return;
@@ -1390,14 +1391,28 @@ function createEventPopupContent(event) {
     `;
 }
 
-function addEventsToMap() {
-    if (!eventsData?.length) return;
-    eventsClusterGroup.clearLayers();
-    eventsData.forEach(event => {
-        if (event.latitude != null && event.longitude != null) {
-            eventsClusterGroup.addLayer(createEventMarker(event));
-        }
-    });
+const EVENTS_DEFAULT_DAYS = 8;   // today + 7 days
+const EVENTS_MAX_DAYS_AHEAD = 28;
+
+// YYYY-MM-DD in the viewer's local time (toISOString would use UTC and be a day behind in the morning)
+function toLocalDateString(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+}
+
+function setDefaultEventDates() {
+    const fromInput = document.getElementById('filterEventsDateFrom');
+    const toInput   = document.getElementById('filterEventsDateTo');
+    if (!fromInput || !toInput) return;
+
+    const today = new Date();
+    const addDays = n => { const d = new Date(today); d.setDate(d.getDate() + n); return toLocalDateString(d); };
+
+    fromInput.value = toLocalDateString(today);
+    toInput.value   = addDays(EVENTS_DEFAULT_DAYS - 1);
+    fromInput.max   = toInput.max = addDays(EVENTS_MAX_DAYS_AHEAD);
 }
 
 function createEventClusterIcon(cluster) {
@@ -1421,7 +1436,8 @@ async function loadEventsData() {
         eventsData = result.data;
         console.log(`✅ Loaded ${eventsData.length} events`);
         if (eventsData.length) {
-            addEventsToMap();
+            setDefaultEventDates();
+            filterEvents();
         }
     } catch (err) {
         console.error('Failed to load events data:', err);
