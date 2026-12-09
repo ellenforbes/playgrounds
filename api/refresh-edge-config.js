@@ -23,10 +23,10 @@ module.exports = async (req, res) => {
   
   const supabase = createClient(supabaseUrl, supabaseKey);
   
-  // Authentication
-  const { secret } = req.query;
-  
-  if (secret !== process.env.REFRESH_SECRET) {
+  // Authentication: Vercel Cron sends "Authorization: Bearer <CRON_SECRET>"
+  // when the CRON_SECRET environment variable is set on the project.
+  const cronSecret = process.env.CRON_SECRET;
+  if (!cronSecret || req.headers.authorization !== `Bearer ${cronSecret}`) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
   
