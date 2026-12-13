@@ -210,6 +210,29 @@ ORGANIZER_IDS = [
     "5988656189",    # Vapiano (Pizza Kids classes)
 ]
 
+# Council-run organisers: their events show as "Council Events" on the map
+# (display_category 'council'). Everything else is 'other', the table's default.
+# State-run venues (QAGOMA, State Library of Queensland) are not councils.
+COUNCIL_ORGANIZER_IDS = {
+    "17689152323",   # Cessnock City Library
+    "72168255123",   # Singleton City Library
+    "7802857319",    # Lake Mac Arts and Culture
+    "55557266483",   # Children and Family Planner Lake Mac
+    "32507525885",   # MidCoast Libraries and Culture
+    "107190148231",  # Port Stephens Libraries
+    "65102065633",   # Gold Coast Libraries
+    "82549136163",   # LoganARTS
+    "104725898391",  # Living Museum of Logan
+    "105438723481",  # Logan Art Gallery
+    "6212723759",    # Museum of Brisbane
+    "19935351418",   # Brisbane City Council
+    "8236826990",    # Cycling Brisbane
+    "13649190170",   # NaturallyGC - City of Gold Coast
+    "34999230573",   # Active & Healthy - City of Gold Coast
+    "17791334627",   # City of Gold Coast - Active Travel
+    "19755199118",   # Sunshine Coast Council
+}
+
 # Initialize Eventbrite API client
 class EventbriteAPI:
     def __init__(self, api_token):
@@ -304,9 +327,11 @@ class EventbriteAPI:
                 'currency': event.get('currency', 'AUD'),
                 'online_event': event.get('online_event', False),
                 'capacity': event.get('capacity'),
-                'is_free': event.get('is_free', False)
+                'is_free': event.get('is_free', False),
+                # Map category filter: council-run organisers vs everything else
+                'display_category': 'council' if str(event.get('organizer_id')) in COUNCIL_ORGANIZER_IDS else 'other',
             }
-            
+
             # Flatten venue information
             venue = event.get('venue')
             venue_name = None
