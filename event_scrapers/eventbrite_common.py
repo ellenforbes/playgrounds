@@ -275,7 +275,10 @@ class EventbriteAPI:
             if filter_keywords:
                 all_events = self._filter_by_keywords(all_events, filter_keywords)
             
-            return self._parse_events_flat(all_events)
+            # Category comes from the organiser we asked for, not from the event
+            # payload (its organizer_id didn't match in practice)
+            category = 'council' if str(organizer_id) in COUNCIL_ORGANIZER_IDS else 'other'
+            return self._parse_events_flat(all_events, display_category=category)
             
         except requests.exceptions.HTTPError as e:
             if response.status_code == 401:
@@ -307,7 +310,7 @@ class EventbriteAPI:
         return filtered
 
     # Parse raw API events into FLATTENED format for Supabase
-    def _parse_events_flat(self, raw_events):
+    def _parse_events_flat(self, raw_events, display_category='other'):
         parsed_events = []
         
         for event in raw_events:
@@ -329,7 +332,7 @@ class EventbriteAPI:
                 'capacity': event.get('capacity'),
                 'is_free': event.get('is_free', False),
                 # Map category filter: council-run organisers vs everything else
-                'display_category': 'council' if str(event.get('organizer_id')) in COUNCIL_ORGANIZER_IDS else 'other',
+                'display_category': display_category,
             }
 
             # Flatten venue information

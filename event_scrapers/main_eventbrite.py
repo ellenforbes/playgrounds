@@ -25,7 +25,8 @@ def main():
         print(f"      [{i}/{len(ORGANIZER_IDS)}] Fetching organizer {organizer_id}...", end=' ')
         events = api.get_organizer_events(organizer_id, status='live', filter_keywords=FAMILY_KEYWORDS)
         all_events.extend(events)
-        print(f"✓ {len(events)} family events")
+        category = events[0].get('display_category') if events else '-'
+        print(f"✓ {len(events)} family events (category: {category})")
     
     # Clean up past events from database
     delete_past_events()
