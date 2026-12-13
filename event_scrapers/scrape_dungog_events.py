@@ -11,13 +11,22 @@ import time
 from datetime import datetime
 from supabase import create_client, Client
 from scraper_guard import require_min_records, require_supabase_credentials
+from nsw_school_terms import weekly_term_dates
 
 MIN_EVENTS = 1  # fail the Action (and leave the table alone) if fewer are scraped
+
+LIBRARY_LOCATION = {
+    'location': 'Dungog Shire Library',
+    'latitude': -32.4034728,
+    'longitude': 151.7561613,
+}
+WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
 
 class DungogEventsScraper:
     def __init__(self):
         self.base_url = "https://www.dungog.nsw.gov.au"
         self.home_url = f"{self.base_url}/Home"
+        self.childrens_programs_url = f"{self.base_url}/Community/Library-Home/Childrens-Programs"
         self.keywords = [
             'family', 'toddler', 'babies', 'baby', 'bubs', 'bubba', 
             'mummabubba', 'kids', 'teen', 'art starter', 'art play', 
@@ -26,7 +35,10 @@ class DungogEventsScraper:
             'playgroup', 'rock', 'rhyme', 'story stomp', 'little ones', 'story time'
         ]
         self.driver = None
-        
+        # Set when the council site explicitly says there are no upcoming events,
+        # so an empty result is genuine rather than a sign the page layout changed
+        self.site_reports_no_events = False
+
     def setup_driver(self):
         """Setup Selenium WebDriver with Chrome options"""
         chrome_options = Options()
@@ -79,6 +91,15 @@ class DungogEventsScraper:
             print("Could not find events panel")
             return []
         
+        # The panel shows "No results found" (and data-total-results="0") when the
+        # council has no upcoming events listed - that's a real empty result
+        listing = events_panel.find(attrs={'data-total-results': True})
+        no_items = events_panel.find('p', class_='no-item-text')
+        if no_items or (listing and listing.get('data-total-results') == '0'):
+            print("Council website reports no upcoming events ('No results found')")
+            self.site_reports_no_events = True
+            return []
+
         # Find all event items
         event_items = events_panel.find_all('div', class_='col-xs-12')
         print(f"Found {len(event_items)} total events")
@@ -232,6 +253,58 @@ class DungogEventsScraper:
             print(f"  Error scraping {event_url}: {e}")
             return {}
     
+    def scrape_storytime(self):
+        """
+        Storytime is a regular library program that isn't in the events listing.
+        Read its schedule from the Children's Programs page, e.g. "every Wednesday
+        morning at 10:30 am (excluding School Holidays)", and expand it into dated
+        events. Exits with an error if the sentence can't be found, as that means
+        the page has changed.
+        """
+        print(f"\nFetching Storytime schedule: {self.childrens_programs_url}")
+        self.driver.get(self.childrens_programs_url)
+        try:
+            WebDriverWait(self.driver, 15).until(
+                EC.presence_of_element_located((By.ID, "main-content"))
+            )
+        except Exception as e:
+            print(f"Error waiting for Children's Programs page: {e}")
+
+        soup = BeautifulSoup(self.driver.page_source, 'html.parser')
+        content = soup.find(id='main-content')
+        text = content.get_text(' ', strip=True) if content else ''
+
+        sentence = next((s for s in re.split(r'(?<=\.)\s+', text) if 'storytime' in s.lower()), '')
+        match = re.search(
+            r'every\s+(' + '|'.join(WEEKDAYS) + r')\b.*?(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)',
+            sentence, re.I)
+        if not match:
+            require_min_records([], 1, "Dungog Storytime schedule (Children's Programs page)")
+
+        weekday = WEEKDAYS.index(match.group(1).lower())
+        hour = int(match.group(2)) % 12 + (12 if match.group(4).lower() == 'pm' else 0)
+        minute = int(match.group(3) or 0)
+        term_only = 'school holiday' in sentence.lower() or 'term' in sentence.lower()
+        print(f"  Storytime: every {WEEKDAYS[weekday].title()} at {hour:02d}:{minute:02d}"
+              f"{' (school terms only)' if term_only else ''}")
+        if not term_only:
+            require_min_records([], 1, "Dungog Storytime schedule (expected 'excluding School Holidays')")
+
+        events = []
+        for when in weekly_term_dates(weekday, hour, minute):
+            events.append({
+                'title': 'Storytime',
+                'description': sentence,
+                'url': self.childrens_programs_url,
+                'event_date_text': when.strftime('%A, %d %B %Y | %I:%M %p'),
+                'event_datetime': when.isoformat(),
+                **LIBRARY_LOCATION,
+            })
+            print(f"  ✓ Storytime on {when:%Y-%m-%d %H:%M}")
+        if not events:
+            print("  No Storytime sessions in the next month (school holidays)")
+        return events
+
     def parse_datetime(self, date_text):
         """Parse datetime from various date formats"""
         # Remove "Next date:" prefix if present
@@ -308,7 +381,10 @@ class DungogEventsScraper:
                     event.update(details)
                     event.pop('all_dates', None)
                     expanded_events.append(event)
-            
+
+            # Regular library Storytime (not in the council events listing)
+            expanded_events.extend(self.scrape_storytime())
+
             return expanded_events
             
         finally:
@@ -335,9 +411,11 @@ class DungogEventsScraper:
                 }
                 clean.append({k: mapped_event.get(k) for k in columns})
         
-        require_min_records(clean, MIN_EVENTS, "Dungog events")
+        if clean or not self.site_reports_no_events:
+            require_min_records(clean, MIN_EVENTS, "Dungog events")
 
-        # Delete all existing records
+        # Delete all existing records (also when the council lists no events,
+        # so old events don't linger on the map)
         supabase.table(table).delete().neq('title', '').execute()
         
         # Insert new records
