@@ -1,6 +1,5 @@
 from selenium import webdriver
 from selenium.webdriver.common.by import By
-from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
@@ -25,6 +24,9 @@ VENUE_COORDINATES = {
     'Harrington Library': {'latitude': -31.881619, 'longitude': 152.6611122},
     'Stroud Library': {'latitude': -32.4044259, 'longitude': 151.9642841},
     'Gloucester Library': {'latitude': -32.0073153, 'longitude': 151.9562654},
+    'Bulahdelah Library': {'latitude': -32.4116091, 'longitude': 152.2086421},
+    # Off-site holiday events; the site gives this exact name as the location
+    'Taree Old Bar Surf Lifesaving Club': {'latitude': -31.9707691, 'longitude': 152.5914007},
 }
 
 FAMILY_KEYWORDS = [
@@ -34,9 +36,20 @@ FAMILY_KEYWORDS = [
     'school holiday', 'playgroup', 'rock', 'rhyme', 'story stomp'
 ]
 
+BASE_URL = "https://library.midcoast.nsw.gov.au/Whats-on"
+# The What's on page became a landing page (Dec 2026): one-off events and
+# regular programs (Preschool Storytime, Baby Rhyme Time...) are listed separately
+LISTING_URLS = [
+    f"{BASE_URL}/Events",
+    f"{BASE_URL}/Regular-program",
+]
+MAX_PAGES = 20  # safety stop for the "Next" pagination
+
+
 class SeleniumLibraryScraper:
-    def __init__(self, base_url, filter_words=None, headless=True):
+    def __init__(self, base_url, filter_words=None, headless=True, listing_urls=None):
         self.base_url = base_url
+        self.listing_urls = listing_urls or [base_url]
         self.filter_words = [w.lower() for w in filter_words] if filter_words else []
         self.events = []
 
@@ -55,35 +68,71 @@ class SeleniumLibraryScraper:
         return any(word in title_lower for word in self.filter_words)
 
     def get_all_event_links(self):
-        print(f"Fetching page: {self.base_url}")
-        self.driver.get(self.base_url)
+        event_links = []
+        seen_urls = set()
+        for listing_url in self.listing_urls:
+            for link in self.get_listing_links(listing_url):
+                if link['url'] not in seen_urls:
+                    seen_urls.add(link['url'])
+                    event_links.append(link)
+        return event_links
 
-        try:
-            WebDriverWait(self.driver, 15).until(
-                EC.presence_of_all_elements_located((By.CSS_SELECTOR, "div.grid article"))
-            )
-        except TimeoutException:
-            print("⚠ Timeout waiting for events to load")
-            return []
-
-        articles = self.driver.find_elements(By.CSS_SELECTOR, "div.grid article")
-        print(f"Found {len(articles)} events on page")
+    def get_listing_links(self, listing_url):
+        """Collect matching event links from a listing, following its "Next" pages"""
+        print(f"Fetching page: {listing_url}")
+        self.driver.get(listing_url)
         event_links = []
 
-        for article in articles:
+        for page in range(1, MAX_PAGES + 1):
             try:
-                link_elem = article.find_element(By.TAG_NAME, 'a')
-                title_elem = link_elem.find_element(By.CSS_SELECTOR, 'h2.list-item-title')
-                title = title_elem.text.strip()
-                event_url = link_elem.get_attribute('href')
-                if not event_url.startswith('http'):
-                    event_url = urljoin(self.base_url, event_url)
+                WebDriverWait(self.driver, 15).until(
+                    EC.presence_of_all_elements_located((By.CSS_SELECTOR, "div.grid article"))
+                )
+            except TimeoutException:
+                print(f"⚠ Timeout waiting for events to load on {listing_url} (page {page})")
+                break
 
-                if self.contains_filter_word(title):
-                    event_links.append({'title': title, 'url': event_url})
-                    print(f"  ✓ {title}")
-            except Exception:
-                continue
+            articles = self.driver.find_elements(By.CSS_SELECTOR, "div.grid article")
+            print(f"Found {len(articles)} items on page {page}")
+
+            for article in articles:
+                try:
+                    link_elem = article.find_element(By.TAG_NAME, 'a')
+                    title_elem = link_elem.find_element(By.CSS_SELECTOR, 'h2.list-item-title')
+                    title = title_elem.text.strip()
+                    event_url = link_elem.get_attribute('href')
+                    if not event_url.startswith('http'):
+                        event_url = urljoin(listing_url, event_url)
+
+                    # Skip category pages such as Regular-program/Kids - they
+                    # list programs rather than having dates of their own
+                    if '/Regular-program/' in event_url:
+                        continue
+
+                    # Kids events from the library booking system are tagged
+                    # "Kids & Family" but often have titles like "Reptile Show"
+                    tags = [t.get_attribute('textContent') or '' for t in
+                            article.find_elements(By.CSS_SELECTOR, "p.tagged-as-list .text")]
+                    is_kids_tagged = any('Kids & Family' in t for t in tags)
+
+                    if is_kids_tagged or self.contains_filter_word(title):
+                        event_links.append({'title': title, 'url': event_url})
+                        print(f"  ✓ {title}")
+                except Exception:
+                    continue
+
+            next_links = [a for a in self.driver.find_elements(By.CSS_SELECTOR, "a.page-link.next")
+                          if a.is_displayed()]
+            if not next_links:
+                break
+            # "Next" loads the following page in place; wait for the old cards to go
+            self.driver.execute_script("arguments[0].click()", next_links[0])
+            try:
+                WebDriverWait(self.driver, 15).until(EC.staleness_of(articles[0]))
+            except TimeoutException:
+                print(f"⚠ Page {page + 1} of {listing_url} did not load")
+                break
+
         return event_links
 
     def parse_date_from_li(self, li):
@@ -125,7 +174,34 @@ class SeleniumLibraryScraper:
                         })
             except Exception:
                 continue
+
+        # One-off events (Whats-on/Events -> /Spydus/... pages) have a single
+        # location: a "Location" heading followed by the town, e.g. "WINGHAM"
+        if not location_items:
+            location = self.get_single_location()
+            for date_li in self.driver.find_elements(By.CSS_SELECTOR, 'ul.future-events-list li.multi-date-item'):
+                parsed = self.parse_date_from_li(date_li)
+                if parsed and parsed['datetime_obj'] >= today:
+                    dt_obj = parsed['datetime_obj']
+                    all_instances.append({
+                        'title': event_title,
+                        'url': event_url,
+                        'location': location,
+                        'date': parsed['date_str'],
+                        'time': parsed['time_str'],
+                        'start_datetime': f"{dt_obj.strftime('%Y-%m-%d')}T{parsed['time_str']}"
+                    })
         return all_instances
+
+    def get_single_location(self):
+        """Read the town under the "Location" heading and map it to a branch name"""
+        for heading in self.driver.find_elements(By.CSS_SELECTOR, 'h2.sub-title'):
+            if heading.text.strip().lower() == 'location':
+                town = heading.find_element(By.XPATH, 'following-sibling::p[1]').text.strip()
+                town = re.split(r',', town)[0].strip()
+                library = f"{town.title()} Library"
+                return library if library in VENUE_COORDINATES else town
+        return None
 
     def scrape_all(self, delay=1.5):
         links = self.get_all_event_links()
@@ -168,8 +244,7 @@ class SeleniumLibraryScraper:
 
 
 def main():
-    BASE_URL = "https://library.midcoast.nsw.gov.au/Whats-on"
-    scraper = SeleniumLibraryScraper(BASE_URL, filter_words=FAMILY_KEYWORDS)
+    scraper = SeleniumLibraryScraper(BASE_URL, filter_words=FAMILY_KEYWORDS, listing_urls=LISTING_URLS)
     scraper.scrape_all()
     scraper.add_coordinates()
 
