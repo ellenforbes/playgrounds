@@ -14,39 +14,8 @@ from scraper_guard import require_min_records, require_supabase_credentials
 MIN_EVENTS = 1  # fail the Action (and leave the table alone) if fewer are scraped
 import time
 
-# School term dates for NSW
-SCHOOL_TERM_DATES = {
-    2025: {
-        "terms": {
-            "eastern_nsw": [
-                ("Term 1", "2025-02-06", "2025-04-11"),
-                ("Term 2", "2025-04-30", "2025-07-04"),
-                ("Term 3", "2025-07-22", "2025-09-26"),
-                ("Term 4", "2025-10-14", "2025-12-19"),
-            ]
-        }
-    },
-    2026: {
-        "terms": {
-            "eastern_nsw": [
-                ("Term 1", "2026-01-27", "2026-04-02"),
-                ("Term 2", "2026-04-20", "2026-07-03"),
-                ("Term 3", "2026-07-20", "2026-09-25"),
-                ("Term 4", "2026-10-12", "2026-12-17"),
-            ]
-        }
-    },
-    2027: {
-        "terms": {
-            "eastern_nsw": [
-                ("Term 1", "2027-01-28", "2027-04-09"),
-                ("Term 2", "2027-04-26", "2027-07-02"),
-                ("Term 3", "2027-07-19", "2027-09-24"),
-                ("Term 4", "2027-10-11", "2027-12-20"),
-            ]
-        }
-    }
-}
+# NSW school term dates are shared across scrapers (see nsw_school_terms.py)
+from nsw_school_terms import SCHOOL_TERM_DATES
 
 # Branch coordinates
 BRANCH_COORDINATES = {

@@ -17,39 +17,8 @@ from urllib.parse import urljoin
 import re
 
 
-# NSW School Term Dates - UPDATED with 2027
-SCHOOL_TERM_DATES = {
-    2025: {
-        "terms": {
-            "eastern_nsw": [
-                ("Term 1", "2025-02-06", "2025-04-11"),
-                ("Term 2", "2025-04-30", "2025-07-04"),
-                ("Term 3", "2025-07-22", "2025-09-26"),
-                ("Term 4", "2025-10-14", "2025-12-19"),
-            ]
-        }
-    },
-    2026: {
-        "terms": {
-            "eastern_nsw": [
-                ("Term 1", "2026-01-27", "2026-04-02"),
-                ("Term 2", "2026-04-20", "2026-07-03"),
-                ("Term 3", "2026-07-20", "2026-09-25"),
-                ("Term 4", "2026-10-12", "2026-12-17"),
-            ]
-        }
-    },
-    2027: {
-        "terms": {
-            "eastern_nsw": [
-                ("Term 1", "2027-01-28", "2027-04-09"),
-                ("Term 2", "2027-04-26", "2027-07-02"),
-                ("Term 3", "2027-07-19", "2027-09-24"),
-                ("Term 4", "2027-10-11", "2027-12-20"),
-            ]
-        }
-    }
-}
+# NSW school term dates are shared across scrapers (see nsw_school_terms.py)
+from nsw_school_terms import SCHOOL_TERM_DATES
 
 
 
@@ -897,10 +866,8 @@ class LakeMacSeleniumScraper:
         # Get all term dates for current and next years
         occurrences = []
         
-        for year in [2025, 2026, 2027]:
-            if year not in SCHOOL_TERM_DATES:
-                continue
-            
+        for year in sorted(SCHOOL_TERM_DATES):
+
             terms = SCHOOL_TERM_DATES[year]["terms"]["eastern_nsw"]
             
             for term_name, start_str, end_str in terms:
