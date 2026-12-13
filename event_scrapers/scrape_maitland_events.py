@@ -1,18 +1,14 @@
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 from bs4 import BeautifulSoup
-import re
+import html
 import os
 from datetime import datetime, timedelta
-from selenium import webdriver
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.chrome.options import Options
 from supabase import create_client, Client
 from scraper_guard import require_min_records, require_supabase_credentials
 
 MIN_EVENTS = 1  # fail the Action (and leave the table alone) if fewer are scraped
-import time
 
 # NSW school term dates are shared across scrapers (see nsw_school_terms.py)
 from nsw_school_terms import SCHOOL_TERM_DATES
@@ -26,40 +22,24 @@ BRANCH_COORDINATES = {
 }
 
 class CombinedMaitlandLibraryScraper:
-    def __init__(self, use_selenium=True):
+    def __init__(self):
         self.base_url = "https://www.maitlandlibrary.com.au"
         self.api_url = "https://maitlandapi.wpengine.com/wp-json/wp/v2/event?share_entity=1012&per_page=100&page=1&product_type=1184"
         self.session = requests.Session()
         self.session.headers.update({
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,application/json;q=0.8,*/*;q=0.7',
+            'Accept-Language': 'en-AU,en;q=0.9',
         })
+        # The library site sometimes drops the connection ("Remote end closed
+        # connection without response") - retry those and 429/5xx with backoff
+        retries = Retry(total=4, connect=4, read=4, backoff_factor=3,
+                        status_forcelist=[429, 500, 502, 503, 504],
+                        allowed_methods=['GET'])
+        self.session.mount('https://', HTTPAdapter(max_retries=retries))
+        self.timeout = 30
         self.today = datetime.now()
         self.future_limit = self.today + timedelta(days=30)
-        self.use_selenium = use_selenium
-        self.driver = None
-        
-        if use_selenium:
-            self.setup_selenium()
-    
-    def setup_selenium(self):
-        """Setup Selenium WebDriver"""
-        chrome_options = Options()
-        chrome_options.add_argument('--headless')
-        chrome_options.add_argument('--no-sandbox')
-        chrome_options.add_argument('--disable-dev-shm-usage')
-        chrome_options.add_argument('--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36')
-        
-        try:
-            self.driver = webdriver.Chrome(options=chrome_options)
-            print("✓ Selenium WebDriver initialized")
-        except Exception as e:
-            print(f"⚠ Could not initialize Selenium: {e}")
-            self.use_selenium = False
-    
-    def close_selenium(self):
-        """Close Selenium WebDriver"""
-        if self.driver:
-            self.driver.quit()
     
     def get_term_dates_for_day(self, day_of_week):
         """Get all future dates for a specific day of week within term times"""
@@ -134,8 +114,14 @@ class CombinedMaitlandLibraryScraper:
     def scrape_recurring_page(self, url, default_event_name=None):
         """Scrape pages with recurring events (storytime, baby bounce, lego club)"""
         print(f"\nScraping recurring events: {url}")
-        response = self.session.get(url)
-        response.raise_for_status()
+        try:
+            response = self.session.get(url, timeout=self.timeout)
+            response.raise_for_status()
+        except requests.RequestException as e:
+            # Keep going with the other pages; the minimum-count guard still
+            # stops the upload if nothing at all could be scraped
+            print(f"  ⚠ Could not fetch {url} after retries: {e}")
+            return []
         
         soup = BeautifulSoup(response.content, 'html.parser')
         events = []
@@ -262,10 +248,10 @@ class CombinedMaitlandLibraryScraper:
     
     def scrape_school_holiday_events(self):
         """Scrape school holiday events from API"""
-        print(f"\nScraping school holiday events from API...")
+        print("\nScraping school holiday events from API...")
         
         try:
-            response = self.session.get(self.api_url)
+            response = self.session.get(self.api_url, timeout=self.timeout)
             response.raise_for_status()
             api_events = response.json()
             
@@ -291,7 +277,7 @@ class CombinedMaitlandLibraryScraper:
                 location_name = loc.get("address", "")
                 
                 event = {
-                    "title": e["title"]["rendered"],
+                    "title": html.unescape(e["title"]["rendered"]),  # e.g. &#8211; -> –
                     "url": f"https://www.maitlandlibrary.com.au/event/{e.get('slug', '')}",
                     "location": location_name,
                     "latitude": loc.get("lat"),
@@ -319,35 +305,30 @@ class CombinedMaitlandLibraryScraper:
         
         all_events = []
         
-        try:
-            # 1. Scrape recurring term-time events
-            print("\n--- RECURRING TERM-TIME EVENTS ---")
-            
-            storytime_events = self.scrape_recurring_page(
-                f"{self.base_url}/whats-on/storytime"
-            )
-            all_events.extend(storytime_events)
-            
-            baby_bounce_events = self.scrape_recurring_page(
-                f"{self.base_url}/whats-on/baby-bounce",
-                default_event_name="Baby Bounce"
-            )
-            all_events.extend(baby_bounce_events)
-            
-            lego_events = self.scrape_recurring_page(
-                f"{self.base_url}/whats-on/lego-club",
-                default_event_name="Lego Club"
-            )
-            all_events.extend(lego_events)
-            
-            # 2. Scrape school holiday events from API
-            print("\n--- SCHOOL HOLIDAY EVENTS ---")
-            holiday_events = self.scrape_school_holiday_events()
-            all_events.extend(holiday_events)
-            
-        finally:
-            # Always close Selenium
-            self.close_selenium()
+        # 1. Scrape recurring term-time events
+        print("\n--- RECURRING TERM-TIME EVENTS ---")
+        
+        storytime_events = self.scrape_recurring_page(
+            f"{self.base_url}/whats-on/storytime"
+        )
+        all_events.extend(storytime_events)
+        
+        baby_bounce_events = self.scrape_recurring_page(
+            f"{self.base_url}/whats-on/baby-bounce",
+            default_event_name="Baby Bounce"
+        )
+        all_events.extend(baby_bounce_events)
+        
+        lego_events = self.scrape_recurring_page(
+            f"{self.base_url}/whats-on/lego-club",
+            default_event_name="Lego Club"
+        )
+        all_events.extend(lego_events)
+        
+        # 2. Scrape school holiday events from API
+        print("\n--- SCHOOL HOLIDAY EVENTS ---")
+        holiday_events = self.scrape_school_holiday_events()
+        all_events.extend(holiday_events)
         
         # Sort all events by datetime
         all_events.sort(key=lambda x: x['event_datetime'])
