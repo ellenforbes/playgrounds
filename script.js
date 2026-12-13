@@ -1194,6 +1194,9 @@ function filterEvents() {
     const dateTo          = document.getElementById('filterEventsDateTo')?.value;
     const selCategories   = Array.from(document.querySelectorAll('.event-category-cb:checked')).map(cb => cb.value);
     const selTypes        = Array.from(document.querySelectorAll('.event-type-cb:checked')).map(cb => cb.value);
+    // Free-text search: every word must appear somewhere (any order, not case sensitive)
+    const searchWords     = (document.getElementById('filterEventsSearch')?.value || '')
+                                .toLowerCase().split(/\s+/).filter(Boolean);
 
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const fromDate = dateFrom ? new Date(dateFrom + 'T00:00:00') : null;  // local midnight, not UTC
@@ -1223,12 +1226,31 @@ function filterEvents() {
             if (!types.some(t => selTypes.includes(t))) return;
         }
 
+        // Text search gate
+        if (searchWords.length) {
+            const text = eventSearchText(event);
+            if (!searchWords.every(w => text.includes(w))) return;
+        }
+
         if (event.latitude != null && event.longitude != null) {
             eventsClusterGroup.addLayer(createEventMarker(event));
         }
     });
 
     updateTopicCount();
+}
+
+// Lower-case title + description + location for the events text search.
+// Descriptions can contain HTML, so tags are stripped. Cached on the event.
+function eventSearchText(event) {
+    if (event._searchText === undefined) {
+        event._searchText = [event.subject, event.description, event.location]
+            .filter(Boolean)
+            .join(' ')
+            .replace(/<[^>]*>/g, ' ')
+            .toLowerCase();
+    }
+    return event._searchText;
 }
 
 // Parse the formatteddatetime string — handles common AU formats
