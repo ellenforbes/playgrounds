@@ -1,5 +1,5 @@
 import os
-from fetch_cessnock import EventbriteAPI, ORGANIZER_IDS, FAMILY_KEYWORDS
+from eventbrite_common import EventbriteAPI, ORGANIZER_IDS, FAMILY_KEYWORDS
 from push_to_sb_cessnock import push_events_to_supabase
 from push_to_sb_cessnock import delete_past_events
 

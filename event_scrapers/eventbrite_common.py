@@ -1,6 +1,15 @@
+"""
+Shared Eventbrite code for all regions (Hunter, Brisbane, Gold Coast, Sunshine Coast...):
+the organiser list, family keyword filter, venue coordinate overrides and API client.
+
+Used by main_eventbrite.py (the "Fetch Eventbrite API Events" workflow) and
+discover_eventbrite_organisers.py. Run this file directly for a dry run that fetches
+events and prints counts per organiser without touching Supabase. (Formerly fetch_cessnock.py.)
+"""
+
 import requests
-import json
 import os
+import re
 from datetime import datetime
 
 # Venue mapping with coordinates
@@ -125,7 +134,29 @@ FAMILY_KEYWORDS = [
     'playgroup',
     'rock',
     'rhyme',
-    'story stomp'
+    'story stomp',
+    # Mum / baby / early-years events
+    'mums',
+    "mum's",
+    'mum &',
+    'mum and',
+    'motherhood',
+    'mothers group',
+    "mothers' group",
+    'newborn',
+    'pregnan',
+    'antenatal',
+    'prenatal',
+    'postnatal',
+    'sensory play',
+    'preschool',
+    'little ones',
+    'mini + me',
+    'mini me',
+    'junior',
+    'tween',
+    'kindy',
+    'after school',
 ]
 
 # All organizer IDs to fetch events from
@@ -144,7 +175,39 @@ ORGANIZER_IDS = [
     "109001559971",  # Lets Dilly Dally Nambour
     "107190148231",  # Port Stephens Libraries
     "55557266483",   # Children and Family Planner Lake Mac
-    "74588539343"    # Newcastle Birth Movement
+    "74588539343",   # Newcastle Birth Movement
+
+    # --- South East Queensland, added Dec 2026 from Eventbrite's Brisbane / Gold Coast /
+    # --- Sunshine Coast kids, baby, family and mums listings. FAMILY_KEYWORDS keeps only
+    # --- the family events from the councils and venues that also run adult events.
+    # Councils and public venues (mixed programs)
+    "19935351418",   # Brisbane City Council (environment centres, holiday activities)
+    "13649190170",   # NaturallyGC - City of Gold Coast (NaturallyGC Kids)
+    "34999230573",   # Active & Healthy - City of Gold Coast
+    "17791334627",   # City of Gold Coast - Active Travel (children's bike skills)
+    "8236826990",    # Cycling Brisbane (junior bike skills, Wheely Fun)
+    "19755199118",   # Sunshine Coast Council (TurtleCare hatchling club, holiday activities)
+    "105438723481",  # Logan Art Gallery (school holiday art cart)
+    "120649939827",  # Clem Jones Centre, Carina (free kids drawing classes)
+    "105943401671",  # Robina Town Centre (Story Rhyme Time, sensory play)
+    "38212487013",   # Yamanto Central (sensory play)
+    # Early learning, playgroups and mums & bubs
+    "33878632917",   # Goodstart Early Learning (sensory playgroups)
+    "105884482101",  # Bask Early Learning (Wonder Buddies playgroup)
+    "18444512086",   # Kidi Kingdom Child Care Centres (family events)
+    "105735264841",  # Full Circle Living (Mums & Bubs Yoga, Cooroy)
+    "10684476435",   # Laura Luck (Mums and Bubs Yoga, Everton Park)
+    "106630638891",  # Roxanne May (Wild Motherhood Circle, Grange)
+    "121769587882",  # Taylah Jordan (Mums & Bubs Picnic, New Farm)
+    "33711293685",   # Ignite Yoga Brisbane (Mini + Me yoga)
+    # Kids classes and activities
+    "113471371151",  # Bonjour Babies (French for kids, Bulimba / Paddington)
+    "40878730983",   # Paintbox Art School, Buderim (kids and holiday art classes)
+    "68934234343",   # Sable and Canvas (kids art)
+    "121873663346",  # Sidesteps Creative, Laidley (kids creative play)
+    "77300199013",   # Athletics Coaching (Brisbane Kids athletics)
+    "121372759392",  # Odd the Hook (kids crochet classes)
+    "5988656189",    # Vapiano (Pizza Kids classes)
 ]
 
 # Initialize Eventbrite API client
@@ -205,14 +268,17 @@ class EventbriteAPI:
     
     # Filter raw events by keywords BEFORE parsing
     def _filter_by_keywords(self, raw_events, keywords):
+        # Keywords must start at a word boundary, so 'stem' matches "STEM" but not
+        # "ecosystem", 'teen' matches "teens" but not "canteen"
+        pattern = re.compile(r'\b(?:' + '|'.join(re.escape(k.lower()) for k in keywords) + ')')
         filtered = []
         for event in raw_events:
-            name = event.get('name', {}).get('text', '')
-            description = event.get('description', {}).get('text', '')
+            name = (event.get('name') or {}).get('text') or ''
+            description = (event.get('description') or {}).get('text') or ''
             search_text = (name + " " + description).lower()
-            
+
             # Check if any keyword matches
-            if any(keyword.lower() in search_text for keyword in keywords):
+            if pattern.search(search_text):
                 filtered.append(event)
         
         return filtered
