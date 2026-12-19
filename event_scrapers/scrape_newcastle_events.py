@@ -1,4 +1,3 @@
-import requests
 from bs4 import BeautifulSoup
 import json
 import time
@@ -6,6 +5,8 @@ from datetime import datetime
 from typing import List, Dict
 import re
 import os
+from selenium import webdriver
+from selenium.webdriver.chrome.options import Options
 from supabase import create_client, Client
 from scraper_guard import require_min_records, require_supabase_credentials
 
@@ -23,14 +24,9 @@ class NewcastleEventsScraper:
         self.base_url = "https://www.newcastlelibraries.com.au"
         self.events_path = "/what-s-on/what-s-on-events-calendar"
         self.events_url = f"{self.base_url}{self.events_path}"
-        # Site sits behind Cloudflare: a bare UA gets 403s, so send a full browser header set
-        self.session = requests.Session()
-        self.session.headers.update({
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
-                          '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-            'Accept-Language': 'en-AU,en;q=0.9',
-        })
+        # The site sits behind Cloudflare, which 403s plain HTTP requests from GitHub's
+        # runners, so pages are loaded in an ordinary headless Chrome instead.
+        self.driver = None
         self.delay = delay
 
         self.family_keywords = [
@@ -40,14 +36,47 @@ class NewcastleEventsScraper:
             'school holiday', 'playgroup', 'rock', 'rhyme', 'story stomp'
         ]
 
+    def _start_driver(self):
+        options = Options()
+        options.add_argument('--headless=new')
+        options.add_argument('--disable-gpu')
+        options.add_argument('--no-sandbox')
+        options.add_argument('--disable-dev-shm-usage')
+        options.add_argument('--window-size=1920,1080')
+        self.driver = webdriver.Chrome(options=options)
+        self.driver.set_page_load_timeout(60)
+
+    def close(self):
+        if self.driver:
+            self.driver.quit()
+            self.driver = None
+
+    def fetch_html(self, url: str) -> str:
+        """Load a page in headless Chrome and return its HTML; raise if Cloudflare blocks it."""
+        if self.driver is None:
+            self._start_driver()
+        self.driver.get(url)
+
+        # A Cloudflare JavaScript check ("Just a moment...") clears itself after a few seconds
+        for _ in range(20):
+            if 'just a moment' not in self.driver.title.lower():
+                break
+            time.sleep(1)
+
+        title = self.driver.title
+        html = self.driver.page_source
+        blocked_markers = ('just a moment', 'attention required', 'access denied',
+                           'you have been blocked', '403 forbidden')
+        if any(m in title.lower() for m in blocked_markers) or 'cf-error-details' in html:
+            raise RuntimeError(f"Blocked by Cloudflare at {url} (page title: {title!r})")
+        return html
+
     def is_family_event(self, title: str) -> bool:
         return any(keyword in title.lower() for keyword in self.family_keywords)
 
     def get_event_urls(self) -> List[str]:
         try:
-            response = self.session.get(self.events_url, timeout=30)
-            response.raise_for_status()
-            soup = BeautifulSoup(response.content, 'html.parser')
+            soup = BeautifulSoup(self.fetch_html(self.events_url), 'html.parser')
             urls = set()
             for link in soup.find_all('a', href=True):
                 href = link['href']
@@ -55,7 +84,7 @@ class NewcastleEventsScraper:
                     full_url = f"{self.base_url}{href}" if href.startswith('/') else href
                     urls.add(full_url)
             return sorted(list(urls))
-        except requests.RequestException as e:
+        except Exception as e:
             print(f"Error fetching event URLs: {e}")
             return []
 
@@ -109,9 +138,7 @@ class NewcastleEventsScraper:
 
     def scrape_event_details(self, event_url: str) -> Dict:
         try:
-            response = self.session.get(event_url, timeout=30)
-            response.raise_for_status()
-            soup = BeautifulSoup(response.content, 'html.parser')
+            soup = BeautifulSoup(self.fetch_html(event_url), 'html.parser')
 
             event = {'url': event_url, 'title': '', 'dates': [], 'location': ''}
 
@@ -152,7 +179,8 @@ class NewcastleEventsScraper:
                     event['location'] = match.group(1).strip()
 
             return event
-        except requests.RequestException:
+        except Exception as e:
+            print(f"Error loading {event_url}: {e}")
             return {'url': event_url, 'error': 'Failed to load'}
 
     def parse_time_to_datetime(self, date_str, time_str):
@@ -231,7 +259,10 @@ class NewcastleEventsScraper:
 
 def main():
     scraper = NewcastleEventsScraper(delay=1)
-    events = scraper.scrape_all_events()
+    try:
+        events = scraper.scrape_all_events()
+    finally:
+        scraper.close()
     scraper.save_to_json(events)
 
     supabase_url = os.environ.get('SUPABASE_URL')
