@@ -3,16 +3,15 @@ Playgroup NSW scraper.
 
 The site's "Find a playgroup" search stopped filtering by location (Dec 2026: it returns the
 same six Sydney playgroups for every search), so instead of driving that page with Selenium
-this reads every playgroup page listed in the site's sitemap, works out where each one is,
-and keeps those within RADIUS_KM of CENTRE.
+this reads every playgroup page listed in the site's sitemap and works out where each one is.
+All of NSW is kept; set RADIUS_KM to keep only those within that distance of CENTRE.
 
 Coordinates are suburb-level: detail pages only carry a street address, so the suburb and
 postcode are looked up with the site's own locations API.
 
-Speed-up: playgroupnsw_locations.json remembers where every playgroup is. Pages of playgroups
-known to be outside the radius are skipped (most of the sitemap), so a run only fetches the
-nearby ones (their sessions can change) plus any new or unlocated ones. Playgroups rarely move,
-but to rebuild the file from scratch run:  python scrape_playgroupnsw_events.py --refresh-locations --dry-run
+playgroupnsw_locations.json remembers where every playgroup is, so suburbs are only looked up
+for new or changed addresses (and, when RADIUS_KM is set, pages known to be outside it are
+skipped). Playgroups rarely move, but to rebuild the file from scratch run:  python scrape_playgroupnsw_events.py --refresh-locations --dry-run
 """
 import json
 import math
@@ -30,7 +29,7 @@ from bs4 import BeautifulSoup
 
 from scraper_guard import require_min_records, require_supabase_credentials
 
-MIN_EVENTS = 1  # fail the Action (and leave the table alone) if fewer are scraped
+MIN_EVENTS = 100  # fail the Action (and leave the table alone) if fewer are scraped (~500 expected)
 MAX_FAILED_FRACTION = 0.1  # ...or if more than this share of playgroup pages failed to load
 
 BASE_URL = "https://www.playgroupnsw.org.au"
@@ -38,7 +37,7 @@ SITEMAP_URL = f"{BASE_URL}/playgroup-sitemap.xml"
 LOOKUP_URL = f"{BASE_URL}/wp-json/locations/v1/location_lookup"
 
 CENTRE = (-32.312308, 151.459235)  # Lostock NSW 2311, as the site's location API gives it
-RADIUS_KM = 100
+RADIUS_KM = None  # None = all of NSW; e.g. 100 = only playgroups within 100 km of CENTRE
 WORKERS = 4
 LOCATION_CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'playgroupnsw_locations.json')
 
@@ -196,7 +195,7 @@ class PlaygroupScraper:
             'lon': coords[1] if coords else None,
             'distance_km': round(haversine_km(CENTRE, coords), 1) if coords else None,
         }
-        if coords is None or haversine_km(CENTRE, coords) > RADIUS_KM:
+        if coords is None or not self.in_range(coords):
             return []
 
         base = {
@@ -234,10 +233,14 @@ class PlaygroupScraper:
             json.dump(keep, f, indent=1, ensure_ascii=False)
             f.write('\n')
 
+    @staticmethod
+    def in_range(coords):
+        return RADIUS_KM is None or haversine_km(CENTRE, coords) <= RADIUS_KM
+
     def is_known_out_of_range(self, url):
         loc = self.locations.get(url)
         return bool(loc and loc.get('lat') is not None
-                    and haversine_km(CENTRE, (loc['lat'], loc['lon'])) > RADIUS_KM)
+                    and not self.in_range((loc['lat'], loc['lon'])))
 
     def scrape_playgroups(self, refresh_locations=False):
         all_urls = self.get_playgroup_urls()
@@ -246,8 +249,9 @@ class PlaygroupScraper:
         if not refresh_locations:
             self.load_locations()
         urls = [u for u in all_urls if not self.is_known_out_of_range(u)]
-        print(f"Skipping {len(all_urls) - len(urls)} known to be over {RADIUS_KM} km away; "
-              f"fetching {len(urls)}")
+        if RADIUS_KM is not None:
+            print(f"Skipping {len(all_urls) - len(urls)} known to be over {RADIUS_KM} km away; "
+                  f"fetching {len(urls)}")
 
         failed = []
 
@@ -264,7 +268,8 @@ class PlaygroupScraper:
                 self.events.extend(rows)
 
         groups = len({e['url'] for e in self.events})
-        print(f"Kept {groups} playgroups within {RADIUS_KM} km "
+        area = "in NSW" if RADIUS_KM is None else f"within {RADIUS_KM} km"
+        print(f"Kept {groups} playgroups {area} "
               f"({len(self.events)} sessions); {len(failed)} page(s) failed")
         self.save_locations(set(all_urls))
         if urls and len(failed) / len(urls) > MAX_FAILED_FRACTION:
