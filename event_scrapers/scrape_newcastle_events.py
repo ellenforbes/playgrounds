@@ -15,6 +15,7 @@ MIN_EVENTS = 1  # fail the Action (and leave the table alone) if fewer are scrap
 VENUE_COORDINATES = {
     'Newcastle City Library': {'latitude': -32.9293162, 'longitude': 151.7724648},
     'Wallsend Library': {'latitude': -32.9020955, 'longitude': 151.665831},
+    'Beresfield Library': {'latitude': -32.8025423, 'longitude': 151.6562699},  # 34 Lawson Ave (OSM)
 }
 
 class NewcastleEventsScraper:
