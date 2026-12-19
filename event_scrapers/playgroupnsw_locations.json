@@ -1,2900 +1,3383 @@
 {
  "https://www.playgroupnsw.org.au/playgroup/adaminaby-ada-mini-me/": {
   "address": "11 Cosgrove Street, Adaminaby",
-  "lat": -35.996111,
-  "lon": 148.773889,
-  "distance_km": 478.3
+  "lat": -35.9942162,
+  "lon": 148.7761931,
+  "precision": "street",
+  "distance_km": 478.0
  },
  "https://www.playgroupnsw.org.au/playgroup/albion-park-mytime/": {
   "address": "18-20 Tongarra Road, ALBION PARK",
-  "lat": -34.575949,
-  "lon": 150.773733,
-  "distance_km": 259.6
+  "lat": -34.5704725,
+  "lon": 150.7779286,
+  "precision": "street",
+  "distance_km": 258.9
  },
  "https://www.playgroupnsw.org.au/playgroup/anna-bay-mytime/": {
   "address": "191 Gan Gan Rd, ANNA BAY",
-  "lat": -32.766667,
-  "lon": 152.083333,
-  "distance_km": 77.3
+  "lat": -32.7761323,
+  "lon": 152.0906547,
+  "precision": "street",
+  "distance_km": 78.5
  },
  "https://www.playgroupnsw.org.au/playgroup/annandale-nurturing-beginnings-montessori/": {
   "address": "Luna Apartments 22 Hudson St, LEWISHAM",
-  "lat": -33.8949,
-  "lon": 151.144415,
-  "distance_km": 178.4
+  "lat": -33.8930762,
+  "lon": 151.1447574,
+  "precision": "street",
+  "distance_km": 178.2
  },
  "https://www.playgroupnsw.org.au/playgroup/annandale/": {
   "address": "79 Johnston Street, Annandale",
-  "lat": -33.882406,
-  "lon": 151.172365,
-  "distance_km": 176.6
+  "lat": -33.882822,
+  "lon": 151.1704251,
+  "precision": "street",
+  "distance_km": 176.7
  },
  "https://www.playgroupnsw.org.au/playgroup/arcadia-vale/": {
   "address": "31A Glade Street, Arcadia Vale",
-  "lat": -33.062,
-  "lon": 151.587,
-  "distance_km": 84.2
+  "lat": -33.0610281,
+  "lon": 151.579096,
+  "precision": "street",
+  "distance_km": 84.0
  },
  "https://www.playgroupnsw.org.au/playgroup/arcadia/": {
   "address": "140 Arcadia Road, Arcadia",
-  "lat": -33.62429,
-  "lon": 151.04455,
-  "distance_km": 150.9
+  "lat": -33.6232511,
+  "lon": 151.0519536,
+  "precision": "street",
+  "distance_km": 150.6
  },
  "https://www.playgroupnsw.org.au/playgroup/ardlethan/": {
   "address": "45 Chards Lane, Ardlethan",
-  "lat": -34.35,
-  "lon": 146.9,
-  "distance_km": 480.3
+  "lat": -34.3301592,
+  "lon": 146.9356912,
+  "precision": "street",
+  "distance_km": 476.4
  },
  "https://www.playgroupnsw.org.au/playgroup/armidale-uniting-church-wombats/": {
   "address": "114 Rusden Street, ARMIDALE",
-  "lat": -30.501562,
-  "lon": 151.666199,
-  "distance_km": 202.3
+  "lat": -30.5155849,
+  "lon": 151.6673879,
+  "precision": "street",
+  "distance_km": 200.8
  },
  "https://www.playgroupnsw.org.au/playgroup/arncliffe/": {
   "address": "23 Barden St, Arncliffe",
-  "lat": -33.93915,
-  "lon": 151.147812,
-  "distance_km": 183.2
+  "lat": -33.937386,
+  "lon": 151.1444206,
+  "precision": "street",
+  "distance_km": 183.1
  },
  "https://www.playgroupnsw.org.au/playgroup/ashfield-bsf-playtime/": {
   "address": "1 Knox Street, Ashfield",
-  "lat": -33.890492,
-  "lon": 151.125485,
-  "distance_km": 178.2
+  "lat": -33.8884882,
+  "lon": 151.1229202,
+  "precision": "street",
+  "distance_km": 178.0
  },
  "https://www.playgroupnsw.org.au/playgroup/ashfield-japanese/": {
   "address": "Luna Apartments 22 Hudson St, LEWISHAM",
-  "lat": -33.8949,
-  "lon": 151.144415,
-  "distance_km": 178.4
+  "lat": -33.8930762,
+  "lon": 151.1447574,
+  "precision": "street",
+  "distance_km": 178.2
  },
  "https://www.playgroupnsw.org.au/playgroup/ashfield-polish-club/": {
   "address": "182 Liverpool Road, Ashfield",
-  "lat": -33.890492,
-  "lon": 151.125485,
+  "lat": -33.89053,
+  "lon": 151.1266844,
+  "precision": "street",
   "distance_km": 178.2
  },
  "https://www.playgroupnsw.org.au/playgroup/ashmont-ready-for-school/": {
   "address": "Bardia St, ASHMONT",
-  "lat": -35.127128,
-  "lon": 147.332078,
+  "lat": -35.1250414,
+  "lon": 147.3309374,
+  "precision": "street",
   "distance_km": 493.5
  },
  "https://www.playgroupnsw.org.au/playgroup/astik-nature-norfolk-island/": {
   "address": "Norfolk Island",
   "lat": -29.033863,
   "lon": 167.952586,
+  "precision": "suburb",
   "distance_km": 1617.1
  },
  "https://www.playgroupnsw.org.au/playgroup/auburn-earlyed-early-intervention-supported/": {
   "address": "44A Macquarie Rd, AUBURN",
-  "lat": -33.848516,
-  "lon": 151.02967,
-  "distance_km": 175.4
+  "lat": -33.8454077,
+  "lon": 151.034544,
+  "precision": "street",
+  "distance_km": 175.0
  },
  "https://www.playgroupnsw.org.au/playgroup/auburn-fun-time/": {
   "address": "96 Adderley Street, AUBURN",
-  "lat": -33.848516,
-  "lon": 151.02967,
-  "distance_km": 175.4
+  "lat": -33.8413211,
+  "lon": 151.0398559,
+  "precision": "street",
+  "distance_km": 174.5
  },
  "https://www.playgroupnsw.org.au/playgroup/auburn-mytime/": {
   "address": "Auburn Rd & Beatrice St, Auburn",
-  "lat": -33.848516,
-  "lon": 151.02967,
-  "distance_km": 175.4
+  "lat": -33.8581432,
+  "lon": 151.0313681,
+  "precision": "street",
+  "distance_km": 176.5
  },
  "https://www.playgroupnsw.org.au/playgroup/auburn-north-earlyed-early-intervention-supported/": {
   "address": "Harmony House, 100 Adderley St, AUBURN",
-  "lat": -33.848516,
-  "lon": 151.02967,
-  "distance_km": 175.4
+  "lat": -33.841647,
+  "lon": 151.0385819,
+  "precision": "street",
+  "distance_km": 174.5
  },
  "https://www.playgroupnsw.org.au/playgroup/auburn-sasa/": {
   "address": "3 Macquarie Road, Auburn",
-  "lat": -33.848516,
-  "lon": 151.02967,
-  "distance_km": 175.4
+  "lat": -33.8431662,
+  "lon": 151.0364028,
+  "precision": "street",
+  "distance_km": 174.7
  },
  "https://www.playgroupnsw.org.au/playgroup/auburn/": {
   "address": "29 Helena Street, Auburn",
-  "lat": -33.848516,
-  "lon": 151.02967,
-  "distance_km": 175.4
+  "lat": -33.8572791,
+  "lon": 151.0328321,
+  "precision": "street",
+  "distance_km": 176.3
  },
  "https://www.playgroupnsw.org.au/playgroup/avalon-beach-2/": {
   "address": "Dunbar Park 59 Old Barrenjoey Rd, Avalon Beach",
-  "lat": -33.630284,
-  "lon": 151.32977,
-  "distance_km": 147.0
+  "lat": -33.6376834,
+  "lon": 151.328573,
+  "precision": "street",
+  "distance_km": 147.9
  },
  "https://www.playgroupnsw.org.au/playgroup/ballina-little-pelicans/": {
   "address": "9 Regatta Ave, Ballina",
-  "lat": -28.837965,
-  "lon": 153.562907,
-  "distance_km": 435.6
+  "lat": -28.8730344,
+  "lon": 153.5646576,
+  "precision": "street",
+  "distance_km": 432.2
  },
  "https://www.playgroupnsw.org.au/playgroup/balranald-little-bunyips/": {
   "address": "River St, Balranald",
-  "lat": -34.639438,
-  "lon": 143.562914,
-  "distance_km": 776.5
+  "lat": -34.6397563,
+  "lon": 143.5659801,
+  "precision": "street",
+  "distance_km": 776.2
  },
  "https://www.playgroupnsw.org.au/playgroup/bangor-dads-granddads-supported/": {
   "address": "50R Billa Rd, BANGOR",
-  "lat": -34.01908,
-  "lon": 151.02735,
-  "distance_km": 194.0
+  "lat": -34.0117086,
+  "lon": 151.0292596,
+  "precision": "street",
+  "distance_km": 193.2
  },
  "https://www.playgroupnsw.org.au/playgroup/bangor-supported/": {
   "address": "50R Billa Rd, BANGOR",
-  "lat": -34.01908,
-  "lon": 151.02735,
-  "distance_km": 194.0
+  "lat": -34.0117086,
+  "lon": 151.0292596,
+  "precision": "street",
+  "distance_km": 193.2
  },
  "https://www.playgroupnsw.org.au/playgroup/barnsley-sustainable-play-preschool-playgroup/": {
   "address": "40 Nelson Street, Barnsley",
-  "lat": -32.932,
-  "lon": 151.585,
-  "distance_km": 69.9
+  "lat": -32.9272752,
+  "lon": 151.5937775,
+  "precision": "street",
+  "distance_km": 69.5
  },
  "https://www.playgroupnsw.org.au/playgroup/baryulgil/": {
   "address": "7135 Clarence Way, Baryulgil",
-  "lat": -29.219616,
-  "lon": 152.603468,
-  "distance_km": 360.8
+  "lat": -29.2235437,
+  "lon": 152.6056213,
+  "precision": "street",
+  "distance_km": 360.5
  },
  "https://www.playgroupnsw.org.au/playgroup/bateau-bay-east/": {
   "address": "Cnr Bateau Bay Rd and Rushby St, Bateau Bay",
-  "lat": -33.382,
-  "lon": 151.485,
-  "distance_km": 119.0
+  "lat": -33.379825,
+  "lon": 151.4831534,
+  "precision": "street",
+  "distance_km": 118.7
  },
  "https://www.playgroupnsw.org.au/playgroup/batemans-bay-mytime/": {
   "address": "1a Melaleuca Crescent, Batemans Bay",
-  "lat": -35.714387,
-  "lon": 150.179471,
-  "distance_km": 396.2
+  "lat": -35.7333118,
+  "lon": 150.1881213,
+  "precision": "street",
+  "distance_km": 398.0
  },
  "https://www.playgroupnsw.org.au/playgroup/bathurst-mytime/": {
   "address": "1439 Charles Sturt University, Panorama Ave, BATHURST",
-  "lat": -33.419282,
-  "lon": 149.577501,
-  "distance_km": 214.6
+  "lat": -33.4322154,
+  "lon": 149.5647016,
+  "precision": "street",
+  "distance_km": 216.4
  },
  "https://www.playgroupnsw.org.au/playgroup/bathurst-playconnect/": {
   "address": "1439 Charles Sturt University, Panorama Ave, BATHURST",
-  "lat": -33.419282,
-  "lon": 149.577501,
-  "distance_km": 214.6
+  "lat": -33.4322154,
+  "lon": 149.5647016,
+  "precision": "street",
+  "distance_km": 216.4
  },
  "https://www.playgroupnsw.org.au/playgroup/bathurst-river-joeys/": {
   "address": null,
   "lat": null,
   "lon": null,
+  "precision": null,
   "distance_km": null
  },
  "https://www.playgroupnsw.org.au/playgroup/baulkham-hills-crestwood-reserve/": {
   "address": "Peel Road, BAULKHAM HILLS",
-  "lat": -33.761911,
-  "lon": 150.992926,
-  "distance_km": 166.9
+  "lat": -33.7513941,
+  "lon": 150.9628197,
+  "precision": "street",
+  "distance_km": 166.6
  },
  "https://www.playgroupnsw.org.au/playgroup/baulkham-hills-gooden-drive/": {
   "address": "Gooden Drive, BAULKHAM HILLS",
-  "lat": -33.761911,
-  "lon": 150.992926,
-  "distance_km": 166.9
+  "lat": -33.77078,
+  "lon": 150.9727815,
+  "precision": "street",
+  "distance_km": 168.4
  },
  "https://www.playgroupnsw.org.au/playgroup/baulkham-hills-happy-hearts-intergenerational/": {
   "address": "4 The Cottell Way, Baulkham Hills",
-  "lat": -33.761911,
-  "lon": 150.992926,
-  "distance_km": 166.9
+  "lat": -33.7555704,
+  "lon": 150.988315,
+  "precision": "street",
+  "distance_km": 166.4
  },
  "https://www.playgroupnsw.org.au/playgroup/baulkham-hills-mytime/": {
   "address": "Gooden Drive, BAULKHAM HILLS",
-  "lat": -33.761911,
-  "lon": 150.992926,
-  "distance_km": 166.9
+  "lat": -33.77078,
+  "lon": 150.9727815,
+  "precision": "street",
+  "distance_km": 168.4
  },
  "https://www.playgroupnsw.org.au/playgroup/baulkham-hills-playtime-pals/": {
   "address": "109 Bella Vista Dr, BELLA VISTA",
-  "lat": -33.738558,
-  "lon": 150.950271,
-  "distance_km": 165.5
+  "lat": -33.7452885,
+  "lon": 150.960148,
+  "precision": "street",
+  "distance_km": 166.0
  },
  "https://www.playgroupnsw.org.au/playgroup/beaumont-hills-bears/": {
   "address": "Cnr The Parkway and Arnold Janssen Drive, BEAUMONT HILLS",
-  "lat": -33.7,
-  "lon": 150.941,
-  "distance_km": 161.7
+  "lat": -33.6978159,
+  "lon": 150.944139,
+  "precision": "street",
+  "distance_km": 161.4
  },
  "https://www.playgroupnsw.org.au/playgroup/beaumont-hills-tadpoles-mums-and-bubs/": {
   "address": "Cnr The Parkway and Arnold Janssen Drive, BEAUMONT HILLS",
-  "lat": -33.7,
-  "lon": 150.941,
-  "distance_km": 161.7
+  "lat": -33.6978159,
+  "lon": 150.944139,
+  "precision": "street",
+  "distance_km": 161.4
  },
  "https://www.playgroupnsw.org.au/playgroup/bellingen-community/": {
   "address": "100 Hyde St, BELLINGEN",
-  "lat": -30.452242,
-  "lon": 152.897957,
-  "distance_km": 247.8
+  "lat": -30.452645,
+  "lon": 152.8999071,
+  "precision": "street",
+  "distance_km": 247.9
  },
  "https://www.playgroupnsw.org.au/playgroup/belmont-bugalugs/": {
   "address": "359 Pacific Highway, BELMONT",
-  "lat": -33.037,
-  "lon": 151.66,
-  "distance_km": 82.7
+  "lat": -33.0307981,
+  "lon": 151.6609277,
+  "precision": "street",
+  "distance_km": 82.1
  },
  "https://www.playgroupnsw.org.au/playgroup/bentley-preschool/": {
   "address": "2/2150 Bentley Road, Bentley",
-  "lat": -28.751024,
-  "lon": 153.086146,
-  "distance_km": 425.5
+  "lat": -28.788553,
+  "lon": 153.1355201,
+  "precision": "street",
+  "distance_km": 423.4
  },
  "https://www.playgroupnsw.org.au/playgroup/berala/": {
   "address": "12 Tilba Street, BERALA",
-  "lat": -33.87487,
-  "lon": 151.03073,
-  "distance_km": 178.3
+  "lat": -33.8687651,
+  "lon": 151.0327577,
+  "precision": "street",
+  "distance_km": 177.6
  },
  "https://www.playgroupnsw.org.au/playgroup/berkeley-intergenerational/": {
   "address": "211 Northcliffe Drive, Berkeley",
-  "lat": -34.479372,
-  "lon": 150.840584,
-  "distance_km": 247.7
+  "lat": -34.4804018,
+  "lon": 150.8423903,
+  "precision": "street",
+  "distance_km": 247.8
  },
  "https://www.playgroupnsw.org.au/playgroup/berowra-heights-tiny-tots/": {
   "address": "4/6 Alan Road, BEROWRA HEIGHTS",
-  "lat": -33.61334,
-  "lon": 151.138,
-  "distance_km": 147.7
+  "lat": -33.6112058,
+  "lon": 151.1448164,
+  "precision": "street",
+  "distance_km": 147.4
  },
  "https://www.playgroupnsw.org.au/playgroup/binalong-public-school/": {
   "address": "Dickinson St, BINALONG",
-  "lat": -34.679669,
-  "lon": 148.668712,
-  "distance_km": 369.1
+  "lat": -34.6711089,
+  "lon": 148.6254809,
+  "precision": "street",
+  "distance_km": 371.2
  },
  "https://www.playgroupnsw.org.au/playgroup/blacktown-kidsbebe/": {
   "address": "shop 4012, L4, Westpoint, 17 Patrick Street, Blacktown",
-  "lat": -33.766807,
-  "lon": 150.905298,
-  "distance_km": 169.8
+  "lat": -33.7698666,
+  "lon": 150.9065104,
+  "precision": "street",
+  "distance_km": 170.1
  },
  "https://www.playgroupnsw.org.au/playgroup/blandford/": {
   "address": "109 New England Highway, Blandford",
-  "lat": -31.78689,
-  "lon": 150.89474,
-  "distance_km": 79.0
+  "lat": -31.8179099,
+  "lon": 150.9273836,
+  "precision": "street",
+  "distance_km": 74.4
  },
  "https://www.playgroupnsw.org.au/playgroup/blayney-playful-discoveries/": {
   "address": "Lindsay Street, Blayney",
-  "lat": -33.525572,
-  "lon": 149.250803,
-  "distance_km": 246.3
+  "lat": -33.5288794,
+  "lon": 149.2509019,
+  "precision": "street",
+  "distance_km": 246.5
  },
  "https://www.playgroupnsw.org.au/playgroup/boambee-public-school/": {
   "address": "30 Lindsays Road, Boambee",
-  "lat": -30.333333,
-  "lon": 153.083333,
-  "distance_km": 268.7
+  "lat": -30.3341655,
+  "lon": 153.0770767,
+  "precision": "street",
+  "distance_km": 268.3
  },
  "https://www.playgroupnsw.org.au/playgroup/boggabri-joeys/": {
   "address": "57 Laidlaw St, BOGGABRI",
-  "lat": -30.7,
-  "lon": 150.033333,
-  "distance_km": 224.5
+  "lat": -30.7063499,
+  "lon": 150.0458336,
+  "precision": "street",
+  "distance_km": 223.2
  },
  "https://www.playgroupnsw.org.au/playgroup/bombala-bubs-club/": {
   "address": "163 Maybe Street, BOMBALA",
-  "lat": -36.911523,
-  "lon": 149.242324,
-  "distance_km": 550.1
+  "lat": -36.9056356,
+  "lon": 149.245848,
+  "precision": "street",
+  "distance_km": 549.4
  },
  "https://www.playgroupnsw.org.au/playgroup/bondi-beach/": {
   "address": "Cnr Brighton Blvd and Wairoa Ave, BONDI BEACH",
-  "lat": -33.89102,
-  "lon": 151.277726,
-  "distance_km": 176.4
+  "lat": -33.8868019,
+  "lon": 151.2782074,
+  "precision": "street",
+  "distance_km": 175.9
  },
  "https://www.playgroupnsw.org.au/playgroup/bondi-francis-street/": {
   "address": "Francis Street, BONDI",
-  "lat": -33.89195,
-  "lon": 151.26099,
+  "lat": -33.89259,
+  "lon": 151.2694435,
+  "precision": "street",
   "distance_km": 176.6
  },
  "https://www.playgroupnsw.org.au/playgroup/bonjour-babies-cronulla/": {
   "address": "38-60 Croydon St, CRONULLA",
-  "lat": -34.05744,
-  "lon": 151.15219,
-  "distance_km": 196.1
+  "lat": -34.0530747,
+  "lon": 151.1521129,
+  "precision": "street",
+  "distance_km": 195.7
  },
  "https://www.playgroupnsw.org.au/playgroup/bonjour-babies-manly/": {
   "address": "Kangaroo Street, Manly",
-  "lat": -33.806016,
-  "lon": 151.294778,
-  "distance_km": 166.8
+  "lat": -33.7921103,
+  "lon": 151.2838096,
+  "precision": "street",
+  "distance_km": 165.4
  },
  "https://www.playgroupnsw.org.au/playgroup/bonjour-babies-mosman/": {
   "address": "4 Heydon Street, Mosman",
-  "lat": -33.830378,
-  "lon": 151.239389,
-  "distance_km": 170.0
+  "lat": -33.8224479,
+  "lon": 151.2421114,
+  "precision": "street",
+  "distance_km": 169.1
  },
  "https://www.playgroupnsw.org.au/playgroup/bonjour-babies-paddington/": {
   "address": "395 Oxford Street, Paddington",
-  "lat": -33.885022,
-  "lon": 151.226235,
+  "lat": -33.8851063,
+  "lon": 151.2272996,
+  "precision": "street",
   "distance_km": 176.2
  },
  "https://www.playgroupnsw.org.au/playgroup/bonjour-babies-rozelle/": {
   "address": "608 Darling Street, Rozelle",
-  "lat": -33.866155,
-  "lon": 151.173821,
-  "distance_km": 174.8
+  "lat": -33.8594263,
+  "lon": 151.1719574,
+  "precision": "street",
+  "distance_km": 174.1
  },
  "https://www.playgroupnsw.org.au/playgroup/bowning-public-school/": {
   "address": "147 Bowning Road, BOWNING",
-  "lat": -34.760567,
-  "lon": 148.82395,
-  "distance_km": 365.7
+  "lat": -34.7693723,
+  "lon": 148.8115126,
+  "precision": "street",
+  "distance_km": 367.2
  },
  "https://www.playgroupnsw.org.au/playgroup/bowral/": {
   "address": "71 Boardman Rd, BOWRAL",
-  "lat": -34.479167,
-  "lon": 150.418056,
-  "distance_km": 259.6
+  "lat": -34.4912039,
+  "lon": 150.4483941,
+  "precision": "street",
+  "distance_km": 259.8
  },
  "https://www.playgroupnsw.org.au/playgroup/box-hill-community/": {
   "address": "8 Nelson Road, Box Hill",
-  "lat": -33.65,
-  "lon": 150.88,
-  "distance_km": 158.3
+  "lat": -33.6673697,
+  "lon": 150.9009913,
+  "precision": "street",
+  "distance_km": 159.4
  },
  "https://www.playgroupnsw.org.au/playgroup/brighton-le-sands-bunnies/": {
   "address": "35 Crawford Road, Brighton-Le-Sands",
-  "lat": -33.959087,
-  "lon": 151.152059,
-  "distance_km": 185.3
+  "lat": -33.9625835,
+  "lon": 151.1490962,
+  "precision": "street",
+  "distance_km": 185.8
  },
  "https://www.playgroupnsw.org.au/playgroup/broadway-mindchamps/": {
   "address": null,
   "lat": null,
   "lon": null,
+  "precision": null,
   "distance_km": null
  },
  "https://www.playgroupnsw.org.au/playgroup/brocklesby/": {
   "address": "11 Recreation Street, Brocklesby",
-  "lat": -35.773673,
-  "lon": 146.653139,
-  "distance_km": 586.6
+  "lat": -35.826496,
+  "lon": 146.677557,
+  "precision": "street",
+  "distance_km": 588.6
  },
  "https://www.playgroupnsw.org.au/playgroup/brooklyn/": {
   "address": "Point Road, Mooney Mooney",
-  "lat": -33.523,
-  "lon": 151.201,
-  "distance_km": 136.8
+  "lat": -33.5242045,
+  "lon": 151.2016121,
+  "precision": "street",
+  "distance_km": 136.9
  },
  "https://www.playgroupnsw.org.au/playgroup/broulee-bunyips/": {
   "address": "Elizabeth Street, BROULEE",
-  "lat": -35.845428,
-  "lon": 150.169417,
-  "distance_km": 410.4
+  "lat": -35.9102674,
+  "lon": 150.1542938,
+  "precision": "street",
+  "distance_km": 417.7
  },
  "https://www.playgroupnsw.org.au/playgroup/bubs-club-cooma/": {
   "address": "6 Hill Street, COOMA",
-  "lat": -36.226866,
-  "lon": 149.129788,
-  "distance_km": 485.0
+  "lat": -36.2329278,
+  "lon": 149.1139727,
+  "precision": "street",
+  "distance_km": 486.3
  },
  "https://www.playgroupnsw.org.au/playgroup/budgewoi-playgroup/": {
   "address": "107 Noela Place, Budgewoi",
-  "lat": -33.234,
-  "lon": 151.557,
-  "distance_km": 102.9
+  "lat": -33.2323722,
+  "lon": 151.5542329,
+  "precision": "street",
+  "distance_km": 102.7
  },
  "https://www.playgroupnsw.org.au/playgroup/bulga-busy-bees/": {
   "address": null,
   "lat": null,
   "lon": null,
+  "precision": null,
   "distance_km": null
  },
  "https://www.playgroupnsw.org.au/playgroup/bundgeam-terrace-creek/": {
   "address": "35 Terrace Rd, TERRACE CREEK",
-  "lat": -28.421434,
-  "lon": 152.861392,
-  "distance_km": 453.1
+  "lat": -28.4290616,
+  "lon": 152.8819945,
+  "precision": "street",
+  "distance_km": 452.8
  },
  "https://www.playgroupnsw.org.au/playgroup/bupa-mosman-intergenerational/": {
   "address": "18-20 Bardwell Road, Mosman",
-  "lat": -33.830378,
-  "lon": 151.239389,
-  "distance_km": 170.0
+  "lat": -33.825584,
+  "lon": 151.2354327,
+  "precision": "street",
+  "distance_km": 169.6
  },
  "https://www.playgroupnsw.org.au/playgroup/burwood-wattle-it-be/": {
   "address": "2A Eurella Street, Burwood",
-  "lat": -33.879912,
-  "lon": 151.102457,
-  "distance_km": 177.4
+  "lat": -33.874697,
+  "lon": 151.1091392,
+  "precision": "street",
+  "distance_km": 176.8
  },
  "https://www.playgroupnsw.org.au/playgroup/buxton/": {
   "address": "24 West Parade, BUXTON",
-  "lat": -34.256576,
-  "lon": 150.533484,
-  "distance_km": 232.7
+  "lat": -34.2554337,
+  "lon": 150.5329835,
+  "precision": "street",
+  "distance_km": 232.6
  },
  "https://www.playgroupnsw.org.au/playgroup/cambewarra/": {
   "address": "2 Goorama Dr, CAMBEWARRA",
-  "lat": -34.804,
-  "lon": 150.564656,
-  "distance_km": 289.2
+  "lat": -34.8195581,
+  "lon": 150.5591233,
+  "precision": "street",
+  "distance_km": 291.0
  },
  "https://www.playgroupnsw.org.au/playgroup/camden/": {
   "address": "33a Fairwater Dr, HARRINGTON PARK",
-  "lat": -34.02769,
-  "lon": 150.73081,
+  "lat": -34.0289019,
+  "lon": 150.7349728,
+  "precision": "street",
   "distance_km": 202.4
  },
  "https://www.playgroupnsw.org.au/playgroup/campbelltown-mums-bubs/": {
   "address": "1 Riverside Drive, Airds",
-  "lat": -34.0916,
-  "lon": 150.8249,
-  "distance_km": 206.5
+  "lat": -34.0844239,
+  "lon": 150.8290397,
+  "precision": "street",
+  "distance_km": 205.6
  },
  "https://www.playgroupnsw.org.au/playgroup/campbelltown-nurturegroup-prem-and-sick-babies/": {
   "address": "65 Kellerman Drive, St Helens Park, NSW 2560",
-  "lat": -34.0916,
-  "lon": 150.8249,
-  "distance_km": 206.5
+  "lat": -34.105218,
+  "lon": 150.8071397,
+  "precision": "street",
+  "distance_km": 208.4
  },
  "https://www.playgroupnsw.org.au/playgroup/campsie-little-learners/": {
   "address": "14 Duke Street, Campsie",
-  "lat": -33.910578,
-  "lon": 151.102457,
-  "distance_km": 180.8
+  "lat": -33.9149898,
+  "lon": 151.1084268,
+  "precision": "street",
+  "distance_km": 181.2
  },
  "https://www.playgroupnsw.org.au/playgroup/caps-ashcroft-primary-school/": {
   "address": "Carpenter Lane, ASHCROFT",
-  "lat": -33.91447,
-  "lon": 150.898739,
-  "distance_km": 185.6
+  "lat": -33.915593,
+  "lon": 150.8988976,
+  "precision": "street",
+  "distance_km": 185.8
  },
  "https://www.playgroupnsw.org.au/playgroup/caps-campbelltown/": {
   "address": "1 Riverside Drive, Airds",
-  "lat": -34.0916,
-  "lon": 150.8249,
-  "distance_km": 206.5
+  "lat": -34.0844239,
+  "lon": 150.8290397,
+  "precision": "street",
+  "distance_km": 205.6
  },
  "https://www.playgroupnsw.org.au/playgroup/caps-liverpool/": {
   "address": "9-15 Northumberland Street, LIVERPOOL",
-  "lat": -33.928557,
-  "lon": 150.91796,
-  "distance_km": 186.7
+  "lat": -33.9163372,
+  "lon": 150.9232708,
+  "precision": "street",
+  "distance_km": 185.2
  },
  "https://www.playgroupnsw.org.au/playgroup/captivate-play-eastwood/": {
   "address": "74A Bowden Street, Ryde",
-  "lat": -33.815747,
-  "lon": 151.103016,
+  "lat": -33.8139158,
+  "lon": 151.0959911,
+  "precision": "street",
   "distance_km": 170.4
  },
  "https://www.playgroupnsw.org.au/playgroup/cardiff-mytime/": {
   "address": "360 Pacific Highway, Belmont",
-  "lat": -33.037,
-  "lon": 151.66,
-  "distance_km": 82.7
+  "lat": -33.0307981,
+  "lon": 151.6609277,
+  "precision": "street",
+  "distance_km": 82.1
  },
  "https://www.playgroupnsw.org.au/playgroup/carlingford-gumnut/": {
   "address": "Park lands, Carlingford",
   "lat": -33.779911,
   "lon": 151.041313,
+  "precision": "suburb",
   "distance_km": 167.8
  },
  "https://www.playgroupnsw.org.au/playgroup/carlton-south-full-of-joy/": {
   "address": "34 Park Rd, CARLTON",
-  "lat": -33.96853,
-  "lon": 151.124606,
-  "distance_km": 186.8
+  "lat": -33.9762734,
+  "lon": 151.1203103,
+  "precision": "street",
+  "distance_km": 187.7
  },
  "https://www.playgroupnsw.org.au/playgroup/castle-hill-coolong-reserve/": {
   "address": null,
   "lat": null,
   "lon": null,
+  "precision": null,
   "distance_km": null
  },
  "https://www.playgroupnsw.org.au/playgroup/castle-hill-global-amiguitos/": {
   "address": "Coolong Street, CASTLE HILL",
-  "lat": -33.727069,
-  "lon": 150.994744,
-  "distance_km": 163.2
+  "lat": -33.7366663,
+  "lon": 150.9917624,
+  "precision": "street",
+  "distance_km": 164.3
  },
  "https://www.playgroupnsw.org.au/playgroup/casula-holy-spirit/": {
   "address": "76 Marsh Parade, Casula",
-  "lat": -33.950386,
-  "lon": 150.904495,
-  "distance_km": 189.3
+  "lat": -33.9470618,
+  "lon": 150.9088059,
+  "precision": "street",
+  "distance_km": 188.9
  },
  "https://www.playgroupnsw.org.au/playgroup/catholic-care-supported/": {
   "address": "181 Mamre Road, Orchard Hills",
-  "lat": -33.818067,
-  "lon": 150.733056,
-  "distance_km": 180.6
+  "lat": -33.8042289,
+  "lon": 150.7697078,
+  "precision": "street",
+  "distance_km": 177.9
  },
  "https://www.playgroupnsw.org.au/playgroup/cecil-hills-willy-wagtails/": {
   "address": null,
   "lat": null,
   "lon": null,
+  "precision": null,
   "distance_km": null
  },
  "https://www.playgroupnsw.org.au/playgroup/chester-hill-music-and-playtime/": {
   "address": "125 Proctor Parade, CHESTER HILL",
-  "lat": -33.87838,
-  "lon": 151.00443,
-  "distance_km": 179.2
+  "lat": -33.886899,
+  "lon": 151.0044428,
+  "precision": "street",
+  "distance_km": 180.1
  },
  "https://www.playgroupnsw.org.au/playgroup/chinese-cabramatta-public-school/": {
   "address": "Levuka & Cumberland Sts, CABRAMATTA",
-  "lat": -33.895468,
-  "lon": 150.938408,
+  "lat": -33.8963566,
+  "lon": 150.9433254,
+  "precision": "street",
   "distance_km": 182.6
  },
  "https://www.playgroupnsw.org.au/playgroup/clovelly-french-for-littles/": {
   "address": "1R Burnie St, CLOVELLY",
-  "lat": -33.9121,
-  "lon": 151.2629,
-  "distance_km": 178.8
+  "lat": -33.9108837,
+  "lon": 151.2603588,
+  "precision": "street",
+  "distance_km": 178.7
  },
  "https://www.playgroupnsw.org.au/playgroup/coffs-harbour-king-street/": {
   "address": "11 King Street, COFFS HARBOUR",
-  "lat": -30.298612,
-  "lon": 153.109392,
+  "lat": -30.296313,
+  "lon": 153.1049398,
+  "precision": "street",
   "distance_km": 273.3
  },
  "https://www.playgroupnsw.org.au/playgroup/coffs-harbour-mytime/": {
   "address": "13 Kane Crescent, COFFS HARBOUR",
-  "lat": -30.298612,
-  "lon": 153.109392,
-  "distance_km": 273.3
+  "lat": -30.280442,
+  "lon": 153.1223568,
+  "precision": "street",
+  "distance_km": 275.7
  },
  "https://www.playgroupnsw.org.au/playgroup/coleambally-intergenerational/": {
   "address": "16-24 Kookaburra Avenue, Coleambally",
-  "lat": -34.805386,
-  "lon": 145.882762,
-  "distance_km": 586.2
+  "lat": -34.8086638,
+  "lon": 145.879566,
+  "precision": "street",
+  "distance_km": 586.7
  },
  "https://www.playgroupnsw.org.au/playgroup/coleambally/": {
   "address": "19 Kingfisher Avenue, Coleambally",
-  "lat": -34.805386,
-  "lon": 145.882762,
-  "distance_km": 586.2
+  "lat": -34.8024761,
+  "lon": 145.8796103,
+  "precision": "street",
+  "distance_km": 586.4
  },
  "https://www.playgroupnsw.org.au/playgroup/collingullie/": {
   "address": "Urana Street, COLLINGULLIE",
-  "lat": -35.088611,
-  "lon": 147.128889,
-  "distance_km": 505.6
+  "lat": -35.0883838,
+  "lon": 147.1278759,
+  "precision": "street",
+  "distance_km": 505.7
  },
  "https://www.playgroupnsw.org.au/playgroup/como/": {
   "address": "15-17 Novara Cres, COMO",
-  "lat": -34.0045,
-  "lon": 151.06379,
-  "distance_km": 191.7
+  "lat": -34.0033929,
+  "lon": 151.0681234,
+  "precision": "street",
+  "distance_km": 191.5
  },
  "https://www.playgroupnsw.org.au/playgroup/coogee-dolphin-street/": {
   "address": "45 Dolphin Street, COOGEE",
-  "lat": -33.919,
-  "lon": 151.2555,
-  "distance_km": 179.7
+  "lat": -33.9183576,
+  "lon": 151.2536293,
+  "precision": "street",
+  "distance_km": 179.6
  },
  "https://www.playgroupnsw.org.au/playgroup/coolamon-st-michaesl-primary-school/": {
   "address": "55 Methul Street South, Coolamon",
-  "lat": -34.819524,
-  "lon": 147.200542,
-  "distance_km": 483.1
+  "lat": -34.8208113,
+  "lon": 147.2051582,
+  "precision": "street",
+  "distance_km": 482.8
  },
  "https://www.playgroupnsw.org.au/playgroup/cooma-mytime/": {
   "address": "6 Hill Street, COOMA",
-  "lat": -36.226866,
-  "lon": 149.129788,
-  "distance_km": 485.0
+  "lat": -36.2329278,
+  "lon": 149.1139727,
+  "precision": "street",
+  "distance_km": 486.3
  },
  "https://www.playgroupnsw.org.au/playgroup/cooma-snowy-sprouts/": {
   "address": "Baroona Avenue, Cooma",
-  "lat": -36.226866,
-  "lon": 149.129788,
-  "distance_km": 485.0
+  "lat": -36.2177112,
+  "lon": 149.1299667,
+  "precision": "street",
+  "distance_km": 484.1
  },
  "https://www.playgroupnsw.org.au/playgroup/cooma-the-alpine-school/": {
   "address": "12 Mittagong St, COOMA",
   "lat": -36.226866,
   "lon": 149.129788,
+  "precision": "suburb",
   "distance_km": 485.0
  },
  "https://www.playgroupnsw.org.au/playgroup/corowa/": {
   "address": "191 Federation Avenue, COROWA",
-  "lat": -35.983333,
-  "lon": 146.383333,
-  "distance_km": 620.2
+  "lat": -36.0047749,
+  "lon": 146.3815373,
+  "precision": "street",
+  "distance_km": 621.8
  },
  "https://www.playgroupnsw.org.au/playgroup/cranebrook-kids/": {
   "address": "Andromeda Drive, CRANEBROOK",
-  "lat": -33.72088,
-  "lon": 150.71302,
-  "distance_km": 171.4
+  "lat": -33.7137905,
+  "lon": 150.7185743,
+  "precision": "street",
+  "distance_km": 170.5
  },
  "https://www.playgroupnsw.org.au/playgroup/crescent-head/": {
   "address": "Baker Drive, CRESCENT HEAD",
-  "lat": -31.18615,
-  "lon": 152.913237,
-  "distance_km": 186.0
+  "lat": -31.1957422,
+  "lon": 152.9687295,
+  "precision": "street",
+  "distance_km": 189.2
  },
  "https://www.playgroupnsw.org.au/playgroup/croydon-deutsche-spielgruppe-st-christophorus/": {
   "address": "112 Edwin St N, CROYDON",
-  "lat": -33.882887,
-  "lon": 151.114106,
-  "distance_km": 177.6
+  "lat": -33.8806561,
+  "lon": 151.1187571,
+  "precision": "street",
+  "distance_km": 177.3
  },
  "https://www.playgroupnsw.org.au/playgroup/croydon-munchkins/": {
   "address": "6 Brighton Street, Croydon",
-  "lat": -33.882887,
-  "lon": 151.114106,
-  "distance_km": 177.6
+  "lat": -33.8888719,
+  "lon": 151.1104074,
+  "precision": "street",
+  "distance_km": 178.3
  },
  "https://www.playgroupnsw.org.au/playgroup/cumnock-little-lambs/": {
   "address": "18 Railway Parade, CUMNOCK",
-  "lat": -32.934664,
-  "lon": 148.759541,
-  "distance_km": 262.1
+  "lat": -32.9307879,
+  "lon": 148.7503415,
+  "precision": "street",
+  "distance_km": 262.8
  },
  "https://www.playgroupnsw.org.au/playgroup/currans-hill-rainbow-babies-kids/": {
   "address": "Crn Tramway and Currans Hill Dr, CURRANS HILL",
-  "lat": -34.04084,
-  "lon": 150.76853,
-  "distance_km": 202.7
+  "lat": -34.0518091,
+  "lon": 150.7737712,
+  "precision": "street",
+  "distance_km": 203.7
  },
  "https://www.playgroupnsw.org.au/playgroup/davidson-st-martins/": {
   "address": "147 Prahran Avenue, DAVIDSON",
-  "lat": -33.73801,
-  "lon": 151.19297,
-  "distance_km": 160.5
+  "lat": -33.7414334,
+  "lon": 151.198166,
+  "precision": "street",
+  "distance_km": 160.8
  },
  "https://www.playgroupnsw.org.au/playgroup/deniliquin/": {
   "address": "64 Edwardes St, DENILIQUIN",
-  "lat": -35.528241,
-  "lon": 144.956578,
-  "distance_km": 698.2
+  "lat": -35.5309681,
+  "lon": 144.9635131,
+  "precision": "street",
+  "distance_km": 697.8
  },
  "https://www.playgroupnsw.org.au/playgroup/doonside-play2learn/": {
   "address": "2 Astral Drive, Doonside",
-  "lat": -33.763984,
-  "lon": 150.869659,
-  "distance_km": 170.5
+  "lat": -33.7683411,
+  "lon": 150.8804589,
+  "precision": "street",
+  "distance_km": 170.7
  },
  "https://www.playgroupnsw.org.au/playgroup/drummoyne-groovy-grandparents/": {
   "address": "11 Dening Street, DRUMMOYNE",
-  "lat": -33.852381,
-  "lon": 151.154885,
-  "distance_km": 173.6
+  "lat": -33.852858,
+  "lon": 151.1477039,
+  "precision": "street",
+  "distance_km": 173.7
  },
  "https://www.playgroupnsw.org.au/playgroup/dubbo-mytime/": {
   "address": "74 Baird Drive, DUBBO",
-  "lat": -32.231502,
-  "lon": 148.632965,
-  "distance_km": 265.9
+  "lat": -32.2470089,
+  "lon": 148.587311,
+  "precision": "street",
+  "distance_km": 270.1
  },
  "https://www.playgroupnsw.org.au/playgroup/dubbo-playconnect/": {
   "address": "74 Baird Drive, DUBBO",
-  "lat": -32.231502,
-  "lon": 148.632965,
-  "distance_km": 265.9
+  "lat": -32.2470089,
+  "lon": 148.587311,
+  "precision": "street",
+  "distance_km": 270.1
  },
  "https://www.playgroupnsw.org.au/playgroup/dulwich-hill/": {
   "address": "12 Seaview Street, DULWICH HILL",
-  "lat": -33.904171,
-  "lon": 151.137407,
-  "distance_km": 179.5
+  "lat": -33.9039921,
+  "lon": 151.1436512,
+  "precision": "street",
+  "distance_km": 179.4
  },
  "https://www.playgroupnsw.org.au/playgroup/early-links-playconnect/": {
   "address": "3 Church Street, MAITLAND",
-  "lat": -32.738399,
-  "lon": 151.549218,
+  "lat": -32.7374941,
+  "lon": 151.5518474,
+  "precision": "street",
   "distance_km": 48.1
  },
  "https://www.playgroupnsw.org.au/playgroup/east-granville-super-smart-playbus/": {
   "address": "Granville East",
-  "lat": -33.850419,
-  "lon": 151.008631,
-  "distance_km": 176.1
+  "lat": -33.84828,
+  "lon": 151.0099528,
+  "precision": "street",
+  "distance_km": 175.8
  },
  "https://www.playgroupnsw.org.au/playgroup/eastern-suburbs-mothers-group-nurturing-beginnings/": {
   "address": "85 Ocean Street, Woollahra",
-  "lat": -33.8865,
-  "lon": 151.243761,
-  "distance_km": 176.2
+  "lat": -33.8830185,
+  "lon": 151.2392403,
+  "precision": "street",
+  "distance_km": 175.9
  },
  "https://www.playgroupnsw.org.au/playgroup/eastlakes-supported/": {
   "address": "Levuka & Cumberland Sts, CABRAMATTA",
-  "lat": -33.895468,
-  "lon": 150.938408,
+  "lat": -33.8963566,
+  "lon": 150.9433254,
+  "precision": "street",
   "distance_km": 182.6
  },
  "https://www.playgroupnsw.org.au/playgroup/eastwood-mindchamps/": {
   "address": null,
   "lat": null,
   "lon": null,
+  "precision": null,
   "distance_km": null
  },
  "https://www.playgroupnsw.org.au/playgroup/ed-square-edmondsen-park/": {
   "address": "shop a112/52 Soldiers Parade, Edmondson Park",
-  "lat": -33.9652,
-  "lon": 150.858,
-  "distance_km": 192.1
+  "lat": -33.9709212,
+  "lon": 150.8583498,
+  "precision": "street",
+  "distance_km": 192.7
  },
  "https://www.playgroupnsw.org.au/playgroup/edmondson-park-turkuoz/": {
   "address": "Buchan Avenue, Edmondson Park",
-  "lat": -33.9652,
-  "lon": 150.858,
-  "distance_km": 192.1
+  "lat": -33.9659016,
+  "lon": 150.8543565,
+  "precision": "street",
+  "distance_km": 192.3
  },
  "https://www.playgroupnsw.org.au/playgroup/emu-plains-cottage/": {
   "address": "15 Troy St, EMU PLAINS",
-  "lat": -33.75206,
-  "lon": 150.65967,
-  "distance_km": 176.6
+  "lat": -33.7550185,
+  "lon": 150.6559423,
+  "precision": "street",
+  "distance_km": 177.0
  },
  "https://www.playgroupnsw.org.au/playgroup/engadine-first-time-parents/": {
   "address": "1034-1036 Old Princes Hwy, ENGADINE",
-  "lat": -34.065722,
-  "lon": 151.012664,
-  "distance_km": 199.3
+  "lat": -34.0647633,
+  "lon": 151.014057,
+  "precision": "street",
+  "distance_km": 199.2
  },
  "https://www.playgroupnsw.org.au/playgroup/erina-epico/": {
   "address": "4 Ilya Avenue, Erina",
-  "lat": -33.44,
-  "lon": 151.393,
-  "distance_km": 125.5
+  "lat": -33.4404152,
+  "lon": 151.3842941,
+  "precision": "street",
+  "distance_km": 125.6
  },
  "https://www.playgroupnsw.org.au/playgroup/erina-mytime/": {
   "address": "27 Karalta Rd, ERINA",
-  "lat": -33.44,
-  "lon": 151.393,
+  "lat": -33.4392159,
+  "lon": 151.3874735,
+  "precision": "street",
   "distance_km": 125.5
  },
  "https://www.playgroupnsw.org.au/playgroup/erskineville-french-for-littles/": {
   "address": "104 Erskineville Road, ERSKINEVILLE",
-  "lat": -33.902365,
-  "lon": 151.185476,
-  "distance_km": 178.6
+  "lat": -33.8986387,
+  "lon": 151.1822061,
+  "precision": "street",
+  "distance_km": 178.3
  },
  "https://www.playgroupnsw.org.au/playgroup/estonians-in-newcastle/": {
   "address": "275 Beaumont St, Thomas St, HAMILTON SOUTH",
-  "lat": -32.931,
-  "lon": 151.751,
-  "distance_km": 74.0
+  "lat": -32.9370148,
+  "lon": 151.747373,
+  "precision": "street",
+  "distance_km": 74.5
  },
  "https://www.playgroupnsw.org.au/playgroup/eumungerie-district/": {
   "address": "Wheaton Street, Eumungerie",
-  "lat": -31.9995,
-  "lon": 148.646,
-  "distance_km": 267.1
+  "lat": -31.9509391,
+  "lon": 148.6246623,
+  "precision": "street",
+  "distance_km": 269.9
  },
  "https://www.playgroupnsw.org.au/playgroup/exeter/": {
   "address": "10 Exeter Road, Exeter",
-  "lat": -34.616667,
-  "lon": 150.316667,
-  "distance_km": 277.3
+  "lat": -34.6113751,
+  "lon": 150.318027,
+  "precision": "street",
+  "distance_km": 276.7
  },
  "https://www.playgroupnsw.org.au/playgroup/fairfield-playtime-at-st-barnabas/": {
   "address": "10 Frederick St, Fairfield",
-  "lat": -33.870586,
-  "lon": 150.95641,
-  "distance_km": 179.5
+  "lat": -33.8759777,
+  "lon": 150.9510081,
+  "precision": "street",
+  "distance_km": 180.2
  },
  "https://www.playgroupnsw.org.au/playgroup/family-kids-connect-macarthur-minto/": {
   "address": "Lot 2 - 3 Surrey St, MINTO",
-  "lat": -34.02646,
-  "lon": 150.8507,
-  "distance_km": 198.8
+  "lat": -34.0273719,
+  "lon": 150.8448898,
+  "precision": "street",
+  "distance_km": 199.1
  },
  "https://www.playgroupnsw.org.au/playgroup/family-kids-connect-mount-annan/": {
   "address": "20 Fitzpatrick Rd, MOUNT ANNAN",
-  "lat": -34.065,
-  "lon": 150.76,
-  "distance_km": 205.5
+  "lat": -34.0516121,
+  "lon": 150.7624327,
+  "precision": "street",
+  "distance_km": 204.0
  },
  "https://www.playgroupnsw.org.au/playgroup/finley/": {
   "address": "Tocumwal Street, FINLEY",
-  "lat": -35.641995,
-  "lon": 145.570623,
-  "distance_km": 657.0
+  "lat": -35.6400419,
+  "lon": 145.5736649,
+  "precision": "street",
+  "distance_km": 656.6
  },
  "https://www.playgroupnsw.org.au/playgroup/flip-out-blacktown/": {
   "address": "14 Saint Martins Crescent, Blacktown",
-  "lat": -33.766807,
-  "lon": 150.905298,
-  "distance_km": 169.8
+  "lat": -33.7815718,
+  "lon": 150.9168412,
+  "precision": "street",
+  "distance_km": 171.0
  },
  "https://www.playgroupnsw.org.au/playgroup/forbes-thursday/": {
   "address": "Crn Battye and Press Street, FORBES",
-  "lat": -33.379879,
-  "lon": 148.006689,
+  "lat": -33.3790753,
+  "lon": 148.0060077,
+  "precision": "street",
   "distance_km": 343.7
  },
  "https://www.playgroupnsw.org.au/playgroup/forbes/": {
   "address": "York Street, FORBES",
-  "lat": -33.379879,
-  "lon": 148.006689,
-  "distance_km": 343.7
+  "lat": -33.3745323,
+  "lon": 147.9989656,
+  "precision": "street",
+  "distance_km": 344.1
  },
  "https://www.playgroupnsw.org.au/playgroup/frenchs-forest-mindchamps/": {
   "address": null,
   "lat": null,
   "lon": null,
+  "precision": null,
   "distance_km": null
  },
  "https://www.playgroupnsw.org.au/playgroup/fsn-supported-lismore/": {
   "address": "7 Carrington Street, Lismore",
-  "lat": -28.809315,
-  "lon": 153.288288,
-  "distance_km": 427.1
+  "lat": -28.8082886,
+  "lon": 153.2772604,
+  "precision": "street",
+  "distance_km": 426.7
  },
  "https://www.playgroupnsw.org.au/playgroup/fsn-supported-nimbin/": {
   "address": "81 Cullen Street, Nimbin",
-  "lat": -28.595833,
-  "lon": 153.223056,
-  "distance_km": 446.5
+  "lat": -28.5997438,
+  "lon": 153.2225675,
+  "precision": "street",
+  "distance_km": 446.1
  },
  "https://www.playgroupnsw.org.au/playgroup/funtime-oatley/": {
   "address": "57 Rosa Street Oatley, Sydney",
-  "lat": -33.96932,
-  "lon": 151.06969,
-  "distance_km": 187.8
+  "lat": -33.9802955,
+  "lon": 151.0827878,
+  "precision": "street",
+  "distance_km": 188.8
  },
  "https://www.playgroupnsw.org.au/playgroup/galston-kids/": {
   "address": "17 Arcadia Rd, The Glade, GALSTON",
-  "lat": -33.65,
-  "lon": 151.043,
-  "distance_km": 153.7
+  "lat": -33.6510475,
+  "lon": 151.0450484,
+  "precision": "street",
+  "distance_km": 153.8
  },
  "https://www.playgroupnsw.org.au/playgroup/garden-suburb-jumping-jellybeans/": {
   "address": "2A Prospect Rd, GARDEN SUBURB",
-  "lat": -32.944264,
-  "lon": 151.680106,
-  "distance_km": 73.3
+  "lat": -32.9437687,
+  "lon": 151.6773064,
+  "precision": "street",
+  "distance_km": 73.1
  },
  "https://www.playgroupnsw.org.au/playgroup/glebe-hindi-indian-culture/": {
   "address": "160 Saint Johns Road, Glebe",
   "lat": -33.879777,
   "lon": 151.186972,
+  "precision": "suburb",
   "distance_km": 176.1
  },
  "https://www.playgroupnsw.org.au/playgroup/glebe-mytime/": {
   "address": "9 -25 Derwent St, GLEBE",
-  "lat": -33.879777,
-  "lon": 151.186972,
-  "distance_km": 176.1
+  "lat": -33.8838708,
+  "lon": 151.190936,
+  "precision": "street",
+  "distance_km": 176.5
  },
  "https://www.playgroupnsw.org.au/playgroup/glen-innes-mytime/": {
   "address": "185 West Avenue, GLEN INNES",
-  "lat": -29.751838,
-  "lon": 151.736189,
-  "distance_km": 285.9
+  "lat": -29.7353069,
+  "lon": 151.7328526,
+  "precision": "street",
+  "distance_km": 287.7
  },
  "https://www.playgroupnsw.org.au/playgroup/glendale-garden-elves/": {
   "address": "40 Reservoir Road, Glendale",
-  "lat": -32.926717,
-  "lon": 151.650883,
-  "distance_km": 70.6
+  "lat": -32.9288223,
+  "lon": 151.662229,
+  "precision": "street",
+  "distance_km": 71.1
  },
  "https://www.playgroupnsw.org.au/playgroup/glendenning-mytime/": {
   "address": "48 Golding Drive, GLENDENNING",
-  "lat": -33.746135,
-  "lon": 150.853643,
-  "distance_km": 169.1
+  "lat": -33.7406084,
+  "lon": 150.8548642,
+  "precision": "street",
+  "distance_km": 168.5
  },
  "https://www.playgroupnsw.org.au/playgroup/glendenning-playconnect/": {
   "address": "48 Golding Drive, GLENDENNING",
-  "lat": -33.746135,
-  "lon": 150.853643,
-  "distance_km": 169.1
+  "lat": -33.7406084,
+  "lon": 150.8548642,
+  "precision": "street",
+  "distance_km": 168.5
  },
  "https://www.playgroupnsw.org.au/playgroup/glenhaven/": {
   "address": "76 Glenhaven Rd, GLENHAVEN",
-  "lat": -33.70547,
-  "lon": 151.00334,
-  "distance_km": 160.6
+  "lat": -33.6935957,
+  "lon": 150.9706231,
+  "precision": "street",
+  "distance_km": 160.2
  },
  "https://www.playgroupnsw.org.au/playgroup/glenmore-park-little-wonders-tuesday/": {
   "address": "3-4 Floribunda Drive, GLENMORE PARK",
   "lat": -33.79,
   "lon": 150.676,
+  "precision": "suburb",
   "distance_km": 179.8
  },
  "https://www.playgroupnsw.org.au/playgroup/glenorie-gumnuts/": {
   "address": "122 Cattai Ridge Road, GLENORIE",
-  "lat": -33.60224,
-  "lon": 151.00247,
-  "distance_km": 149.6
+  "lat": -33.6115678,
+  "lon": 150.9852193,
+  "precision": "street",
+  "distance_km": 151.1
  },
  "https://www.playgroupnsw.org.au/playgroup/glenwood-gumnuts/": {
   "address": "72 GLENWOOD PARK DRIVE, GLENWOOD",
-  "lat": -33.73986,
-  "lon": 150.93857,
-  "distance_km": 166.0
+  "lat": -33.7293999,
+  "lon": 150.9393814,
+  "precision": "street",
+  "distance_km": 164.9
  },
  "https://www.playgroupnsw.org.au/playgroup/gloucester-st-andrews-presbyterian/": {
   "address": "19 Barrington Street, GLOUCESTER",
-  "lat": -32.023331,
-  "lon": 151.95875,
-  "distance_km": 56.9
+  "lat": -32.012324,
+  "lon": 151.9596691,
+  "precision": "street",
+  "distance_km": 57.7
  },
  "https://www.playgroupnsw.org.au/playgroup/gosford-gumnuts/": {
   "address": "129 Donnison Street, GOSFORD",
-  "lat": -33.426667,
-  "lon": 151.341667,
+  "lat": -33.4270622,
+  "lon": 151.3426878,
+  "precision": "street",
   "distance_km": 124.4
  },
  "https://www.playgroupnsw.org.au/playgroup/grafton/": {
   "address": "Westward Park, Bacon St, GRAFTON",
-  "lat": -29.681689,
-  "lon": 152.933655,
-  "distance_km": 324.5
+  "lat": -29.6934389,
+  "lon": 152.9450101,
+  "precision": "street",
+  "distance_km": 323.8
  },
  "https://www.playgroupnsw.org.au/playgroup/greenacre-stjv-juniors/": {
   "address": "78 Tempe Street, GREENACRE",
-  "lat": -33.907761,
-  "lon": 151.064351,
-  "distance_km": 181.2
+  "lat": -33.9033886,
+  "lon": 151.0597617,
+  "precision": "street",
+  "distance_km": 180.8
  },
  "https://www.playgroupnsw.org.au/playgroup/greenway-park-japanese-kizuna/": {
   "address": "2 Greenway Dr, WEST HOXTON",
-  "lat": -33.93569,
-  "lon": 150.8308,
-  "distance_km": 189.8
+  "lat": -33.9356336,
+  "lon": 150.8345873,
+  "precision": "street",
+  "distance_km": 189.6
  },
  "https://www.playgroupnsw.org.au/playgroup/grenfell/": {
   "address": "30/42 Melyra Street, GRENFELL",
-  "lat": -33.891899,
-  "lon": 148.154198,
-  "distance_km": 354.4
+  "lat": -33.8932954,
+  "lon": 148.1682103,
+  "precision": "street",
+  "distance_km": 353.3
  },
  "https://www.playgroupnsw.org.au/playgroup/greta-branxton/": {
   "address": "3 Water St, GRETA",
-  "lat": -32.687564,
-  "lon": 151.38519,
-  "distance_km": 42.3
+  "lat": -32.6752951,
+  "lon": 151.3924268,
+  "precision": "street",
+  "distance_km": 40.8
  },
  "https://www.playgroupnsw.org.au/playgroup/greystanes-north/": {
   "address": "Ballina Street, GREYSTANES",
-  "lat": -33.829706,
-  "lon": 150.948895,
-  "distance_km": 175.3
+  "lat": -33.8161474,
+  "lon": 150.9376269,
+  "precision": "street",
+  "distance_km": 174.1
  },
  "https://www.playgroupnsw.org.au/playgroup/griffith-pioneer-park/": {
   "address": "Crn Remembrance and Scenic Drive, GRIFFITH",
-  "lat": -34.280088,
-  "lon": 146.045531,
-  "distance_km": 548.6
+  "lat": -34.2670297,
+  "lon": 146.0582454,
+  "precision": "street",
+  "distance_km": 546.9
  },
  "https://www.playgroupnsw.org.au/playgroup/guyra-little-chats/": {
   "address": "158 Bradley Street, Guyra",
-  "lat": -30.216839,
-  "lon": 151.667638,
-  "distance_km": 233.8
+  "lat": -30.2240712,
+  "lon": 151.6710774,
+  "precision": "street",
+  "distance_km": 233.1
  },
  "https://www.playgroupnsw.org.au/playgroup/gwabegar/": {
   "address": "Chauvel St, GWABEGAR",
-  "lat": -30.543658,
-  "lon": 148.96649,
-  "distance_km": 307.6
+  "lat": -30.6107547,
+  "lon": 148.9735886,
+  "precision": "street",
+  "distance_km": 302.3
  },
  "https://www.playgroupnsw.org.au/playgroup/gymea-bay-supported/": {
   "address": "276 Gymea Bay Road, GYMEA BAY",
-  "lat": -34.0496,
-  "lon": 151.0864,
-  "distance_km": 196.3
+  "lat": -34.0487904,
+  "lon": 151.0869967,
+  "precision": "street",
+  "distance_km": 196.2
  },
  "https://www.playgroupnsw.org.au/playgroup/gymea-supported-grandparents/": {
   "address": "276 Gymea Bay Road, GYMEA BAY",
-  "lat": -34.0496,
-  "lon": 151.0864,
-  "distance_km": 196.3
+  "lat": -34.0487904,
+  "lon": 151.0869967,
+  "precision": "street",
+  "distance_km": 196.2
  },
  "https://www.playgroupnsw.org.au/playgroup/hallidays-point/": {
   "address": "17 Diamond Beach Road, HALLIDAYS POINT",
-  "lat": -32.068351,
-  "lon": 152.514998,
-  "distance_km": 103.0
+  "lat": -32.0633,
+  "lon": 152.5272385,
+  "precision": "street",
+  "distance_km": 104.2
  },
  "https://www.playgroupnsw.org.au/playgroup/hamilton/": {
   "address": "Tudor St, HAMILTON",
-  "lat": -32.922863,
-  "lon": 151.745876,
-  "distance_km": 73.0
+  "lat": -32.9245315,
+  "lon": 151.7521292,
+  "precision": "street",
+  "distance_km": 73.4
  },
  "https://www.playgroupnsw.org.au/playgroup/harbison-intergenerational/": {
   "address": "2 Charlotte Street, BURRADOO",
-  "lat": -34.508494,
-  "lon": 150.402247,
-  "distance_km": 263.2
+  "lat": -34.5054079,
+  "lon": 150.4067352,
+  "precision": "street",
+  "distance_km": 262.7
  },
  "https://www.playgroupnsw.org.au/playgroup/harrington-park-pixies-munchkins/": {
   "address": "33a Fairwater Dr, HARRINGTON PARK",
-  "lat": -34.02769,
-  "lon": 150.73081,
+  "lat": -34.0289019,
+  "lon": 150.7349728,
+  "precision": "street",
   "distance_km": 202.4
  },
  "https://www.playgroupnsw.org.au/playgroup/harrington/": {
   "address": "Murray Street, HARRINGTON",
-  "lat": -31.87442,
-  "lon": 152.643494,
-  "distance_km": 121.7
+  "lat": -31.865949,
+  "lon": 152.6940788,
+  "precision": "street",
+  "distance_km": 126.5
  },
  "https://www.playgroupnsw.org.au/playgroup/hawkesbury/": {
   "address": "139 Colonial Drive, Bligh Park",
-  "lat": -33.638,
-  "lon": 150.799,
-  "distance_km": 159.8
+  "lat": -33.6369249,
+  "lon": 150.792676,
+  "precision": "street",
+  "distance_km": 159.9
  },
  "https://www.playgroupnsw.org.au/playgroup/henty-community/": {
   "address": "23 Lyne Street, Henty",
-  "lat": -35.52,
-  "lon": 147.035,
+  "lat": -35.5181192,
+  "lon": 147.0324448,
+  "precision": "street",
   "distance_km": 542.0
  },
  "https://www.playgroupnsw.org.au/playgroup/hill-top-community/": {
   "address": "102 Wilson Drive, Hill Top",
-  "lat": -34.35,
-  "lon": 150.483333,
-  "distance_km": 244.0
+  "lat": -34.367665,
+  "lon": 150.4945668,
+  "precision": "street",
+  "distance_km": 245.5
  },
  "https://www.playgroupnsw.org.au/playgroup/hills-citycare/": {
   "address": "1-5 Solent Circuit, BAULKHAM HILLS",
-  "lat": -33.761911,
-  "lon": 150.992926,
-  "distance_km": 166.9
+  "lat": -33.7302876,
+  "lon": 150.9625696,
+  "precision": "street",
+  "distance_km": 164.3
  },
  "https://www.playgroupnsw.org.au/playgroup/hillston/": {
   "address": "Molesworth Street, HILLSTON",
-  "lat": -33.485278,
-  "lon": 145.532778,
-  "distance_km": 568.4
+  "lat": -33.4871973,
+  "lon": 145.5308852,
+  "precision": "street",
+  "distance_km": 568.6
  },
  "https://www.playgroupnsw.org.au/playgroup/holbrook-st-patricks/": {
   "address": "145 Albury Street, HOLBROOK",
-  "lat": -35.719353,
-  "lon": 147.324068,
-  "distance_km": 537.3
+  "lat": -35.7210307,
+  "lon": 147.3153432,
+  "precision": "street",
+  "distance_km": 538.0
  },
  "https://www.playgroupnsw.org.au/playgroup/howlong/": {
   "address": "110 Hammer Rd, HOWLONG",
   "lat": -35.958012,
   "lon": 146.628943,
+  "precision": "suburb",
   "distance_km": 601.5
  },
  "https://www.playgroupnsw.org.au/playgroup/hurstville-grove-funtime/": {
   "address": "Corner of Hillcrest and Lansdowne Streets, Hurstville Grove, Sydney",
-  "lat": -33.964563,
-  "lon": 151.101019,
-  "distance_km": 186.7
+  "lat": -33.9263045,
+  "lon": 151.0638546,
+  "precision": "street",
+  "distance_km": 183.2
  },
  "https://www.playgroupnsw.org.au/playgroup/inner-west-citycare/": {
   "address": "96-98 Tennyson Road, MORTLAKE",
-  "lat": -33.840577,
-  "lon": 151.106097,
-  "distance_km": 173.1
+  "lat": -33.8421979,
+  "lon": 151.1076978,
+  "precision": "street",
+  "distance_km": 173.2
  },
  "https://www.playgroupnsw.org.au/playgroup/jacaranda-mums-and-bubs-pagewood/": {
   "address": "21A Dalley Avenue, Pagewood",
-  "lat": -33.940644,
-  "lon": 151.215452,
+  "lat": -33.9406728,
+  "lon": 151.2140484,
+  "precision": "street",
   "distance_km": 182.5
  },
  "https://www.playgroupnsw.org.au/playgroup/jamberoo/": {
   "address": "Allowrie St, JAMBEROO",
-  "lat": -34.65,
-  "lon": 150.783333,
+  "lat": -34.6483884,
+  "lon": 150.7759742,
+  "precision": "street",
   "distance_km": 267.4
  },
  "https://www.playgroupnsw.org.au/playgroup/jerilderie/": {
   "address": "Mahonga Street, JERILDERIE",
-  "lat": -35.352372,
-  "lon": 145.737696,
-  "distance_km": 627.2
+  "lat": -35.3581941,
+  "lon": 145.731452,
+  "precision": "street",
+  "distance_km": 628.0
  },
  "https://www.playgroupnsw.org.au/playgroup/jindabyne-jindy/": {
   "address": "Lot 1 Kosciuszko Road, Jindabyne",
-  "lat": -36.417245,
-  "lon": 148.624829,
-  "distance_km": 525.3
+  "lat": -36.4112553,
+  "lon": 148.5950085,
+  "precision": "street",
+  "distance_km": 526.1
  },
  "https://www.playgroupnsw.org.au/playgroup/jindera-new/": {
   "address": "83 Urana Street, Jindera",
-  "lat": -35.954106,
-  "lon": 146.877734,
-  "distance_km": 584.5
+  "lat": -35.9636639,
+  "lon": 146.8935273,
+  "precision": "street",
+  "distance_km": 584.2
  },
  "https://www.playgroupnsw.org.au/playgroup/junction-hill/": {
   "address": "Lot 32 Barnier Park, JUNCTION HILL",
   "lat": -29.637407,
   "lon": 152.926476,
+  "precision": "suburb",
   "distance_km": 328.7
  },
  "https://www.playgroupnsw.org.au/playgroup/junior-jivers-wentworth-point/": {
   "address": "Function room 1/10 Footbridge Boulevard, WENTWORTH POINT",
-  "lat": -33.828,
-  "lon": 151.077,
-  "distance_km": 172.3
+  "lat": -33.8256938,
+  "lon": 151.0779935,
+  "precision": "street",
+  "distance_km": 172.0
  },
  "https://www.playgroupnsw.org.au/playgroup/katoomba-mountain-sprouts/": {
   "address": "33 Waratah Street, Katoomba",
-  "lat": -33.7125,
-  "lon": 150.311944,
-  "distance_km": 188.9
+  "lat": -33.7173738,
+  "lon": 150.3094231,
+  "precision": "street",
+  "distance_km": 189.5
  },
  "https://www.playgroupnsw.org.au/playgroup/kellyville-mytime/": {
   "address": "Cnr Harrington Ave & Wrights Rd, KELLYVILLE",
-  "lat": -33.711145,
-  "lon": 150.955073,
-  "distance_km": 162.5
+  "lat": -33.7146268,
+  "lon": 150.9718,
+  "precision": "street",
+  "distance_km": 162.4
  },
  "https://www.playgroupnsw.org.au/playgroup/kiama-baby/": {
   "address": "1 Terralong St, KIAMA",
-  "lat": -34.673822,
-  "lon": 150.844371,
-  "distance_km": 268.7
+  "lat": -34.6676718,
+  "lon": 150.8502978,
+  "precision": "street",
+  "distance_km": 267.9
  },
  "https://www.playgroupnsw.org.au/playgroup/killara-connect-4-kids/": {
   "address": "1 Ridgeland Avenue, Killara",
-  "lat": -33.76864,
-  "lon": 151.16347,
-  "distance_km": 164.3
+  "lat": -33.7654773,
+  "lon": 151.1482626,
+  "precision": "street",
+  "distance_km": 164.2
  },
  "https://www.playgroupnsw.org.au/playgroup/kincumber-holy-cross/": {
   "address": "37 Kincumber Street, KINCUMBER",
-  "lat": -33.465,
-  "lon": 151.393,
+  "lat": -33.4644406,
+  "lon": 151.3800675,
+  "precision": "street",
   "distance_km": 128.3
  },
  "https://www.playgroupnsw.org.au/playgroup/kingsgrove/": {
   "address": "30 Morgan St, KINGSGROVE",
-  "lat": -33.937936,
-  "lon": 151.099545,
-  "distance_km": 183.8
+  "lat": -33.9431472,
+  "lon": 151.0984324,
+  "precision": "street",
+  "distance_km": 184.4
  },
  "https://www.playgroupnsw.org.au/playgroup/kirrawee-intergenerational/": {
   "address": "227 -235 Forest Road, Kirrawee",
-  "lat": -34.03573,
-  "lon": 151.070795,
-  "distance_km": 195.0
+  "lat": -34.0400824,
+  "lon": 151.0730698,
+  "precision": "street",
+  "distance_km": 195.5
  },
  "https://www.playgroupnsw.org.au/playgroup/kookaburra-retreat/": {
   "address": "Building 833, 489A Albatross Road, NOWRA HILL",
-  "lat": -34.931557,
-  "lon": 150.57046,
-  "distance_km": 302.6
+  "lat": -34.9360521,
+  "lon": 150.5547448,
+  "precision": "street",
+  "distance_km": 303.5
  },
  "https://www.playgroupnsw.org.au/playgroup/kooloora-supported/": {
   "address": "167 Bilga Cresent, MALABAR",
   "lat": -33.9656,
   "lon": 151.2487,
+  "precision": "suburb",
   "distance_km": 184.9
  },
  "https://www.playgroupnsw.org.au/playgroup/koorawatha-koora-possums/": {
   "address": "13 Crowther Street, Koorawatha",
-  "lat": -34.013099,
-  "lon": 148.577239,
-  "distance_km": 328.2
+  "lat": -34.0352219,
+  "lon": 148.5583843,
+  "precision": "street",
+  "distance_km": 331.0
  },
  "https://www.playgroupnsw.org.au/playgroup/koorawatha/": {
   "address": null,
   "lat": null,
   "lon": null,
+  "precision": null,
   "distance_km": null
  },
  "https://www.playgroupnsw.org.au/playgroup/kooringal-locational/": {
   "address": "Wilga St, KOORINGAL",
-  "lat": -35.135,
-  "lon": 147.376,
-  "distance_km": 491.0
+  "lat": -35.1463631,
+  "lon": 147.3805812,
+  "precision": "street",
+  "distance_km": 491.4
  },
  "https://www.playgroupnsw.org.au/playgroup/kootingal/": {
   "address": "Denman Avenue, KOOTINGAL",
-  "lat": -31.05,
-  "lon": 151.05,
-  "distance_km": 145.6
+  "lat": -31.0590751,
+  "lon": 151.0537225,
+  "precision": "street",
+  "distance_km": 144.5
  },
  "https://www.playgroupnsw.org.au/playgroup/kurri-kurri-samaritan-caps/": {
   "address": "112 Lang Street, Kurri Kurri",
-  "lat": -32.816667,
-  "lon": 151.483333,
-  "distance_km": 56.1
+  "lat": -32.823801,
+  "lon": 151.4673085,
+  "precision": "street",
+  "distance_km": 56.9
  },
  "https://www.playgroupnsw.org.au/playgroup/lake-albert/": {
   "address": "1 Hume Street, Lake Albert",
-  "lat": -35.166,
-  "lon": 147.381,
-  "distance_km": 492.8
+  "lat": -35.1678967,
+  "lon": 147.3856691,
+  "precision": "street",
+  "distance_km": 492.6
  },
  "https://www.playgroupnsw.org.au/playgroup/lake-macquarie-nurturing-beginnings-montessori/": {
   "address": "Brighton Ave &, Pemell St, Toronto",
-  "lat": -33.016194,
-  "lon": 151.582583,
-  "distance_km": 79.1
+  "lat": -33.0151554,
+  "lon": 151.596478,
+  "precision": "street",
+  "distance_km": 79.2
  },
  "https://www.playgroupnsw.org.au/playgroup/lakelands-puddleducks/": {
   "address": "135 Ambleside Circuit, LAKELANDS",
-  "lat": -32.961,
-  "lon": 151.65,
-  "distance_km": 74.3
+  "lat": -32.9641996,
+  "lon": 151.6466921,
+  "precision": "street",
+  "distance_km": 74.6
  },
  "https://www.playgroupnsw.org.au/playgroup/lakemba-indocilik/": {
   "address": "35 Croydon St, LAKEMBA",
-  "lat": -33.920042,
-  "lon": 151.07715,
-  "distance_km": 182.3
+  "lat": -33.9214589,
+  "lon": 151.0761872,
+  "precision": "street",
+  "distance_km": 182.5
  },
  "https://www.playgroupnsw.org.au/playgroup/lane-cove-les-petits-loups-french/": {
   "address": "7 Central Street, Naremburn",
-  "lat": -33.817731,
-  "lon": 151.201118,
-  "distance_km": 169.1
+  "lat": -33.8154441,
+  "lon": 151.2016008,
+  "precision": "street",
+  "distance_km": 168.9
  },
  "https://www.playgroupnsw.org.au/playgroup/lane-cove-meeting-house/": {
   "address": "23A Stokes Street, Lane Cove North",
-  "lat": -33.806273,
-  "lon": 151.166488,
-  "distance_km": 168.3
+  "lat": -33.8091367,
+  "lon": 151.1743421,
+  "precision": "street",
+  "distance_km": 168.5
  },
  "https://www.playgroupnsw.org.au/playgroup/lane-cove-north-intergenerational/": {
   "address": "3 Felton Avenue, Lane Cove North",
-  "lat": -33.806273,
-  "lon": 151.166488,
+  "lat": -33.8051834,
+  "lon": 151.163028,
+  "precision": "street",
   "distance_km": 168.3
  },
  "https://www.playgroupnsw.org.au/playgroup/lekis-by-swedish-families-of-the-shire-gymea/": {
   "address": "276 Gymea Bay Road, GYMEA BAY",
-  "lat": -34.0496,
-  "lon": 151.0864,
-  "distance_km": 196.3
+  "lat": -34.0487904,
+  "lon": 151.0869967,
+  "precision": "street",
+  "distance_km": 196.2
  },
  "https://www.playgroupnsw.org.au/playgroup/lennox-head/": {
   "address": "1 Mackney Lane, LENNOX HEAD",
-  "lat": -28.8,
-  "lon": 153.583333,
-  "distance_km": 440.3
+  "lat": -28.7940623,
+  "lon": 153.5922995,
+  "precision": "street",
+  "distance_km": 441.3
  },
  "https://www.playgroupnsw.org.au/playgroup/letl-salan-intergenerational-pliegruup/": {
   "address": "Douglas Drive, Burnt Pine, 2899, Norfolk Island",
   "lat": -29.033863,
   "lon": 167.952586,
+  "precision": "suburb",
   "distance_km": 1617.1
  },
  "https://www.playgroupnsw.org.au/playgroup/lewisham-intergenaration-program/": {
   "address": "1B Thomas Street, Lewisham",
-  "lat": -33.8949,
-  "lon": 151.144415,
-  "distance_km": 178.4
+  "lat": -33.8912364,
+  "lon": 151.1482572,
+  "precision": "street",
+  "distance_km": 177.9
  },
  "https://www.playgroupnsw.org.au/playgroup/lidcombe-lorikeets/": {
   "address": "3 Bridge Street, Lidcombe",
-  "lat": -33.871941,
-  "lon": 151.041313,
-  "distance_km": 177.7
+  "lat": -33.8637844,
+  "lon": 151.0432917,
+  "precision": "street",
+  "distance_km": 176.8
  },
  "https://www.playgroupnsw.org.au/playgroup/lilyfield/": {
   "address": "19 Cecily Street, LILYFIELD",
-  "lat": -33.874345,
-  "lon": 151.164693,
-  "distance_km": 175.8
+  "lat": -33.8691644,
+  "lon": 151.1674715,
+  "precision": "street",
+  "distance_km": 175.2
  },
  "https://www.playgroupnsw.org.au/playgroup/lindfield-nurturing-beginnings-montessori/": {
   "address": "7A Lord Street, Roseville",
-  "lat": -33.784218,
-  "lon": 151.189428,
-  "distance_km": 165.6
+  "lat": -33.7842154,
+  "lon": 151.1792309,
+  "precision": "street",
+  "distance_km": 165.7
  },
  "https://www.playgroupnsw.org.au/playgroup/lismore-early-childhood-early-intervention/": {
   "address": "7 Carrington Street, Lismore",
-  "lat": -28.809315,
-  "lon": 153.288288,
-  "distance_km": 427.1
+  "lat": -28.8082886,
+  "lon": 153.2772604,
+  "precision": "street",
+  "distance_km": 426.7
  },
  "https://www.playgroupnsw.org.au/playgroup/lismore-east-mytime/": {
   "address": "61 Rifle Range Road, LISMORE EAST",
   "lat": -28.712601,
   "lon": 153.078507,
+  "precision": "suburb",
   "distance_km": 429.3
  },
  "https://www.playgroupnsw.org.au/playgroup/lismore-the-village/": {
   "address": "96 Uralba Street, Lismore",
-  "lat": -28.809315,
-  "lon": 153.288288,
-  "distance_km": 427.1
+  "lat": -28.8091264,
+  "lon": 153.2839009,
+  "precision": "street",
+  "distance_km": 426.9
  },
  "https://www.playgroupnsw.org.au/playgroup/lithgow-communities-kids-supported/": {
   "address": "1 Padley Street, LITHGOW",
-  "lat": -33.482735,
-  "lon": 150.157017,
-  "distance_km": 178.1
+  "lat": -33.4797923,
+  "lon": 150.1549583,
+  "precision": "street",
+  "distance_km": 178.0
  },
  "https://www.playgroupnsw.org.au/playgroup/little-followers-playgroup-ruse/": {
   "address": "43 Acacia Avenue, Ruse",
-  "lat": -34.071,
-  "lon": 150.8423,
-  "distance_km": 203.8
+  "lat": -34.0733014,
+  "lon": 150.8420658,
+  "precision": "street",
+  "distance_km": 204.1
  },
  "https://www.playgroupnsw.org.au/playgroup/little-learners-at-bombala-public-school/": {
   "address": "8 Bright Street, Bombala",
-  "lat": -36.911523,
-  "lon": 149.242324,
-  "distance_km": 550.1
+  "lat": -36.9183992,
+  "lon": 149.2334523,
+  "precision": "street",
+  "distance_km": 551.1
  },
  "https://www.playgroupnsw.org.au/playgroup/little-mountaineers-cooma/": {
   "address": "6 Hill Street, COOMA",
-  "lat": -36.226866,
-  "lon": 149.129788,
-  "distance_km": 485.0
+  "lat": -36.2329278,
+  "lon": 149.1139727,
+  "precision": "street",
+  "distance_km": 486.3
  },
  "https://www.playgroupnsw.org.au/playgroup/liverpool-nurturegroup-prem-and-sick-babies/": {
   "address": "66 Hill Road, Lurnea",
-  "lat": -33.9326,
-  "lon": 150.900826,
-  "distance_km": 187.5
+  "lat": -33.9383408,
+  "lon": 150.8934624,
+  "precision": "street",
+  "distance_km": 188.3
  },
  "https://www.playgroupnsw.org.au/playgroup/lockhart-mini-mates/": {
   "address": "71 Green Street, Lockhart",
-  "lat": -35.222498,
-  "lon": 146.717338,
-  "distance_km": 544.7
+  "lat": -35.2209004,
+  "lon": 146.7170288,
+  "precision": "street",
+  "distance_km": 544.6
  },
  "https://www.playgroupnsw.org.au/playgroup/lockhart/": {
   "address": "Day St, LOCKHART",
-  "lat": -35.222498,
-  "lon": 146.717338,
-  "distance_km": 544.7
+  "lat": -35.2330945,
+  "lon": 146.7164715,
+  "precision": "street",
+  "distance_km": 545.5
  },
  "https://www.playgroupnsw.org.au/playgroup/loftus/": {
   "address": "129R Loftus Ave, LOFTUS",
-  "lat": -34.0465,
-  "lon": 151.0471,
-  "distance_km": 196.6
+  "lat": -34.0375374,
+  "lon": 151.0525653,
+  "precision": "street",
+  "distance_km": 195.5
  },
  "https://www.playgroupnsw.org.au/playgroup/lord-howe-island/": {
   "address": "Cnr Middle Beach & Lagoon Rds, LORD HOWE ISLAND",
-  "lat": -31.555326,
-  "lon": 159.082121,
-  "distance_km": 724.1
+  "lat": -31.5247013,
+  "lon": 159.0745608,
+  "precision": "street",
+  "distance_km": 723.9
  },
  "https://www.playgroupnsw.org.au/playgroup/lovedale-nature-and-nurture-outdoor-art/": {
   "address": "737 Lovedale Road, Lovedale",
-  "lat": -32.764628,
-  "lon": 151.361853,
-  "distance_km": 51.1
+  "lat": -32.7380025,
+  "lon": 151.3896731,
+  "precision": "street",
+  "distance_km": 47.8
  },
  "https://www.playgroupnsw.org.au/playgroup/lugarno/": {
   "address": "909 Forest Rd, LUGARNO",
-  "lat": -33.98469,
-  "lon": 151.04352,
-  "distance_km": 189.9
+  "lat": -33.9758985,
+  "lon": 151.0478081,
+  "precision": "street",
+  "distance_km": 188.9
  },
  "https://www.playgroupnsw.org.au/playgroup/manilla/": {
   "address": "Rowan Street, MANILLA",
-  "lat": -30.731499,
-  "lon": 150.725067,
-  "distance_km": 189.1
+  "lat": -30.7530933,
+  "lon": 150.7243282,
+  "precision": "street",
+  "distance_km": 186.8
  },
  "https://www.playgroupnsw.org.au/playgroup/manly-vale-king-st-cafe-playtime/": {
   "address": "3 King Street, Manly Vale",
-  "lat": -33.783,
-  "lon": 151.2622,
-  "distance_km": 164.6
+  "lat": -33.7829156,
+  "lon": 151.2667222,
+  "precision": "street",
+  "distance_km": 164.5
  },
  "https://www.playgroupnsw.org.au/playgroup/manly-vale/": {
   "address": "2 Innes Road, Manly Vale",
-  "lat": -33.783,
-  "lon": 151.2622,
+  "lat": -33.7841072,
+  "lon": 151.2730897,
+  "precision": "street",
   "distance_km": 164.6
  },
  "https://www.playgroupnsw.org.au/playgroup/maranatha-lodge-batehaven/": {
   "address": "56 Calton Road, Batehaven",
-  "lat": -35.733333,
-  "lon": 150.2,
-  "distance_km": 397.7
+  "lat": -35.7353852,
+  "lon": 150.2041517,
+  "precision": "street",
+  "distance_km": 397.8
  },
  "https://www.playgroupnsw.org.au/playgroup/marayong-hi-ma-wa-ri/": {
   "address": "62 Railway Rd, MARAYONG",
-  "lat": -33.749526,
-  "lon": 150.892923,
-  "distance_km": 168.3
+  "lat": -33.748489,
+  "lon": 150.900261,
+  "precision": "street",
+  "distance_km": 168.0
  },
  "https://www.playgroupnsw.org.au/playgroup/maroubra-newsong-music/": {
   "address": "339A Maroubra Road, Maroubra",
-  "lat": -33.9495,
-  "lon": 151.2437,
-  "distance_km": 183.2
+  "lat": -33.9419147,
+  "lon": 151.2508568,
+  "precision": "street",
+  "distance_km": 182.2
  },
  "https://www.playgroupnsw.org.au/playgroup/marrickville-mytime/": {
   "address": "Malakoff Street, MARRICKVILLE",
-  "lat": -33.908629,
-  "lon": 151.154885,
-  "distance_km": 179.8
+  "lat": -33.9080576,
+  "lon": 151.1563458,
+  "precision": "street",
+  "distance_km": 179.7
  },
  "https://www.playgroupnsw.org.au/playgroup/marrickville-vietnamese-mytime-2/": {
   "address": "Malakoff Street, MARRICKVILLE",
-  "lat": -33.908629,
-  "lon": 151.154885,
-  "distance_km": 179.8
+  "lat": -33.9080576,
+  "lon": 151.1563458,
+  "precision": "street",
+  "distance_km": 179.7
  },
  "https://www.playgroupnsw.org.au/playgroup/marsfield-trafalgar-wednesday/": {
   "address": "1A Trafalgar Place, MARSFIELD",
-  "lat": -33.780091,
-  "lon": 151.102914,
-  "distance_km": 166.6
+  "lat": -33.7679411,
+  "lon": 151.1078311,
+  "precision": "street",
+  "distance_km": 165.1
  },
  "https://www.playgroupnsw.org.au/playgroup/medowie-tigers/": {
   "address": "44 Ferodale Rd, MEDOWIE",
-  "lat": -32.739172,
-  "lon": 151.880408,
-  "distance_km": 61.7
+  "lat": -32.741581,
+  "lon": 151.8682499,
+  "precision": "street",
+  "distance_km": 61.2
  },
  "https://www.playgroupnsw.org.au/playgroup/merriwa-create-grow/": {
   "address": "34-40 Vennacher Street, MERRIWA",
-  "lat": -32.139338,
-  "lon": 150.355735,
+  "lat": -32.138329,
+  "lon": 150.3559344,
+  "precision": "street",
   "distance_km": 105.6
  },
  "https://www.playgroupnsw.org.au/playgroup/merrylands-playgroup-in-the-park/": {
   "address": "Burnett Street, Merrylands",
-  "lat": -33.835802,
-  "lon": 150.98652,
-  "distance_km": 175.0
+  "lat": -33.8256541,
+  "lon": 150.9849101,
+  "precision": "street",
+  "distance_km": 174.0
  },
  "https://www.playgroupnsw.org.au/playgroup/merrylands-sdn-playlinks/": {
   "address": "Fowler Road, MERRYLANDS",
-  "lat": -33.835802,
-  "lon": 150.98652,
-  "distance_km": 175.0
+  "lat": -33.8411514,
+  "lon": 150.9751225,
+  "precision": "street",
+  "distance_km": 175.9
  },
  "https://www.playgroupnsw.org.au/playgroup/milperra-progress/": {
   "address": "128 Ashford Avenue, MILPERRA",
-  "lat": -33.940536,
-  "lon": 150.980194,
-  "distance_km": 186.5
+  "lat": -33.9384535,
+  "lon": 150.9887845,
+  "precision": "street",
+  "distance_km": 186.0
  },
  "https://www.playgroupnsw.org.au/playgroup/mini-sensory-club/": {
   "address": "Carnley Avenue, Newcastle",
-  "lat": -32.93435,
-  "lon": 151.72584,
-  "distance_km": 73.5
+  "lat": -32.9350688,
+  "lon": 151.7068407,
+  "precision": "street",
+  "distance_km": 73.0
  },
  "https://www.playgroupnsw.org.au/playgroup/minnamurra/": {
   "address": "Minnamurra",
   "lat": -34.625,
   "lon": 150.851944,
+  "precision": "suburb",
   "distance_km": 263.3
  },
  "https://www.playgroupnsw.org.au/playgroup/minto-mytime/": {
   "address": "4/6 Surrey St, Minto",
-  "lat": -34.02646,
-  "lon": 150.8507,
-  "distance_km": 198.8
+  "lat": -34.0273719,
+  "lon": 150.8448898,
+  "precision": "street",
+  "distance_km": 199.1
  },
  "https://www.playgroupnsw.org.au/playgroup/mona-vale-fun-time/": {
   "address": "1 Park Street, MONA VALE",
-  "lat": -33.675702,
-  "lon": 151.306441,
-  "distance_km": 152.3
+  "lat": -33.6764684,
+  "lon": 151.3041131,
+  "precision": "street",
+  "distance_km": 152.4
  },
  "https://www.playgroupnsw.org.au/playgroup/mount-colah-bush-babies/": {
   "address": "Pierre Close, MOUNT COLAH",
-  "lat": -33.670909,
-  "lon": 151.125756,
-  "distance_km": 154.2
+  "lat": -33.6725867,
+  "lon": 151.1145382,
+  "precision": "street",
+  "distance_km": 154.6
  },
  "https://www.playgroupnsw.org.au/playgroup/mount-kuring-gai-abc/": {
   "address": "5 Church St, MOUNT KURING-GAI",
-  "lat": -33.650072,
-  "lon": 151.134494,
-  "distance_km": 151.8
+  "lat": -33.6565369,
+  "lon": 151.1368785,
+  "precision": "street",
+  "distance_km": 152.5
  },
  "https://www.playgroupnsw.org.au/playgroup/mudgee/": {
   "address": "Cnr Atkinson & Madeira Rds, MUDGEE",
-  "lat": -32.614457,
-  "lon": 149.573329,
-  "distance_km": 180.1
+  "lat": -32.6045754,
+  "lon": 149.5847352,
+  "precision": "street",
+  "distance_km": 178.8
  },
  "https://www.playgroupnsw.org.au/playgroup/murramarang/": {
   "address": "650 Murramarang Road, Kioloa",
-  "lat": -35.561111,
-  "lon": 150.374167,
-  "distance_km": 374.9
+  "lat": -35.560322,
+  "lon": 150.3758747,
+  "precision": "street",
+  "distance_km": 374.7
  },
  "https://www.playgroupnsw.org.au/playgroup/murrumbateman/": {
   "address": "2 Fairley Street, Murrumbateman",
-  "lat": -34.972943,
-  "lon": 149.022862,
-  "distance_km": 372.0
+  "lat": -34.9666807,
+  "lon": 149.0302126,
+  "precision": "street",
+  "distance_km": 371.0
  },
  "https://www.playgroupnsw.org.au/playgroup/murwillumbah-east-public-school-playgroup/": {
   "address": "45 George Street, Murwillumbah",
-  "lat": -28.332257,
-  "lon": 153.382756,
-  "distance_km": 479.5
+  "lat": -28.3214686,
+  "lon": 153.4019368,
+  "precision": "street",
+  "distance_km": 481.3
  },
  "https://www.playgroupnsw.org.au/playgroup/muswellbrook-bush-buddies/": {
   "address": null,
   "lat": null,
   "lon": null,
+  "precision": null,
   "distance_km": null
  },
  "https://www.playgroupnsw.org.au/playgroup/muswellbrook/": {
   "address": "Hill Street, MUSWELLBROOK",
-  "lat": -32.284847,
-  "lon": 150.904964,
-  "distance_km": 52.2
+  "lat": -32.2615039,
+  "lon": 150.8911143,
+  "precision": "street",
+  "distance_km": 53.7
  },
  "https://www.playgroupnsw.org.au/playgroup/mylestom-hall/": {
   "address": "18-20 River Street, MYLESTOM",
-  "lat": -30.461662,
-  "lon": 153.04125,
-  "distance_km": 254.7
+  "lat": -30.4638942,
+  "lon": 153.0427208,
+  "precision": "street",
+  "distance_km": 254.6
  },
  "https://www.playgroupnsw.org.au/playgroup/mytime-act/": {
   "address": "Cnr Luke & Hardwick Cres, HOLT",
-  "lat": -35.224167,
-  "lon": 149.015278,
-  "distance_km": 394.8
+  "lat": -35.227722,
+  "lon": 149.0233671,
+  "precision": "street",
+  "distance_km": 394.7
  },
  "https://www.playgroupnsw.org.au/playgroup/mytime-bangor/": {
   "address": "50R Billa Rd, BANGOR",
-  "lat": -34.01908,
-  "lon": 151.02735,
-  "distance_km": 194.0
+  "lat": -34.0117086,
+  "lon": 151.0292596,
+  "precision": "street",
+  "distance_km": 193.2
  },
  "https://www.playgroupnsw.org.au/playgroup/mytime-duntroon/": {
   "address": "1 Sapper Close, Campbell",
   "lat": -35.279202,
   "lon": 149.141492,
+  "precision": "suburb",
   "distance_km": 393.3
  },
  "https://www.playgroupnsw.org.au/playgroup/mytime-online/": {
   "address": "Sydney",
   "lat": -33.870846,
   "lon": 151.20733,
+  "precision": "suburb",
   "distance_km": 174.9
  },
  "https://www.playgroupnsw.org.au/playgroup/mytime-penrith/": {
   "address": "54-70 Laycock Street, Cranebrook",
-  "lat": -33.72088,
-  "lon": 150.71302,
-  "distance_km": 171.4
+  "lat": -33.7312934,
+  "lon": 150.706771,
+  "precision": "street",
+  "distance_km": 172.7
  },
  "https://www.playgroupnsw.org.au/playgroup/mytime-tamworth/": {
   "address": "134 Marius Street, Tamworth",
-  "lat": -31.092748,
-  "lon": 150.932033,
-  "distance_km": 144.5
+  "lat": -31.0777851,
+  "lon": 150.9141398,
+  "precision": "street",
+  "distance_km": 146.6
  },
  "https://www.playgroupnsw.org.au/playgroup/mytime-toronto/": {
   "address": "118 The Boulevarde, Toronto",
-  "lat": -33.016194,
-  "lon": 151.582583,
-  "distance_km": 79.1
+  "lat": -33.0133654,
+  "lon": 151.593644,
+  "precision": "street",
+  "distance_km": 79.0
  },
  "https://www.playgroupnsw.org.au/playgroup/nareen-gardens-intergenerational-playgroup/": {
   "address": "5 Yakalla Street, Bateau Bay",
-  "lat": -33.382,
-  "lon": 151.485,
-  "distance_km": 119.0
+  "lat": -33.3728714,
+  "lon": 151.4751226,
+  "precision": "street",
+  "distance_km": 117.9
  },
  "https://www.playgroupnsw.org.au/playgroup/narrabeen-friends/": {
   "address": "13 Grenfell Ave, NORTH NARRABEEN",
-  "lat": -33.7065,
-  "lon": 151.2884,
-  "distance_km": 155.8
+  "lat": -33.7103084,
+  "lon": 151.2931864,
+  "precision": "street",
+  "distance_km": 156.2
  },
  "https://www.playgroupnsw.org.au/playgroup/narrandera-gilgali-buraay/": {
   "address": "84 Audley Street, Narrandera",
-  "lat": -34.737982,
-  "lon": 146.557684,
-  "distance_km": 528.3
+  "lat": -34.7490744,
+  "lon": 146.5601858,
+  "precision": "street",
+  "distance_km": 528.7
  },
  "https://www.playgroupnsw.org.au/playgroup/narrandera-little-connections/": {
   "address": "21 Twynam Street, NARRANDERA",
-  "lat": -34.737982,
-  "lon": 146.557684,
-  "distance_km": 528.3
+  "lat": -34.7463025,
+  "lon": 146.5477584,
+  "precision": "street",
+  "distance_km": 529.5
  },
  "https://www.playgroupnsw.org.au/playgroup/narraweena-waku-waku-kids/": {
   "address": "74 Oceana St, NARRAWEENA",
-  "lat": -33.748611,
-  "lon": 151.267778,
-  "distance_km": 160.7
+  "lat": -33.7545254,
+  "lon": 151.2754649,
+  "precision": "street",
+  "distance_km": 161.3
  },
  "https://www.playgroupnsw.org.au/playgroup/neutral-bay-mums-and-bubs/": {
   "address": "190-192 Military Road, NEUTRAL BAY",
-  "lat": -33.833938,
-  "lon": 151.218846,
-  "distance_km": 170.7
+  "lat": -33.8311657,
+  "lon": 151.2222414,
+  "precision": "street",
+  "distance_km": 170.3
  },
  "https://www.playgroupnsw.org.au/playgroup/new-lambton/": {
   "address": "48 Regent Street, NEW LAMBTON",
-  "lat": -32.927778,
-  "lon": 151.710833,
-  "distance_km": 72.4
+  "lat": -32.9247739,
+  "lon": 151.7129829,
+  "precision": "street",
+  "distance_km": 72.1
  },
  "https://www.playgroupnsw.org.au/playgroup/newcastle-japanese/": {
   "address": "20A Hillcrest Parade, HIGHFIELDS",
-  "lat": -32.956409,
-  "lon": 151.713719,
-  "distance_km": 75.5
+  "lat": -32.9538803,
+  "lon": 151.7144473,
+  "precision": "street",
+  "distance_km": 75.2
  },
  "https://www.playgroupnsw.org.au/playgroup/newcastle-nurturegroup-prem-and-sick-babies/": {
   "address": "Corner of Frederick Street & Pearson Street, Charlestown",
-  "lat": -32.965,
-  "lon": 151.685,
-  "distance_km": 75.6
+  "lat": -32.9658544,
+  "lon": 151.6943896,
+  "precision": "street",
+  "distance_km": 75.9
  },
  "https://www.playgroupnsw.org.au/playgroup/newling-buttons-armidale/": {
   "address": "Long Swamp Road, Armidale",
-  "lat": -30.501562,
-  "lon": 151.666199,
-  "distance_km": 202.3
+  "lat": -30.5301788,
+  "lon": 151.6804588,
+  "precision": "street",
+  "distance_km": 199.3
  },
  "https://www.playgroupnsw.org.au/playgroup/newport-beachside/": {
   "address": "The Boulevarde, NEWPORT",
-  "lat": -33.656656,
-  "lon": 151.312273,
-  "distance_km": 150.1
+  "lat": -33.6565921,
+  "lon": 151.3202571,
+  "precision": "street",
+  "distance_km": 150.0
  },
  "https://www.playgroupnsw.org.au/playgroup/norah-head/": {
   "address": "75 Bungary Road, NORAH HEAD",
-  "lat": -33.2833,
-  "lon": 151.5667,
-  "distance_km": 108.4
+  "lat": -33.2720582,
+  "lon": 151.5622614,
+  "precision": "street",
+  "distance_km": 107.2
  },
  "https://www.playgroupnsw.org.au/playgroup/norfolk-island-letl-laughs-lattes/": {
   "address": "64 Taylors Road, Norfolk Island",
-  "lat": -29.033863,
-  "lon": 167.952586,
-  "distance_km": 1617.1
+  "lat": -29.0340811,
+  "lon": 167.952728,
+  "precision": "street",
+  "distance_km": 1617.2
  },
  "https://www.playgroupnsw.org.au/playgroup/norfolk-island-letl-mud-magic/": {
   "address": "Norfolk Island, Norfolk Island",
   "lat": -29.033863,
   "lon": 167.952586,
+  "precision": "suburb",
   "distance_km": 1617.1
  },
  "https://www.playgroupnsw.org.au/playgroup/norfolk-island-letl-pines/": {
   "address": "36 New Cascade Road, Norfolk Island, NSW, 2899, Norfolk Island",
   "lat": -29.033863,
   "lon": 167.952586,
+  "precision": "suburb",
   "distance_km": 1617.1
  },
  "https://www.playgroupnsw.org.au/playgroup/normanhurst-thornleigh/": {
   "address": "2 Sefton Rd, THORNLEIGH",
-  "lat": -33.726179,
-  "lon": 151.084147,
-  "distance_km": 161.1
+  "lat": -33.721539,
+  "lon": 151.086314,
+  "precision": "street",
+  "distance_km": 160.5
  },
  "https://www.playgroupnsw.org.au/playgroup/north-balgowlah/": {
   "address": "10 Bardoo Avenue, North Balgowlah",
-  "lat": -33.785604,
-  "lon": 151.24959,
-  "distance_km": 165.0
+  "lat": -33.7835896,
+  "lon": 151.2476197,
+  "precision": "street",
+  "distance_km": 164.8
  },
  "https://www.playgroupnsw.org.au/playgroup/north-curl-curl/": {
   "address": "242 Abbott Road, NORTH CURL CURL",
-  "lat": -33.7645,
-  "lon": 151.2973,
+  "lat": -33.7638289,
+  "lon": 151.281956,
+  "precision": "street",
   "distance_km": 162.2
  },
  "https://www.playgroupnsw.org.au/playgroup/north-richmond/": {
   "address": "33 William St, NORTH RICHMOND",
-  "lat": -33.581778,
-  "lon": 150.715096,
-  "distance_km": 157.3
+  "lat": -33.5800713,
+  "lon": 150.7176384,
+  "precision": "street",
+  "distance_km": 157.0
  },
  "https://www.playgroupnsw.org.au/playgroup/north-rocks-koorana/": {
   "address": "End of Tiernan Avenue, NORTH ROCKS",
   "lat": -33.775054,
   "lon": 151.023828,
+  "precision": "suburb",
   "distance_km": 167.6
  },
  "https://www.playgroupnsw.org.au/playgroup/north-ryde-community-preschool-supported-playgroup/": {
   "address": "13 Clermont Ave, North Ryde",
-  "lat": -33.79885,
-  "lon": 151.09948,
+  "lat": -33.800818,
+  "lon": 151.107995,
+  "precision": "street",
   "distance_km": 168.7
  },
  "https://www.playgroupnsw.org.au/playgroup/north-ryde-cutler-parade/": {
   "address": "2 Cutler Parade, NORTH RYDE",
-  "lat": -33.793178,
-  "lon": 151.119788,
-  "distance_km": 167.7
+  "lat": -33.800569,
+  "lon": 151.130893,
+  "precision": "street",
+  "distance_km": 168.3
  },
  "https://www.playgroupnsw.org.au/playgroup/north-ryde-kids-planet-academy/": {
   "address": "1 Network Place, North Ryde",
-  "lat": -33.793178,
-  "lon": 151.119788,
-  "distance_km": 167.7
+  "lat": -33.7955912,
+  "lon": 151.1379737,
+  "precision": "street",
+  "distance_km": 167.6
  },
  "https://www.playgroupnsw.org.au/playgroup/north-sydney-baby-toddlers-early-learners/": {
   "address": "3 Cunningham Street, North Sydney",
-  "lat": -33.83965,
-  "lon": 151.20541,
-  "distance_km": 171.5
+  "lat": -33.8333308,
+  "lon": 151.2063989,
+  "precision": "street",
+  "distance_km": 170.8
  },
  "https://www.playgroupnsw.org.au/playgroup/north-sydney-mytime/": {
   "address": "3 Cunningham Street, North Sydney",
-  "lat": -33.83965,
-  "lon": 151.20541,
-  "distance_km": 171.5
+  "lat": -33.8333308,
+  "lon": 151.2063989,
+  "precision": "street",
+  "distance_km": 170.8
  },
  "https://www.playgroupnsw.org.au/playgroup/northbridge-intergenerational/": {
   "address": "27 Eastern Valley Way, NORTHBRIDGE",
-  "lat": -33.8124,
-  "lon": 151.218987,
-  "distance_km": 168.3
+  "lat": -33.8084113,
+  "lon": 151.2083616,
+  "precision": "street",
+  "distance_km": 168.0
  },
  "https://www.playgroupnsw.org.au/playgroup/norwest-mackillop-house/": {
   "address": "2 Firewheel Place, Norwest",
-  "lat": -33.761911,
-  "lon": 150.992926,
-  "distance_km": 166.9
+  "lat": -33.7362651,
+  "lon": 150.971973,
+  "precision": "street",
+  "distance_km": 164.7
  },
  "https://www.playgroupnsw.org.au/playgroup/nowra-mytime/": {
   "address": "Building 303, 69 George Evans Road, MUNDAMIA",
-  "lat": -34.877716,
-  "lon": 150.565744,
-  "distance_km": 297.0
+  "lat": -34.8929513,
+  "lon": 150.5726325,
+  "precision": "street",
+  "distance_km": 298.5
  },
  "https://www.playgroupnsw.org.au/playgroup/nowra-nurturegroup/": {
   "address": "7 Hood Close, North Nowra",
-  "lat": -34.859253,
-  "lon": 150.573362,
-  "distance_km": 294.9
+  "lat": -34.8574214,
+  "lon": 150.5818934,
+  "precision": "street",
+  "distance_km": 294.4
  },
  "https://www.playgroupnsw.org.au/playgroup/oatley-otters/": {
   "address": "7-11 Mimosa Street, Oatley",
-  "lat": -33.98118,
-  "lon": 151.07479,
-  "distance_km": 189.0
+  "lat": -33.9854146,
+  "lon": 151.0754742,
+  "precision": "street",
+  "distance_km": 189.4
  },
  "https://www.playgroupnsw.org.au/playgroup/oberon-galloping-gumnuts/": {
   "address": "129-139 Queen Street, Oberon",
-  "lat": -33.716667,
-  "lon": 149.866667,
-  "distance_km": 215.5
+  "lat": -33.7063478,
+  "lon": 149.8641752,
+  "precision": "street",
+  "distance_km": 214.8
  },
  "https://www.playgroupnsw.org.au/playgroup/oberon/": {
   "address": "Dart Street, OBERON",
-  "lat": -33.716667,
-  "lon": 149.866667,
-  "distance_km": 215.5
+  "lat": -33.7034671,
+  "lon": 149.8615048,
+  "precision": "street",
+  "distance_km": 214.8
  },
  "https://www.playgroupnsw.org.au/playgroup/oconnell/": {
   "address": "15 Black's Mill Lane, O'CONNELL",
   "lat": -33.567,
   "lon": 149.739,
+  "precision": "suburb",
   "distance_km": 212.7
  },
  "https://www.playgroupnsw.org.au/playgroup/old-bar/": {
   "address": "1 Hall Street, OLD BAR",
-  "lat": -31.966667,
-  "lon": 152.583333,
-  "distance_km": 112.6
+  "lat": -31.9750744,
+  "lon": 152.5849211,
+  "precision": "street",
+  "distance_km": 112.4
  },
  "https://www.playgroupnsw.org.au/playgroup/oran-park-mytime/": {
   "address": "2 Lando Way, Currans Hill",
   "lat": -34.04084,
   "lon": 150.76853,
+  "precision": "suburb",
   "distance_km": 202.7
  },
  "https://www.playgroupnsw.org.au/playgroup/orange-mytime/": {
   "address": "2-4 Yarrawong Place, ORANGE",
-  "lat": -33.283333,
-  "lon": 149.1,
-  "distance_km": 245.5
+  "lat": -33.2657205,
+  "lon": 149.0749718,
+  "precision": "street",
+  "distance_km": 246.8
  },
  "https://www.playgroupnsw.org.au/playgroup/ourimbah/": {
   "address": null,
   "lat": null,
   "lon": null,
+  "precision": null,
   "distance_km": null
  },
  "https://www.playgroupnsw.org.au/playgroup/paddington-french-for-littles/": {
   "address": "189 Underwood Street, Paddington",
-  "lat": -33.885022,
-  "lon": 151.226235,
-  "distance_km": 176.2
+  "lat": -33.8869436,
+  "lon": 151.2326099,
+  "precision": "street",
+  "distance_km": 176.4
  },
  "https://www.playgroupnsw.org.au/playgroup/padstow-heights-public-school/": {
   "address": "Chamberlain Road, Padstow",
-  "lat": -33.95045,
-  "lon": 151.0309,
-  "distance_km": 186.5
+  "lat": -33.9619319,
+  "lon": 151.0319195,
+  "precision": "street",
+  "distance_km": 187.7
  },
  "https://www.playgroupnsw.org.au/playgroup/pallamallawa-playmates/": {
   "address": "26 Centre Street, Pallamallawa",
-  "lat": -29.472164,
-  "lon": 150.141926,
-  "distance_km": 339.9
+  "lat": -29.4738893,
+  "lon": 150.1414355,
+  "precision": "street",
+  "distance_km": 339.7
  },
  "https://www.playgroupnsw.org.au/playgroup/pals-toronto-supported/": {
   "address": "118 The Boulevarde, Toronto",
-  "lat": -33.016194,
-  "lon": 151.582583,
-  "distance_km": 79.1
+  "lat": -33.0133654,
+  "lon": 151.593644,
+  "precision": "street",
+  "distance_km": 79.0
  },
  "https://www.playgroupnsw.org.au/playgroup/parramatta-penguins/": {
   "address": "5 Parramatta Square, Parramatta",
-  "lat": -33.813557,
-  "lon": 151.003407,
-  "distance_km": 172.3
+  "lat": -33.8159387,
+  "lon": 151.0042728,
+  "precision": "street",
+  "distance_km": 172.5
  },
  "https://www.playgroupnsw.org.au/playgroup/parramatta-phive/": {
   "address": null,
   "lat": null,
   "lon": null,
+  "precision": null,
   "distance_km": null
  },
  "https://www.playgroupnsw.org.au/playgroup/parramatta-playtime/": {
   "address": "29 Elizabeth Street, Parramatta",
-  "lat": -33.813557,
-  "lon": 151.003407,
-  "distance_km": 172.3
+  "lat": -33.8099774,
+  "lon": 151.0093447,
+  "precision": "street",
+  "distance_km": 171.7
  },
  "https://www.playgroupnsw.org.au/playgroup/peninsula-villages-intergenerational-playgroup/": {
   "address": "91 Pozieres Avenue, Umina Beach",
-  "lat": -33.528746,
-  "lon": 151.307503,
-  "distance_km": 136.0
+  "lat": -33.5147576,
+  "lon": 151.315231,
+  "precision": "street",
+  "distance_km": 134.4
  },
  "https://www.playgroupnsw.org.au/playgroup/peninsula/": {
   "address": "632 River Drive, EMPIRE VALE",
-  "lat": -28.91667,
-  "lon": 153.52306,
-  "distance_km": 426.1
+  "lat": -28.9064712,
+  "lon": 153.5130341,
+  "precision": "street",
+  "distance_km": 426.7
  },
  "https://www.playgroupnsw.org.au/playgroup/pennant-hills-bubbles-farsi-speaking/": {
   "address": "34A Ramsay Rd, Pennant Hills",
-  "lat": -33.738881,
-  "lon": 151.072384,
-  "distance_km": 162.7
+  "lat": -33.735323,
+  "lon": 151.068933,
+  "precision": "street",
+  "distance_km": 162.4
  },
  "https://www.playgroupnsw.org.au/playgroup/penrith-mytime/": {
   "address": "1/57 Regentville Road, Jamisontown",
-  "lat": -33.76829,
-  "lon": 150.67238,
-  "distance_km": 177.7
+  "lat": -33.7652128,
+  "lon": 150.6834418,
+  "precision": "street",
+  "distance_km": 177.0
  },
  "https://www.playgroupnsw.org.au/playgroup/penrith-nurturegroup-prem-and-sick-babies/": {
   "address": "2/6 Cullen Ave, Jordan Springs",
-  "lat": -33.724,
-  "lon": 150.728,
+  "lat": -33.7254869,
+  "lon": 150.7320311,
+  "precision": "street",
   "distance_km": 171.1
  },
  "https://www.playgroupnsw.org.au/playgroup/play-strong-auburn-community-garden/": {
   "address": "44A Macquarie Rd, AUBURN",
-  "lat": -33.848516,
-  "lon": 151.02967,
-  "distance_km": 175.4
+  "lat": -33.8454077,
+  "lon": 151.034544,
+  "precision": "street",
+  "distance_km": 175.0
  },
  "https://www.playgroupnsw.org.au/playgroup/play-strong-bangor-supported/": {
   "address": "50R Billa Rd, BANGOR",
-  "lat": -34.01908,
-  "lon": 151.02735,
-  "distance_km": 194.0
+  "lat": -34.0117086,
+  "lon": 151.0292596,
+  "precision": "street",
+  "distance_km": 193.2
  },
  "https://www.playgroupnsw.org.au/playgroup/play-strong-buninyong-public-school/": {
   "address": "Myall Street, Dubbo",
-  "lat": -32.231502,
-  "lon": 148.632965,
-  "distance_km": 265.9
+  "lat": -32.2444209,
+  "lon": 148.6454594,
+  "precision": "street",
+  "distance_km": 264.6
  },
  "https://www.playgroupnsw.org.au/playgroup/play-strong-casula/": {
   "address": "39 Ingham Drive, CASULA",
-  "lat": -33.950386,
-  "lon": 150.904495,
+  "lat": -33.9491299,
+  "lon": 150.9003785,
+  "precision": "street",
   "distance_km": 189.3
  },
  "https://www.playgroupnsw.org.au/playgroup/play-strong-dads-n-bubs-rosehill/": {
   "address": "4/1C Grand Avenue, ROSEHILL",
-  "lat": -33.823965,
-  "lon": 151.021203,
-  "distance_km": 173.0
+  "lat": -33.8210094,
+  "lon": 151.0431509,
+  "precision": "street",
+  "distance_km": 172.2
  },
  "https://www.playgroupnsw.org.au/playgroup/play-strong-in-koshigaya-park-campbelltown/": {
   "address": "Cnr Hurley St and Camden Rd, CAMPBELLTOWN",
-  "lat": -34.066615,
-  "lon": 150.819557,
-  "distance_km": 203.9
+  "lat": -34.0659994,
+  "lon": 150.8122874,
+  "precision": "street",
+  "distance_km": 204.1
  },
  "https://www.playgroupnsw.org.au/playgroup/play-strong-in-the-park-harris-park/": {
   "address": "45 Hassall Street, HARRIS PARK",
-  "lat": -33.821945,
-  "lon": 151.010751,
-  "distance_km": 173.0
+  "lat": -33.8184944,
+  "lon": 151.0154914,
+  "precision": "street",
+  "distance_km": 172.5
  },
  "https://www.playgroupnsw.org.au/playgroup/play-strong-in-the-park-hebersham/": {
   "address": "Pringle Road, Hebersham",
-  "lat": -33.745984,
-  "lon": 150.824595,
-  "distance_km": 170.0
+  "lat": -33.7519755,
+  "lon": 150.8266747,
+  "precision": "street",
+  "distance_km": 170.6
  },
  "https://www.playgroupnsw.org.au/playgroup/play-strong-in-the-park-ingleburn/": {
   "address": "61 Cumberland Rd, INGLEBURN",
-  "lat": -34.004412,
-  "lon": 150.863023,
-  "distance_km": 196.2
+  "lat": -34.0132257,
+  "lon": 150.8604985,
+  "precision": "street",
+  "distance_km": 197.2
  },
  "https://www.playgroupnsw.org.au/playgroup/play-strong-in-the-park-lalor-park/": {
   "address": "Freeman Street, Lalor Park",
-  "lat": -33.7666,
-  "lon": 150.9277,
-  "distance_km": 169.1
+  "lat": -33.7649367,
+  "lon": 150.930608,
+  "precision": "street",
+  "distance_km": 168.9
  },
  "https://www.playgroupnsw.org.au/playgroup/play-strong-karitane-carramar/": {
   "address": "138-150 The Horsley Drive, Carramar",
-  "lat": -33.88605,
-  "lon": 150.96442,
-  "distance_km": 181.0
+  "lat": -33.8825592,
+  "lon": 150.9673977,
+  "precision": "street",
+  "distance_km": 180.5
  },
  "https://www.playgroupnsw.org.au/playgroup/play-strong-maitland-region-community-support/": {
   "address": "Arthur St, RUTHERFORD",
-  "lat": -32.715278,
-  "lon": 151.525,
-  "distance_km": 45.2
+  "lat": -32.7173638,
+  "lon": 151.5273618,
+  "precision": "street",
+  "distance_km": 45.5
  },
  "https://www.playgroupnsw.org.au/playgroup/play-strong-muloobinba-aboriginal/": {
   "address": "129 Croudace Rd, ELERMORE VALE",
-  "lat": -32.915,
-  "lon": 151.668,
+  "lat": -32.9145901,
+  "lon": 151.6683867,
+  "precision": "street",
   "distance_km": 69.8
  },
  "https://www.playgroupnsw.org.au/playgroup/play-strong-playvan-fairfield-supported/": {
   "address": "443 Smithfield Road, PRAIRIEWOOD",
-  "lat": -33.861,
-  "lon": 150.9048,
-  "distance_km": 179.8
+  "lat": -33.8727409,
+  "lon": 150.8999584,
+  "precision": "street",
+  "distance_km": 181.2
  },
  "https://www.playgroupnsw.org.au/playgroup/play-strong-playvan-granville-supported/": {
   "address": "Cnr Pitt and Walpole Streets, MERRYLANDS",
-  "lat": -33.835802,
-  "lon": 150.98652,
-  "distance_km": 175.0
+  "lat": -33.8355569,
+  "lon": 150.9916327,
+  "precision": "street",
+  "distance_km": 174.9
  },
  "https://www.playgroupnsw.org.au/playgroup/play-strong-playvan-kellyville-supported/": {
   "address": "10 Marella Avenue, Kellyville",
-  "lat": -33.711145,
-  "lon": 150.955073,
-  "distance_km": 162.5
+  "lat": -33.7024741,
+  "lon": 150.9659753,
+  "precision": "street",
+  "distance_km": 161.3
  },
  "https://www.playgroupnsw.org.au/playgroup/play-strong-playvan-marsden-park-supported/": {
   "address": "1 Cemetery Road, ANGUS",
-  "lat": -33.6886,
-  "lon": 150.78165,
-  "distance_km": 165.6
+  "lat": -33.6849124,
+  "lon": 150.849466,
+  "precision": "street",
+  "distance_km": 162.9
  },
  "https://www.playgroupnsw.org.au/playgroup/play-strong-playvan-raby-supported/": {
   "address": "Raby Road, Raby",
-  "lat": -34.020921,
-  "lon": 150.817328,
-  "distance_km": 199.2
+  "lat": -34.0271771,
+  "lon": 150.8166658,
+  "precision": "street",
+  "distance_km": 199.8
  },
  "https://www.playgroupnsw.org.au/playgroup/play-strong-playvan-st-clair/": {
   "address": "168 Banks Drive, Saint Clair",
-  "lat": -33.81323,
-  "lon": 150.80143,
-  "distance_km": 177.8
+  "lat": -33.7885982,
+  "lon": 150.7720091,
+  "precision": "street",
+  "distance_km": 176.2
  },
  "https://www.playgroupnsw.org.au/playgroup/play-strong-rhodes-family/": {
   "address": "30 Shoreline Drive, RHODES",
-  "lat": -33.82821,
-  "lon": 151.08569,
-  "distance_km": 172.1
+  "lat": -33.8291704,
+  "lon": 151.0834545,
+  "precision": "street",
+  "distance_km": 172.3
  },
  "https://www.playgroupnsw.org.au/playgroup/play-strong-ropes-crossing/": {
   "address": "54 Pulley Drive, ROPES CROSSING",
-  "lat": -33.733,
-  "lon": 150.791,
-  "distance_km": 169.8
+  "lat": -33.7323469,
+  "lon": 150.7827901,
+  "precision": "street",
+  "distance_km": 170.0
  },
  "https://www.playgroupnsw.org.au/playgroup/play-strong-sanctuary-point/": {
   "address": "41 Idlewild Ave, SANCTUARY POINT",
-  "lat": -35.103611,
-  "lon": 150.626667,
-  "distance_km": 319.8
+  "lat": -35.1059065,
+  "lon": 150.6300762,
+  "precision": "street",
+  "distance_km": 320.0
  },
  "https://www.playgroupnsw.org.au/playgroup/play-strong-wentworth-point/": {
   "address": "Function room 1/10 Footbridge Boulevard, WENTWORTH POINT",
-  "lat": -33.828,
-  "lon": 151.077,
-  "distance_km": 172.3
+  "lat": -33.8256938,
+  "lon": 151.0779935,
+  "precision": "street",
+  "distance_km": 172.0
  },
  "https://www.playgroupnsw.org.au/playgroup/play-strong-wingham/": {
   "address": "1A Price Street, Wingham",
-  "lat": -31.858127,
-  "lon": 152.35578,
-  "distance_km": 98.4
+  "lat": -31.8673347,
+  "lon": 152.3681913,
+  "precision": "street",
+  "distance_km": 98.9
  },
  "https://www.playgroupnsw.org.au/playgroup/play-strong-woy-woy-sacc/": {
   "address": "Blackwall & Park Rds, Woy Woy",
-  "lat": -33.49,
-  "lon": 151.32,
-  "distance_km": 131.6
+  "lat": -33.4964643,
+  "lon": 151.3289138,
+  "precision": "street",
+  "distance_km": 132.2
  },
  "https://www.playgroupnsw.org.au/playgroup/play-strong-wyong-sacc/": {
   "address": "Cutler Drive, WYONG",
-  "lat": -33.282,
-  "lon": 151.418,
-  "distance_km": 107.9
+  "lat": -33.2745918,
+  "lon": 151.425911,
+  "precision": "street",
+  "distance_km": 107.0
  },
  "https://www.playgroupnsw.org.au/playgroup/play2learn-playgroup/": {
   "address": "64 Falmouth Road, Quakers Hill",
-  "lat": -33.724159,
-  "lon": 150.888977,
-  "distance_km": 165.7
+  "lat": -33.7453602,
+  "lon": 150.8810121,
+  "precision": "street",
+  "distance_km": 168.2
  },
  "https://www.playgroupnsw.org.au/playgroup/play2thrive-cronulla/": {
   "address": "38-60 Croydon St, CRONULLA",
-  "lat": -34.05744,
-  "lon": 151.15219,
-  "distance_km": 196.1
+  "lat": -34.0530747,
+  "lon": 151.1521129,
+  "precision": "street",
+  "distance_km": 195.7
  },
  "https://www.playgroupnsw.org.au/playgroup/playconnect-ashmont/": {
   "address": "15 Blakemore Avenue, ASHMONT",
-  "lat": -35.127128,
-  "lon": 147.332078,
-  "distance_km": 493.5
+  "lat": -35.1258008,
+  "lon": 147.3287576,
+  "precision": "street",
+  "distance_km": 493.7
  },
  "https://www.playgroupnsw.org.au/playgroup/playconnect-online-tuesday-supported/": {
   "address": "Online, Sydney",
-  "lat": -33.870846,
-  "lon": 151.20733,
-  "distance_km": 174.9
+  "lat": -33.8855843,
+  "lon": 151.2111126,
+  "precision": "street",
+  "distance_km": 176.5
  },
  "https://www.playgroupnsw.org.au/playgroup/playconnect-online/": {
   "address": "Online, Sydney",
-  "lat": -33.870846,
-  "lon": 151.20733,
-  "distance_km": 174.9
+  "lat": -33.8855843,
+  "lon": 151.2111126,
+  "precision": "street",
+  "distance_km": 176.5
  },
  "https://www.playgroupnsw.org.au/playgroup/playcotweed-heads-supported/": {
   "address": "unit 3/6-8 Amber Road, Tweed Heads South",
-  "lat": -28.194293,
-  "lon": 153.539303,
-  "distance_km": 499.6
+  "lat": -28.2014011,
+  "lon": 153.5414952,
+  "precision": "street",
+  "distance_km": 498.9
  },
  "https://www.playgroupnsw.org.au/playgroup/playgroup-at-rbc/": {
   "address": "61 Lane Cove Road, Ryde",
-  "lat": -33.815747,
-  "lon": 151.103016,
-  "distance_km": 170.4
+  "lat": -33.806231,
+  "lon": 151.111538,
+  "precision": "street",
+  "distance_km": 169.2
  },
  "https://www.playgroupnsw.org.au/playgroup/playgroup-at-sydney-hills-gymnastics-castle-hill/": {
   "address": "3/4 Gladstone Road, Castle Hill",
-  "lat": -33.727069,
-  "lon": 150.994744,
-  "distance_km": 163.2
+  "lat": -33.7330495,
+  "lon": 150.9776705,
+  "precision": "street",
+  "distance_km": 164.2
  },
  "https://www.playgroupnsw.org.au/playgroup/playgroup-at-sydney-hills-gymnastics/": {
   "address": "Unit 1/1 Meridian Place, Bella Vista",
-  "lat": -33.738558,
-  "lon": 150.950271,
-  "distance_km": 165.5
+  "lat": -33.7336819,
+  "lon": 150.9470887,
+  "precision": "street",
+  "distance_km": 165.1
  },
  "https://www.playgroupnsw.org.au/playgroup/playtime-kirribilli/": {
   "address": "7 Broughton St, KIRRIBILLI",
-  "lat": -33.849136,
-  "lon": 151.21753,
-  "distance_km": 172.4
+  "lat": -33.8465728,
+  "lon": 151.2131009,
+  "precision": "street",
+  "distance_km": 172.1
  },
  "https://www.playgroupnsw.org.au/playgroup/playtime-macquarie-park/": {
   "address": "136 Herring Rd, MACQUARIE PARK",
-  "lat": -33.793465,
-  "lon": 151.134494,
-  "distance_km": 167.5
+  "lat": -33.7772444,
+  "lon": 151.1167778,
+  "precision": "street",
+  "distance_km": 166.0
  },
  "https://www.playgroupnsw.org.au/playgroup/playtime-neutral-bay/": {
   "address": "75 Shellcove Road, NEUTRAL BAY",
-  "lat": -33.833938,
-  "lon": 151.218846,
-  "distance_km": 170.7
+  "lat": -33.83543,
+  "lon": 151.2221612,
+  "precision": "street",
+  "distance_km": 170.8
  },
  "https://www.playgroupnsw.org.au/playgroup/playtime-rozelle/": {
   "address": "668 Darling Street, Rozelle",
-  "lat": -33.866155,
-  "lon": 151.173821,
-  "distance_km": 174.8
+  "lat": -33.861451,
+  "lon": 151.1714528,
+  "precision": "street",
+  "distance_km": 174.3
  },
  "https://www.playgroupnsw.org.au/playgroup/plumpton-turkuoz/": {
   "address": "337 Rooty Hill Road North, Plumpton",
-  "lat": -33.751459,
-  "lon": 150.841255,
-  "distance_km": 170.1
+  "lat": -33.7444326,
+  "lon": 150.8427654,
+  "precision": "street",
+  "distance_km": 169.3
  },
  "https://www.playgroupnsw.org.au/playgroup/pokolbin/": {
   "address": "128 McDonalds Road, Pokolbin",
-  "lat": -32.798333,
-  "lon": 151.284444,
-  "distance_km": 56.5
+  "lat": -32.7953875,
+  "lon": 151.2834136,
+  "precision": "street",
+  "distance_km": 56.2
  },
  "https://www.playgroupnsw.org.au/playgroup/prosper-project-australia-ashfield/": {
   "address": "Cnr of Holden and Norton Sts, ASHFIELD",
-  "lat": -33.890492,
-  "lon": 151.125485,
+  "lat": -33.8900191,
+  "lon": 151.1258969,
+  "precision": "street",
   "distance_km": 178.2
  },
  "https://www.playgroupnsw.org.au/playgroup/raymond-terrace-mytime/": {
   "address": "11 Roslyn Street, RAYMOND TERRACE",
-  "lat": -32.754408,
-  "lon": 151.767512,
-  "distance_km": 57.0
+  "lat": -32.7605354,
+  "lon": 151.7565228,
+  "precision": "street",
+  "distance_km": 57.1
  },
  "https://www.playgroupnsw.org.au/playgroup/riverstone-rivo-vivos/": {
   "address": "29 Lacilo Street, Riverstone",
-  "lat": -33.6819,
-  "lon": 150.8594,
-  "distance_km": 162.2
+  "lat": -33.6824083,
+  "lon": 150.8751646,
+  "precision": "street",
+  "distance_km": 161.8
  },
  "https://www.playgroupnsw.org.au/playgroup/riverwood-nurturing-beginnings-montessori/": {
   "address": "35 Lillian Road, Riverwood",
-  "lat": -33.950862,
-  "lon": 151.052378,
-  "distance_km": 186.1
+  "lat": -33.9522455,
+  "lon": 151.0448477,
+  "precision": "street",
+  "distance_km": 186.4
  },
  "https://www.playgroupnsw.org.au/playgroup/ropes-crossing-hub/": {
   "address": "54 Pulley Drive, ROPES CROSSING",
-  "lat": -33.733,
-  "lon": 150.791,
-  "distance_km": 169.8
+  "lat": -33.7323469,
+  "lon": 150.7827901,
+  "precision": "street",
+  "distance_km": 170.0
  },
  "https://www.playgroupnsw.org.au/playgroup/ropes-crossing-play-and-learn-supported/": {
   "address": "54 Pulley Drive, ROPES CROSSING",
-  "lat": -33.733,
-  "lon": 150.791,
-  "distance_km": 169.8
+  "lat": -33.7323469,
+  "lon": 150.7827901,
+  "precision": "street",
+  "distance_km": 170.0
  },
  "https://www.playgroupnsw.org.au/playgroup/ropes-crossing-sdn-playlinks/": {
   "address": "54 Pulley Drive, ROPES CROSSING",
-  "lat": -33.733,
-  "lon": 150.791,
-  "distance_km": 169.8
+  "lat": -33.7323469,
+  "lon": 150.7827901,
+  "precision": "street",
+  "distance_km": 170.0
  },
  "https://www.playgroupnsw.org.au/playgroup/roseville-mainly-music/": {
   "address": "20-22 Park Avenue, Gordon",
-  "lat": -33.755147,
-  "lon": 151.154885,
-  "distance_km": 162.9
+  "lat": -33.7530434,
+  "lon": 151.1550597,
+  "precision": "street",
+  "distance_km": 162.7
  },
  "https://www.playgroupnsw.org.au/playgroup/rouse-hill-rascals/": {
   "address": "Rouse Hill",
   "lat": -33.68162,
   "lon": 150.91552,
+  "precision": "suburb",
   "distance_km": 160.5
  },
  "https://www.playgroupnsw.org.au/playgroup/rozelle-rascals/": {
   "address": "665a Darling Street, ROZELLE",
-  "lat": -33.866155,
-  "lon": 151.173821,
-  "distance_km": 174.8
+  "lat": -33.861451,
+  "lon": 151.1714528,
+  "precision": "street",
+  "distance_km": 174.3
  },
  "https://www.playgroupnsw.org.au/playgroup/running-stream/": {
   "address": "Mount Vincent Road, Running Stream",
-  "lat": -33.047795,
-  "lon": 149.865609,
-  "distance_km": 170.1
+  "lat": -33.0210498,
+  "lon": 149.9151372,
+  "precision": "street",
+  "distance_km": 164.6
  },
  "https://www.playgroupnsw.org.au/playgroup/russell-lea/": {
   "address": "Lithgow Street, RUSSELL LEA",
-  "lat": -33.859471,
-  "lon": 151.14244,
-  "distance_km": 174.5
+  "lat": -33.8609993,
+  "lon": 151.1430235,
+  "precision": "street",
+  "distance_km": 174.7
  },
  "https://www.playgroupnsw.org.au/playgroup/rydalmere-sdn-playlinks/": {
   "address": "397 Victoria Road, RYDALMERE",
-  "lat": -33.812409,
-  "lon": 151.038402,
+  "lat": -33.8141879,
+  "lon": 151.0447531,
+  "precision": "street",
   "distance_km": 171.4
  },
  "https://www.playgroupnsw.org.au/playgroup/samaritans-supported-adamstown/": {
   "address": "Bryant Street, ADAMSTOWN",
-  "lat": -32.93435,
-  "lon": 151.72584,
-  "distance_km": 73.5
+  "lat": -32.936845,
+  "lon": 151.729031,
+  "precision": "street",
+  "distance_km": 73.9
  },
  "https://www.playgroupnsw.org.au/playgroup/samaritans-supported-woodrising/": {
   "address": "80 Hayden Brook Road, WOODRISING",
-  "lat": -32.987,
-  "lon": 151.607,
-  "distance_km": 76.3
+  "lat": -32.9807368,
+  "lon": 151.6066812,
+  "precision": "street",
+  "distance_km": 75.6
  },
  "https://www.playgroupnsw.org.au/playgroup/sanctuary-point-montessori/": {
   "address": "48 Edmund Street, Sanctuary Point",
-  "lat": -35.103611,
-  "lon": 150.626667,
-  "distance_km": 319.8
+  "lat": -35.1097464,
+  "lon": 150.636118,
+  "precision": "street",
+  "distance_km": 320.2
  },
  "https://www.playgroupnsw.org.au/playgroup/sanctuary-point-playconnect/": {
   "address": "13 The Wool Road, Vincentia",
-  "lat": -35.076667,
-  "lon": 150.673611,
-  "distance_km": 315.9
+  "lat": -35.0693616,
+  "lon": 150.6733944,
+  "precision": "street",
+  "distance_km": 315.1
  },
  "https://www.playgroupnsw.org.au/playgroup/sawtell/": {
   "address": "15 Elizabeth Street, SAWTELL",
-  "lat": -30.372095,
-  "lon": 153.094243,
-  "distance_km": 265.8
+  "lat": -30.3670637,
+  "lon": 153.0997172,
+  "precision": "street",
+  "distance_km": 266.6
  },
  "https://www.playgroupnsw.org.au/playgroup/sefton-bears-castle/": {
   "address": "180-194 Rodd Street, Sefton",
-  "lat": -33.88836,
-  "lon": 151.00713,
-  "distance_km": 180.2
+  "lat": -33.8893727,
+  "lon": 151.0095554,
+  "precision": "street",
+  "distance_km": 180.3
  },
  "https://www.playgroupnsw.org.au/playgroup/sefton-gharsah/": {
   "address": null,
   "lat": null,
   "lon": null,
+  "precision": null,
   "distance_km": null
  },
  "https://www.playgroupnsw.org.au/playgroup/sefton-the-lil-lote-tree/": {
   "address": "73 Batt Street, SEFTON",
-  "lat": -33.88836,
-  "lon": 151.00713,
-  "distance_km": 180.2
+  "lat": -33.8917749,
+  "lon": 151.0097818,
+  "precision": "street",
+  "distance_km": 180.5
  },
  "https://www.playgroupnsw.org.au/playgroup/sefton/": {
   "address": "104 Carlingford St, SEFTON",
-  "lat": -33.88836,
-  "lon": 151.00713,
-  "distance_km": 180.2
+  "lat": -33.8856418,
+  "lon": 151.0188936,
+  "precision": "street",
+  "distance_km": 179.7
  },
  "https://www.playgroupnsw.org.au/playgroup/shellharbour-beach-pups/": {
   "address": "115 Junction Road, SHELLHARBOUR",
-  "lat": -34.597194,
-  "lon": 150.855121,
-  "distance_km": 260.2
+  "lat": -34.5684197,
+  "lon": 150.8665389,
+  "precision": "street",
+  "distance_km": 256.8
  },
  "https://www.playgroupnsw.org.au/playgroup/shellharbour-playtime/": {
   "address": "12-18 Adam Murray Way, FLINDERS",
-  "lat": -34.58,
-  "lon": 150.846,
-  "distance_km": 258.5
+  "lat": -34.5831196,
+  "lon": 150.8490994,
+  "precision": "street",
+  "distance_km": 258.8
  },
  "https://www.playgroupnsw.org.au/playgroup/snowy-kids-bubs-club-jindabyne/": {
   "address": "17 Bent St opp Snowy Mountains Care & Early Learning Centre, same car park), JINDABYNE",
   "lat": -36.417245,
   "lon": 148.624829,
+  "precision": "suburb",
   "distance_km": 525.3
  },
  "https://www.playgroupnsw.org.au/playgroup/snowy-kids-jindabyne/": {
   "address": "17 Bent St opp Snowy Mountains Care & Early Learning Centre, same car park), JINDABYNE",
   "lat": -36.417245,
   "lon": 148.624829,
+  "precision": "suburb",
   "distance_km": 525.3
  },
  "https://www.playgroupnsw.org.au/playgroup/south-durras/": {
   "address": "561 Durras Drive, South Durras",
-  "lat": -35.662222,
-  "lon": 150.292222,
-  "distance_km": 387.7
+  "lat": -35.6568665,
+  "lon": 150.2615829,
+  "precision": "street",
+  "distance_km": 387.9
  },
  "https://www.playgroupnsw.org.au/playgroup/south-granville-super-smart/": {
   "address": "243 Clyde St, Granville South",
-  "lat": -33.850419,
-  "lon": 151.008631,
-  "distance_km": 176.1
+  "lat": -33.8428416,
+  "lon": 151.0135426,
+  "precision": "street",
+  "distance_km": 175.2
  },
  "https://www.playgroupnsw.org.au/playgroup/south-hurstville-mary-andrews/": {
   "address": "857 King Georges Road, South Hurstville",
-  "lat": -33.98,
-  "lon": 151.1035,
-  "distance_km": 188.4
+  "lat": -33.9750933,
+  "lon": 151.1026787,
+  "precision": "street",
+  "distance_km": 187.8
  },
  "https://www.playgroupnsw.org.au/playgroup/splash-bomaderry/": {
   "address": "Cnr Princess Hwy & Birriley St, BOMADERRY",
-  "lat": -34.85,
-  "lon": 150.616667,
-  "distance_km": 292.8
+  "lat": -34.850059,
+  "lon": 150.6062551,
+  "precision": "street",
+  "distance_km": 293.0
  },
  "https://www.playgroupnsw.org.au/playgroup/splash-sanctuary-point/": {
   "address": "Walmer Ave, SANCTUARY POINT",
-  "lat": -35.103611,
-  "lon": 150.626667,
-  "distance_km": 319.8
+  "lat": -35.1039222,
+  "lon": 150.6180725,
+  "precision": "street",
+  "distance_km": 320.0
  },
  "https://www.playgroupnsw.org.au/playgroup/splash-sussex-inlet/": {
   "address": "Thomson St, SUSSEX INLET",
-  "lat": -35.15,
-  "lon": 150.566667,
-  "distance_km": 326.1
+  "lat": -35.1673512,
+  "lon": 150.5840387,
+  "precision": "street",
+  "distance_km": 327.6
  },
  "https://www.playgroupnsw.org.au/playgroup/st-george-j-kids/": {
   "address": "Cnr Letitia & Frederick Sts, OATLEY",
-  "lat": -33.98118,
-  "lon": 151.07479,
-  "distance_km": 189.0
+  "lat": -33.9919671,
+  "lon": 151.0770955,
+  "precision": "street",
+  "distance_km": 190.1
  },
  "https://www.playgroupnsw.org.au/playgroup/st-ives-mytime/": {
   "address": "1A Acron Rd, St Ives",
-  "lat": -33.72136,
-  "lon": 151.16844,
-  "distance_km": 159.0
+  "lat": -33.7195265,
+  "lon": 151.1788275,
+  "precision": "street",
+  "distance_km": 158.6
  },
  "https://www.playgroupnsw.org.au/playgroup/st-james-kotara-south/": {
   "address": "30 Vista Parade, KOTARA SOUTH",
-  "lat": -32.951,
-  "lon": 151.691,
+  "lat": -32.9487861,
+  "lon": 151.7003062,
+  "precision": "street",
   "distance_km": 74.3
  },
  "https://www.playgroupnsw.org.au/playgroup/st-joseph-the-worker-primary-school-auburn/": {
   "address": "2 New St, AUBURN",
-  "lat": -33.848516,
-  "lon": 151.02967,
-  "distance_km": 175.4
+  "lat": -33.8650444,
+  "lon": 151.0246732,
+  "precision": "street",
+  "distance_km": 177.3
  },
  "https://www.playgroupnsw.org.au/playgroup/st-marys-mytime/": {
   "address": "2 Princess Mary Street, St Marys",
-  "lat": -33.769979,
-  "lon": 150.773458,
-  "distance_km": 174.2
+  "lat": -33.77057,
+  "lon": 150.7703045,
+  "precision": "street",
+  "distance_km": 174.4
  },
  "https://www.playgroupnsw.org.au/playgroup/st-pats-mortlake/": {
   "address": "33 Gale St, MORTLAKE",
-  "lat": -33.840577,
-  "lon": 151.106097,
-  "distance_km": 173.1
+  "lat": -33.8464542,
+  "lon": 151.1076883,
+  "precision": "street",
+  "distance_km": 173.7
  },
  "https://www.playgroupnsw.org.au/playgroup/stanwell-park-playtime-at-the-park/": {
   "address": "56 Stanwell Avenue, Stanwell Park",
-  "lat": -34.228619,
-  "lon": 150.981506,
-  "distance_km": 217.7
+  "lat": -34.2293641,
+  "lon": 150.9870337,
+  "precision": "street",
+  "distance_km": 217.6
  },
  "https://www.playgroupnsw.org.au/playgroup/stockton-moran-giggles-and-growth/": {
   "address": null,
   "lat": null,
   "lon": null,
+  "precision": null,
   "distance_km": null
  },
  "https://www.playgroupnsw.org.au/playgroup/stroud-community/": {
   "address": "Erin Street, Stroud",
-  "lat": -32.403391,
-  "lon": 151.966265,
-  "distance_km": 48.7
+  "lat": -32.4032438,
+  "lon": 151.9639091,
+  "precision": "street",
+  "distance_km": 48.5
  },
  "https://www.playgroupnsw.org.au/playgroup/summerland-point-gwandalan/": {
   "address": "Orana Road, Gwandalan",
-  "lat": -33.132,
-  "lon": 151.585,
-  "distance_km": 91.9
+  "lat": -33.1360192,
+  "lon": 151.5834613,
+  "precision": "street",
+  "distance_km": 92.3
  },
  "https://www.playgroupnsw.org.au/playgroup/surry-hills-neighbourhood-centre/": {
   "address": "Level 1/405 Crown Street, SURRY HILLS",
-  "lat": -33.886111,
-  "lon": 151.211111,
+  "lat": -33.8859694,
+  "lon": 151.2136362,
+  "precision": "street",
   "distance_km": 176.5
  },
  "https://www.playgroupnsw.org.au/playgroup/sutherland-mikarie/": {
   "address": "2 Mikarie Place, KIRRAWEE",
-  "lat": -34.03573,
-  "lon": 151.070795,
-  "distance_km": 195.0
+  "lat": -34.0224073,
+  "lon": 151.0842352,
+  "precision": "street",
+  "distance_km": 193.3
  },
  "https://www.playgroupnsw.org.au/playgroup/sutherland-scallywaggs/": {
   "address": "Crn Flora and Merton Street, SUTHERLAND",
-  "lat": -34.029742,
-  "lon": 151.059275,
-  "distance_km": 194.6
+  "lat": -34.0317583,
+  "lon": 151.0578015,
+  "precision": "street",
+  "distance_km": 194.8
  },
  "https://www.playgroupnsw.org.au/playgroup/sutherland-shire-spanish-playgroup/": {
   "address": "39 Gymea Bay Rd, Gymea NSW 2227, Gymea",
-  "lat": -34.0333,
-  "lon": 151.08556,
-  "distance_km": 194.5
+  "lat": -34.0396316,
+  "lon": 151.0840656,
+  "precision": "street",
+  "distance_km": 195.2
  },
  "https://www.playgroupnsw.org.au/playgroup/swansea-seaside-sprouts/": {
   "address": "228 Pacific Highway, Swansea",
-  "lat": -33.085,
-  "lon": 151.635,
-  "distance_km": 87.5
+  "lat": -33.0919345,
+  "lon": 151.6374675,
+  "precision": "street",
+  "distance_km": 88.3
  },
  "https://www.playgroupnsw.org.au/playgroup/sydney-city/": {
   "address": "188 Young Street, WATERLOO",
-  "lat": -33.90026,
-  "lon": 151.20618,
-  "distance_km": 178.1
+  "lat": -33.9013547,
+  "lon": 151.208039,
+  "precision": "street",
+  "distance_km": 178.2
  },
  "https://www.playgroupnsw.org.au/playgroup/sylvania-heights-grandparents/": {
   "address": "276 Gymea Bay Road, GYMEA BAY",
-  "lat": -34.0496,
-  "lon": 151.0864,
-  "distance_km": 196.3
+  "lat": -34.0487904,
+  "lon": 151.0869967,
+  "precision": "street",
+  "distance_km": 196.2
  },
  "https://www.playgroupnsw.org.au/playgroup/tamworth-nurturegroup-prem-and-sick-babies/": {
   "address": "Corner of Dean Street & Johnston Street, Tamworth",
-  "lat": -31.092748,
-  "lon": 150.932033,
-  "distance_km": 144.5
+  "lat": -31.0734842,
+  "lon": 150.9232973,
+  "precision": "street",
+  "distance_km": 146.8
  },
  "https://www.playgroupnsw.org.au/playgroup/taralga/": {
   "address": "Orchard Street, TARALGA",
-  "lat": -34.396134,
-  "lon": 149.819227,
-  "distance_km": 277.3
+  "lat": -34.3975872,
+  "lon": 149.820166,
+  "precision": "street",
+  "distance_km": 277.4
  },
  "https://www.playgroupnsw.org.au/playgroup/taree-mytime-playconnect/": {
   "address": "Cnr Manning River Dr & Edwards St, CUNDLETOWN",
-  "lat": -31.882088,
-  "lon": 152.526743,
-  "distance_km": 111.4
+  "lat": -31.8940368,
+  "lon": 152.5053102,
+  "precision": "street",
+  "distance_km": 109.0
  },
  "https://www.playgroupnsw.org.au/playgroup/taren-point-french/": {
   "address": "93 Woodlands Road, TAREN POINT",
-  "lat": -34.01909,
-  "lon": 151.12028,
-  "distance_km": 192.4
+  "lat": -34.0184086,
+  "lon": 151.1227013,
+  "precision": "street",
+  "distance_km": 192.3
  },
  "https://www.playgroupnsw.org.au/playgroup/tascott-point-clare/": {
   "address": "49 Brisbane Water Drive, POINT CLARE",
-  "lat": -33.44,
-  "lon": 151.326,
-  "distance_km": 126.0
+  "lat": -33.4384344,
+  "lon": 151.3261431,
+  "precision": "street",
+  "distance_km": 125.8
  },
  "https://www.playgroupnsw.org.au/playgroup/tathra/": {
   "address": "Cnr Bega & Beach Sts, TATHRA",
-  "lat": -36.736022,
-  "lon": 149.967423,
-  "distance_km": 510.5
+  "lat": -36.7090606,
+  "lon": 149.9023311,
+  "precision": "street",
+  "distance_km": 509.3
  },
  "https://www.playgroupnsw.org.au/playgroup/telopea/": {
   "address": "21 Sturt Street, Telopea",
-  "lat": -33.79417,
-  "lon": 151.03802,
-  "distance_km": 169.4
+  "lat": -33.7959415,
+  "lon": 151.0433099,
+  "precision": "street",
+  "distance_km": 169.5
  },
  "https://www.playgroupnsw.org.au/playgroup/the-entrance-mytime/": {
   "address": "15 Battley Ave, THE ENTRANCE",
-  "lat": -33.347222,
-  "lon": 151.496111,
-  "distance_km": 115.1
+  "lat": -33.3477783,
+  "lon": 151.4905462,
+  "precision": "street",
+  "distance_km": 115.2
  },
  "https://www.playgroupnsw.org.au/playgroup/the-messy-nest-co/": {
   "address": "100 Brokers Rd, Balgownie",
-  "lat": -34.388811,
-  "lon": 150.8776,
-  "distance_km": 237.1
+  "lat": -34.3891374,
+  "lon": 150.8710563,
+  "precision": "street",
+  "distance_km": 237.3
  },
  "https://www.playgroupnsw.org.au/playgroup/the-ponds-little-ducklings/": {
   "address": "45 Riverbank Drive, The Ponds",
-  "lat": -33.703192,
-  "lon": 150.901648,
-  "distance_km": 163.2
+  "lat": -33.7068542,
+  "lon": 150.9034514,
+  "precision": "street",
+  "distance_km": 163.5
  },
  "https://www.playgroupnsw.org.au/playgroup/the-ponds-little-joeys-baby-group/": {
   "address": "45 Riverbank Drive, The Ponds",
-  "lat": -33.703192,
-  "lon": 150.901648,
-  "distance_km": 163.2
+  "lat": -33.7068542,
+  "lon": 150.9034514,
+  "precision": "street",
+  "distance_km": 163.5
  },
  "https://www.playgroupnsw.org.au/playgroup/thornton-little-rascals/": {
   "address": "Taylor Avenue, THORNTON",
-  "lat": -32.783333,
-  "lon": 151.641667,
-  "distance_km": 55.1
+  "lat": -32.7733459,
+  "lon": 151.6346568,
+  "precision": "street",
+  "distance_km": 53.8
  },
  "https://www.playgroupnsw.org.au/playgroup/tintenbar/": {
   "address": "Tintenbar Road, TINTENBAR",
-  "lat": -28.8,
-  "lon": 153.516667,
-  "distance_km": 437.4
+  "lat": -28.796944,
+  "lon": 153.5124605,
+  "precision": "street",
+  "distance_km": 437.5
  },
  "https://www.playgroupnsw.org.au/playgroup/tolland-locational/": {
   "address": "41 Bruce St, TOLLAND",
-  "lat": -35.145128,
-  "lon": 147.352078,
-  "distance_km": 493.4
+  "lat": -35.1438977,
+  "lon": 147.3434235,
+  "precision": "street",
+  "distance_km": 493.9
  },
  "https://www.playgroupnsw.org.au/playgroup/tolland-yazidi/": {
   "address": "41 Bruce St, TOLLAND",
-  "lat": -35.145128,
-  "lon": 147.352078,
-  "distance_km": 493.4
+  "lat": -35.1438977,
+  "lon": 147.3434235,
+  "precision": "street",
+  "distance_km": 493.9
  },
  "https://www.playgroupnsw.org.au/playgroup/towamba/": {
   "address": "28 Towamba Street, Towamba",
-  "lat": -37.098074,
-  "lon": 149.704285,
-  "distance_km": 555.8
+  "lat": -37.0852575,
+  "lon": 149.6964047,
+  "precision": "street",
+  "distance_km": 554.6
  },
  "https://www.playgroupnsw.org.au/playgroup/tregeagle/": {
   "address": "820 Tregeagle Road, TREGEAGLE",
-  "lat": -28.857938,
-  "lon": 153.350561,
-  "distance_km": 424.6
+  "lat": -28.8926393,
+  "lon": 153.3229112,
+  "precision": "street",
+  "distance_km": 420.0
  },
  "https://www.playgroupnsw.org.au/playgroup/tumbarumba/": {
   "address": "10 Bridge Street, TUMBARUMBA",
-  "lat": -35.769486,
-  "lon": 148.0057,
-  "distance_km": 499.0
+  "lat": -35.7772987,
+  "lon": 148.0100223,
+  "precision": "street",
+  "distance_km": 499.4
  },
  "https://www.playgroupnsw.org.au/playgroup/tumbulgum/": {
   "address": "11 Fawcett St, TUMBULGUM",
-  "lat": -28.283333,
-  "lon": 153.483333,
-  "distance_km": 488.3
+  "lat": -28.2745277,
+  "lon": 153.4628809,
+  "precision": "street",
+  "distance_km": 488.4
  },
  "https://www.playgroupnsw.org.au/playgroup/tuncurry-wallis-and-friends/": {
   "address": "22 Tuncurry Street, TUNCURRY",
-  "lat": -32.175,
-  "lon": 152.498889,
-  "distance_km": 99.0
+  "lat": -32.171552,
+  "lon": 152.4951625,
+  "precision": "street",
+  "distance_km": 98.7
  },
  "https://www.playgroupnsw.org.au/playgroup/tweed-heads-mytime/": {
   "address": "unit 3/6-8 Amber Road, Tweed Heads South",
-  "lat": -28.194293,
-  "lon": 153.539303,
-  "distance_km": 499.6
+  "lat": -28.2014011,
+  "lon": 153.5414952,
+  "precision": "street",
+  "distance_km": 498.9
  },
  "https://www.playgroupnsw.org.au/playgroup/tweed-heads-tweed-coast/": {
   "address": "2/6 Park Street, TWEED HEADS",
-  "lat": -28.178556,
-  "lon": 153.515702,
-  "distance_km": 500.3
+  "lat": -28.1778575,
+  "lon": 153.5382424,
+  "precision": "street",
+  "distance_km": 501.2
  },
  "https://www.playgroupnsw.org.au/playgroup/ulladulla-mytime/": {
   "address": "158 Green St, ULLADULLA",
-  "lat": -35.357243,
-  "lon": 150.461325,
-  "distance_km": 350.9
+  "lat": -35.3555708,
+  "lon": 150.4632665,
+  "precision": "street",
+  "distance_km": 350.7
  },
  "https://www.playgroupnsw.org.au/playgroup/uralla-tigers/": {
   "address": "106 Bridge Street, Uralla",
-  "lat": -30.641482,
-  "lon": 151.491563,
-  "distance_km": 185.8
+  "lat": -30.6431399,
+  "lon": 151.4987741,
+  "precision": "street",
+  "distance_km": 185.6
  },
  "https://www.playgroupnsw.org.au/playgroup/valentine/": {
   "address": "20 Allambee Place, VALENTINE",
-  "lat": -33.015,
-  "lon": 151.635,
-  "distance_km": 79.8
+  "lat": -33.0105222,
+  "lon": 151.6355718,
+  "precision": "street",
+  "distance_km": 79.4
  },
  "https://www.playgroupnsw.org.au/playgroup/vaucluse-mark-moran/": {
   "address": "2 Laguna Street, Vaucluse",
-  "lat": -33.85582,
-  "lon": 151.2712,
-  "distance_km": 172.5
+  "lat": -33.8591012,
+  "lon": 151.2792602,
+  "precision": "street",
+  "distance_km": 172.8
  },
  "https://www.playgroupnsw.org.au/playgroup/vaucluse/": {
   "address": "1A Isabel Avenue, Vaucluse",
-  "lat": -33.85582,
-  "lon": 151.2712,
-  "distance_km": 172.5
+  "lat": -33.862083,
+  "lon": 151.2801064,
+  "precision": "street",
+  "distance_km": 173.1
  },
  "https://www.playgroupnsw.org.au/playgroup/vietnamese-cabramatta-public-school/": {
   "address": "Levuka & Cumberland Sts, CABRAMATTA",
-  "lat": -33.895468,
-  "lon": 150.938408,
+  "lat": -33.8963566,
+  "lon": 150.9433254,
+  "precision": "street",
   "distance_km": 182.6
  },
  "https://www.playgroupnsw.org.au/playgroup/wagga-mytime/": {
   "address": "2 Grampien Place, TATTON",
   "lat": -35.157222,
   "lon": 147.362222,
+  "precision": "suburb",
   "distance_km": 493.5
  },
  "https://www.playgroupnsw.org.au/playgroup/wagga-playconnect/": {
   "address": "2 Grampien Place, TATTON",
   "lat": -35.157222,
   "lon": 147.362222,
+  "precision": "suburb",
   "distance_km": 493.5
  },
  "https://www.playgroupnsw.org.au/playgroup/wagga-rainbow/": {
   "address": "15 William Street, WAGGA WAGGA",
-  "lat": -35.108169,
-  "lon": 147.359832,
-  "distance_km": 490.3
+  "lat": -35.0942268,
+  "lon": 147.3764267,
+  "precision": "street",
+  "distance_km": 488.1
  },
  "https://www.playgroupnsw.org.au/playgroup/wagga-the-haven-intergenerational/": {
   "address": "156 Bourke St, WAGGA WAGGA",
-  "lat": -35.108169,
-  "lon": 147.359832,
-  "distance_km": 490.3
+  "lat": -35.147686,
+  "lon": 147.3500543,
+  "precision": "street",
+  "distance_km": 493.7
  },
  "https://www.playgroupnsw.org.au/playgroup/wagga-wagga-catholic-care-wendy-hucker/": {
   "address": "156 Bourke St, WAGGA WAGGA",
-  "lat": -35.108169,
-  "lon": 147.359832,
-  "distance_km": 490.3
+  "lat": -35.147686,
+  "lon": 147.3500543,
+  "precision": "street",
+  "distance_km": 493.7
  },
  "https://www.playgroupnsw.org.au/playgroup/wagga-wagga-holy-trinity/": {
   "address": "13 Bardia Street, ASHMONT",
   "lat": -34.0916,
   "lon": 150.8249,
+  "precision": "suburb",
   "distance_km": 206.5
  },
  "https://www.playgroupnsw.org.au/playgroup/wagga-wagga-settlers-village/": {
   "address": "1 Franklin Drive, Estella",
-  "lat": -35.075484,
-  "lon": 147.350863,
-  "distance_km": 488.7
+  "lat": -35.0770301,
+  "lon": 147.3554577,
+  "precision": "street",
+  "distance_km": 488.4
  },
  "https://www.playgroupnsw.org.au/playgroup/wahroonga-mytime/": {
   "address": "10 Billyard Ave, Wahroonga",
-  "lat": -33.718631,
-  "lon": 151.110369,
-  "distance_km": 159.7
+  "lat": -33.717085,
+  "lon": 151.121334,
+  "precision": "street",
+  "distance_km": 159.3
  },
  "https://www.playgroupnsw.org.au/playgroup/walcha-wiggles/": {
   "address": "21E Fitzroy Street, Walcha",
-  "lat": -30.985246,
-  "lon": 151.59327,
-  "distance_km": 148.1
+  "lat": -30.986784,
+  "lon": 151.6044424,
+  "precision": "street",
+  "distance_km": 148.0
  },
  "https://www.playgroupnsw.org.au/playgroup/walla-walla/": {
   "address": "21 Commercial Street, Walla Walla",
-  "lat": -35.759553,
-  "lon": 146.90211,
-  "distance_km": 568.4
+  "lat": -35.7590791,
+  "lon": 146.901243,
+  "precision": "street",
+  "distance_km": 568.5
  },
  "https://www.playgroupnsw.org.au/playgroup/wallsend-russian-speaking-teremok/": {
   "address": "3 Irving Street, Wallsend",
-  "lat": -32.898,
-  "lon": 151.668,
-  "distance_km": 68.0
+  "lat": -32.9064087,
+  "lon": 151.6746062,
+  "precision": "street",
+  "distance_km": 69.1
  },
  "https://www.playgroupnsw.org.au/playgroup/warialda/": {
   "address": "36 Hope Street, Warialda",
-  "lat": -29.518632,
-  "lon": 150.553775,
-  "distance_km": 322.4
+  "lat": -29.5406367,
+  "lon": 150.5741272,
+  "precision": "street",
+  "distance_km": 319.5
  },
  "https://www.playgroupnsw.org.au/playgroup/warnervale-mackillop-lighthouse/": {
   "address": "91 Sparks Road, Woongarrah",
-  "lat": -33.232,
-  "lon": 151.468,
-  "distance_km": 102.3
+  "lat": -33.241349,
+  "lon": 151.4673913,
+  "precision": "street",
+  "distance_km": 103.3
  },
  "https://www.playgroupnsw.org.au/playgroup/warnervale-ps-playgroup/": {
   "address": "179-201 Warnervale Rd, Hamlyn Terrace",
-  "lat": -33.255,
-  "lon": 151.473,
-  "distance_km": 104.8
+  "lat": -33.2508283,
+  "lon": 151.4687102,
+  "precision": "street",
+  "distance_km": 104.4
  },
  "https://www.playgroupnsw.org.au/playgroup/warrigal-albion-park-rail-intergenerational/": {
   "address": "19 Chapel Lane, BAULKHAM HILLS",
-  "lat": -33.761911,
-  "lon": 150.992926,
-  "distance_km": 166.9
+  "lat": -33.7435928,
+  "lon": 150.9783241,
+  "precision": "street",
+  "distance_km": 165.3
  },
  "https://www.playgroupnsw.org.au/playgroup/wee-waa-cotton-field-cubs/": {
   "address": "Wee Waa",
   "lat": -30.226574,
   "lon": 149.445467,
+  "precision": "suburb",
   "distance_km": 300.7
  },
  "https://www.playgroupnsw.org.au/playgroup/wee-waa-district/": {
   "address": "149 Mitchell Street, WEE WAA",
-  "lat": -30.226574,
-  "lon": 149.445467,
-  "distance_km": 300.7
+  "lat": -30.2208634,
+  "lon": 149.4465039,
+  "precision": "street",
+  "distance_km": 301.1
  },
  "https://www.playgroupnsw.org.au/playgroup/west-epping-uniting-church/": {
   "address": null,
   "lat": null,
   "lon": null,
+  "precision": null,
   "distance_km": null
  },
  "https://www.playgroupnsw.org.au/playgroup/west-gosford-playconnect/": {
   "address": "1/21 Jusfrute Drive, WEST GOSFORD",
-  "lat": -33.415,
-  "lon": 151.318,
-  "distance_km": 123.3
+  "lat": -33.4289041,
+  "lon": 151.3136825,
+  "precision": "street",
+  "distance_km": 124.9
  },
  "https://www.playgroupnsw.org.au/playgroup/west-pennant-hills-kids-planet/": {
   "address": "shop 1/548 Pennant Hills Road, West Pennant Hills",
-  "lat": -33.746239,
-  "lon": 151.02967,
-  "distance_km": 164.4
+  "lat": -33.746551,
+  "lon": 151.050969,
+  "precision": "street",
+  "distance_km": 164.0
  },
  "https://www.playgroupnsw.org.au/playgroup/west-ryde-wombats-2/": {
   "address": "8-10 Queen Street, Singleton",
-  "lat": -32.569474,
-  "lon": 151.178816,
-  "distance_km": 38.9
+  "lat": -32.5605546,
+  "lon": 151.1857554,
+  "precision": "street",
+  "distance_km": 37.7
  },
  "https://www.playgroupnsw.org.au/playgroup/west-ryde-yarning-aboriginal-mothers-program/": {
   "address": "level 2 3/5 Anthony Road, West Ryde",
   "lat": -33.806767,
   "lon": 151.08246,
+  "precision": "suburb",
   "distance_km": 169.8
  },
  "https://www.playgroupnsw.org.au/playgroup/westmead-earlyed-early-intervention-suppported/": {
   "address": "1 Oaks Street, WESTMEAD",
-  "lat": -33.808566,
-  "lon": 150.98696,
-  "distance_km": 172.1
+  "lat": -33.8107756,
+  "lon": 150.9883729,
+  "precision": "street",
+  "distance_km": 172.3
  },
  "https://www.playgroupnsw.org.au/playgroup/westmead-nurturegroup-prem-and-sick-babies/": {
   "address": "1 Oakes Street, Westmead",
-  "lat": -33.808566,
-  "lon": 150.98696,
-  "distance_km": 172.1
+  "lat": -33.8121821,
+  "lon": 150.9897607,
+  "precision": "street",
+  "distance_km": 172.4
  },
  "https://www.playgroupnsw.org.au/playgroup/westmead-playconnect/": {
   "address": "2 Lane Street, Wentworthville",
-  "lat": -33.805911,
-  "lon": 150.97019,
-  "distance_km": 172.2
+  "lat": -33.8083335,
+  "lon": 150.9738327,
+  "precision": "street",
+  "distance_km": 172.4
  },
  "https://www.playgroupnsw.org.au/playgroup/westmead-yarning-aboriginal-mothers-program/": {
   "address": "105/105 Bridge Road, Westmead",
-  "lat": -33.808566,
-  "lon": 150.98696,
-  "distance_km": 172.1
+  "lat": -33.8172323,
+  "lon": 150.9809823,
+  "precision": "street",
+  "distance_km": 173.2
  },
  "https://www.playgroupnsw.org.au/playgroup/wheeler-heights-mums-bubs-sensory/": {
   "address": null,
   "lat": null,
   "lon": null,
+  "precision": null,
   "distance_km": null
  },
  "https://www.playgroupnsw.org.au/playgroup/willoughby-bales/": {
   "address": "122 Sydney Street, WILLOUGHBY",
-  "lat": -33.807106,
-  "lon": 151.199374,
-  "distance_km": 168.0
+  "lat": -33.7996508,
+  "lon": 151.1944268,
+  "precision": "street",
+  "distance_km": 167.2
  },
  "https://www.playgroupnsw.org.au/playgroup/willoughby-japanese/": {
   "address": "122 Sydney Street, WILLOUGHBY",
-  "lat": -33.807106,
-  "lon": 151.199374,
-  "distance_km": 168.0
+  "lat": -33.7996508,
+  "lon": 151.1944268,
+  "precision": "street",
+  "distance_km": 167.2
  },
  "https://www.playgroupnsw.org.au/playgroup/wilson-creek-pademelons/": {
   "address": "722 Wilsons Creek Rd, Wilsons Creek NSW 2482, Wilson Creek",
   "lat": -28.605293,
   "lon": 153.433116,
+  "precision": "suburb",
   "distance_km": 453.5
  },
  "https://www.playgroupnsw.org.au/playgroup/windale-samaritans-caps/": {
   "address": "WINDALE",
   "lat": -32.990854,
   "lon": 151.680106,
+  "precision": "suburb",
   "distance_km": 78.2
  },
  "https://www.playgroupnsw.org.au/playgroup/wingello-bush-babies/": {
   "address": "65 Railway Parade, Wingello",
-  "lat": -34.690075,
-  "lon": 150.15519,
-  "distance_km": 290.7
+  "lat": -34.6920768,
+  "lon": 150.1590983,
+  "precision": "street",
+  "distance_km": 290.8
  },
  "https://www.playgroupnsw.org.au/playgroup/wingham/": {
   "address": "Cnr Murray Rd and Richardson St, WINGHAM",
-  "lat": -31.858127,
-  "lon": 152.35578,
-  "distance_km": 98.4
+  "lat": -31.8600173,
+  "lon": 152.3444906,
+  "precision": "street",
+  "distance_km": 97.4
  },
  "https://www.playgroupnsw.org.au/playgroup/wisemans-ferry/": {
   "address": "3 Singleton Road, Wisemans Ferry",
-  "lat": -33.381944,
-  "lon": 150.985,
-  "distance_km": 126.9
+  "lat": -33.3921992,
+  "lon": 150.9888227,
+  "precision": "street",
+  "distance_km": 127.9
  },
  "https://www.playgroupnsw.org.au/playgroup/wollongong-citycare/": {
   "address": "15 Burelli Street, WOLLONGONG",
-  "lat": -34.427812,
-  "lon": 150.893061,
-  "distance_km": 241.0
+  "lat": -34.4261163,
+  "lon": 150.8933309,
+  "precision": "street",
+  "distance_km": 240.8
  },
  "https://www.playgroupnsw.org.au/playgroup/wollongong-north-mytime/": {
   "address": "Foleys Lane, NORTH WOLLONGONG",
-  "lat": -34.408229,
-  "lon": 150.898739,
-  "distance_km": 238.8
+  "lat": -34.4100751,
+  "lon": 150.8864605,
+  "precision": "street",
+  "distance_km": 239.2
  },
  "https://www.playgroupnsw.org.au/playgroup/wollongong-nurturegroup-prem-and-sick-babies/": {
   "address": "93-109 Princes Highway, Dapto",
-  "lat": -34.491667,
-  "lon": 150.791667,
-  "distance_km": 250.1
+  "lat": -34.4965204,
+  "lon": 150.7931378,
+  "precision": "street",
+  "distance_km": 250.6
  },
  "https://www.playgroupnsw.org.au/playgroup/woodberry-mytime/": {
   "address": "Lawson Avenue, WOODBERRY",
-  "lat": -32.79,
-  "lon": 151.667778,
-  "distance_km": 56.6
+  "lat": -32.7942637,
+  "lon": 151.6644687,
+  "precision": "street",
+  "distance_km": 56.9
  },
  "https://www.playgroupnsw.org.au/playgroup/woodville-alliance-supported-carnes-hill/": {
   "address": "600 Kurrajong Road, Carnes Hill",
-  "lat": -33.9383,
-  "lon": 150.848,
-  "distance_km": 189.5
+  "lat": -33.9357431,
+  "lon": 150.8431568,
+  "precision": "street",
+  "distance_km": 189.4
  },
  "https://www.playgroupnsw.org.au/playgroup/woodville-alliance-supported/": {
   "address": "Unit G08, 1 Villawood Place, Villawood",
-  "lat": -33.881495,
-  "lon": 150.982116,
-  "distance_km": 180.1
+  "lat": -33.8825257,
+  "lon": 150.9760773,
+  "precision": "street",
+  "distance_km": 180.3
  },
  "https://www.playgroupnsw.org.au/playgroup/woolgoolga-family/": {
   "address": "Boundary Street, WOOLGOOLGA",
-  "lat": -30.113038,
-  "lon": 153.183792,
-  "distance_km": 294.4
+  "lat": -30.1100968,
+  "lon": 153.1976858,
+  "precision": "street",
+  "distance_km": 295.4
  },
  "https://www.playgroupnsw.org.au/playgroup/woolloomooloo-french-for-littles/": {
   "address": "31 Nicholson Street, Woolloomooloo",
-  "lat": -33.8704,
-  "lon": 151.2223,
-  "distance_km": 174.7
+  "lat": -33.8700395,
+  "lon": 151.2208561,
+  "precision": "street",
+  "distance_km": 174.6
  },
  "https://www.playgroupnsw.org.au/playgroup/woonona-east/": {
   "address": "477 Princess H'way, WOONONA",
   "lat": -34.341667,
   "lon": 150.906111,
+  "precision": "suburb",
   "distance_km": 231.4
  },
  "https://www.playgroupnsw.org.au/playgroup/woy-woy-st-johns-little-angels/": {
   "address": "21 Dulkara Road, WOY WOY",
-  "lat": -33.49,
-  "lon": 151.32,
-  "distance_km": 131.6
+  "lat": -33.5029945,
+  "lon": 151.3044107,
+  "precision": "street",
+  "distance_km": 133.2
  },
  "https://www.playgroupnsw.org.au/playgroup/wyoming-jumping-joeys/": {
   "address": "91 Wyoming Road, WYOMING",
-  "lat": -33.407,
-  "lon": 151.36,
-  "distance_km": 122.1
+  "lat": -33.3978348,
+  "lon": 151.3500293,
+  "precision": "street",
+  "distance_km": 121.1
  },
  "https://www.playgroupnsw.org.au/playgroup/yarning-aboriginal-mothers-program/": {
   "address": "19A Quirk Street, Rozelle",
-  "lat": -33.866155,
-  "lon": 151.173821,
-  "distance_km": 174.8
+  "lat": -33.8670409,
+  "lon": 151.1735716,
+  "precision": "street",
+  "distance_km": 174.9
  },
  "https://www.playgroupnsw.org.au/playgroup/yeo-park-infants/": {
   "address": "Victoria St, Ashfield",
-  "lat": -33.890492,
-  "lon": 151.125485,
-  "distance_km": 178.2
+  "lat": -33.8995414,
+  "lon": 151.1295213,
+  "precision": "street",
+  "distance_km": 179.1
  },
  "https://www.playgroupnsw.org.au/playgroup/yerrinbool/": {
   "address": "45 Everest Street, Yerrinbool, NSW, 2575",
-  "lat": -34.405833,
-  "lon": 150.509167,
-  "distance_km": 248.9
+  "lat": -34.3702438,
+  "lon": 150.542394,
+  "precision": "street",
+  "distance_km": 244.2
  }
 }

@@ -6,8 +6,11 @@ same six Sydney playgroups for every search), so instead of driving that page wi
 this reads every playgroup page listed in the site's sitemap and works out where each one is.
 All of NSW is kept; set RADIUS_KM to keep only those within that distance of CENTRE.
 
-Coordinates are suburb-level: detail pages only carry a street address, so the suburb and
-postcode are looked up with the site's own locations API.
+Coordinates: detail pages only carry a street address. It is geocoded with OpenStreetMap's
+Nominatim (street-level, usually the street rather than the exact building); if that fails, the
+suburb centre from the site's own locations API is used. Each saved location records which
+("precision": "street" or "suburb"). Nominatim allows 1 request/second and asks for results
+to be cached, which playgroupnsw_locations.json does: each address is only looked up once.
 
 playgroupnsw_locations.json remembers where every playgroup is, so suburbs are only looked up
 for new or changed addresses (and, when RADIUS_KM is set, pages known to be outside it are
@@ -39,6 +42,12 @@ LOOKUP_URL = f"{BASE_URL}/wp-json/locations/v1/location_lookup"
 CENTRE = (-32.312308, 151.459235)  # Lostock NSW 2311, as the site's location API gives it
 RADIUS_KM = None  # None = all of NSW; e.g. 100 = only playgroups within 100 km of CENTRE
 WORKERS = 4
+NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
+NOMINATIM_HEADERS = {'User-Agent': 'playground-event-scraper/1.0 (playgroup map)'}
+NOMINATIM_INTERVAL = 1.1  # seconds between requests (usage policy: max 1/second)
+MAX_STREET_OFFSET_KM = 15  # reject a geocode this far from the suburb centre (wrong match)
+AREA_TYPES = {'suburb', 'city', 'town', 'village', 'hamlet', 'locality', 'postcode',
+              'administrative', 'county', 'state', 'island', 'neighbourhood', 'quarter'}
 LOCATION_CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'playgroupnsw_locations.json')
 
 HEADERS = {
@@ -64,7 +73,9 @@ class PlaygroupScraper:
         self._local = threading.local()
         self._coord_cache = {}
         self._cache_lock = threading.Lock()
-        self.locations = {}  # url -> {"address", "lat", "lon", "distance_km"} (see LOCATION_CACHE)
+        self.locations = {}  # url -> {"address", "lat", "lon", "precision", "distance_km"}
+        self._nominatim_lock = threading.Lock()
+        self._last_nominatim = 0.0
 
     # ---------- HTTP ----------
     def _session(self):
@@ -170,6 +181,125 @@ class PlaygroupScraper:
             self._coord_cache[key] = coords
         return coords
 
+    # ---------- geocoding ----------
+    @staticmethod
+    def address_candidates(location_text, locality):
+        """Search strings to try for an address, most specific first."""
+        if not location_text:
+            return []
+        parts = [p.strip() for p in location_text.split(',') if p.strip()]
+        # Drop shop / level / unit / suite prefixes: "shop 4012, L4, Westpoint, 17 Patrick St"
+        unit = re.compile(r'^(shop|level|lvl|l\d+|unit|suite|lot|building|bldg|room)\b', re.I)
+        cleaned = []
+        for p in parts:
+            m = re.match(unit.pattern + r'\s*[\w-]*/(?=\d)', p, re.I)
+            if m:                      # "Level 1/405 Crown Street" -> "405 Crown Street"
+                cleaned.append(p[m.end():])
+            elif not unit.match(p):    # "shop 4012", "L4" on their own: drop
+                cleaned.append(p)
+        # "Westpoint, 17 Patrick Street, Blacktown": start from the part with a street number
+        numbered = next((i for i, p in enumerate(cleaned) if re.match(r'^\d', p)), None)
+        if numbered:
+            cleaned = cleaned[numbered:]
+
+        # Tidy the street part: "Luna Apartments 22 Hudson St" -> "22 Hudson St",
+        # "2/2150 Bentley Road" -> "2150 Bentley Road", "1-5 Solent Circuit" -> "1 Solent Circuit",
+        # "17 Bent St opp the centre" -> "17 Bent St"
+        if cleaned:
+            first = re.split(r'\s+(?:opp\.?|opposite|next to|near|behind|via)\s+', cleaned[0], flags=re.I)[0]
+            m = re.search(r'\b[a-z]?\d[\w-]*(?:/\d[\w-]*)?\s+[A-Za-z]', first, re.I)
+            if m and m.start() > 0 and not re.match(r'^(?:cnr|crn|corner)', first, re.I):
+                first = first[m.start():]
+            first = re.sub(r'^[a-z]?\d+[a-z]?/', '', first, flags=re.I)        # unit/number
+            first = re.sub(r'^(\d+[a-z]?)-\d+[a-z]?\b', r'\1', first, flags=re.I)  # number range
+            tidy = [first] + cleaned[1:]
+        else:
+            tidy = []
+
+        candidates = []
+        for c in (parts, cleaned, tidy):
+            if c:
+                candidates.append(', '.join(c))
+        # "Cnr The Parkway and Arnold Janssen Drive", "Levuka & Cumberland Sts": each street alone
+        m = re.match(r'^(?:(?:cnr|crn|corner)\.?(?:\s+of)?\s+)?(.+?)\s+(?:and|&)\s+(.+)$',
+                     tidy[0] if tidy else '', re.I)
+        if m and locality:
+            a, b = m.group(1).strip(), m.group(2).strip()
+            suffix = re.search(r'\b(sts|streets|rds|roads|aves|avenues)$', b, re.I)
+            if suffix:  # "Levuka & Cumberland Sts" -> "Levuka St", "Cumberland St"
+                single = {'sts': 'St', 'streets': 'Street', 'rds': 'Rd', 'roads': 'Road',
+                          'aves': 'Ave', 'avenues': 'Avenue'}[suffix.group(1).lower()]
+                b = b[:suffix.start()].strip() + ' ' + single
+                if not re.search(r'\b(st|street|rd|road|ave|avenue|dr|drive|pde|parade|cres|crescent)$', a, re.I):
+                    a = f"{a} {single}"
+            candidates += [f"{a}, {locality}", f"{b}, {locality}"]
+        # Last resort: drop leading parts ("1439 Charles Sturt University, Panorama Ave, Bathurst"
+        # -> "Panorama Ave, Bathurst"), keeping at least a street and the suburb
+        for i in range(1, len(cleaned) - 1):
+            candidates.append(', '.join(cleaned[i:]))
+        seen, out = set(), []
+        for c in candidates:
+            if c.lower() not in seen:
+                seen.add(c.lower())
+                out.append(c)
+        return out
+
+    def nominatim(self, query=None, **structured):
+        with self._nominatim_lock:  # one request at a time, at most one per second
+            wait = self._last_nominatim + NOMINATIM_INTERVAL - time.time()
+            if wait > 0:
+                time.sleep(wait)
+            try:
+                params = {'format': 'jsonv2', 'limit': 1, 'countrycodes': 'au,nf'}  # nf = Norfolk Is.
+                if query:
+                    params['q'] = f"{query}, NSW, Australia"
+                else:
+                    params.update(structured, country='Australia')
+                r = requests.get(NOMINATIM_URL, headers=NOMINATIM_HEADERS, timeout=30, params=params)
+                r.raise_for_status()
+                return r.json()
+            except (requests.RequestException, ValueError):
+                return []
+            finally:
+                self._last_nominatim = time.time()
+
+    def geocode_street(self, location_text, locality, suburb_coords, postcode=None):
+        candidates = self.address_candidates(location_text, locality)
+        attempts = [{'query': q} for q in candidates]
+        # OSM sometimes files a street under a neighbouring suburb: street + postcode finds those
+        if postcode and candidates:
+            street = candidates[-1].rsplit(',', 1)[0] if ',' in candidates[-1] else candidates[-1]
+            attempts.append({'street': street, 'postalcode': postcode})
+        for attempt in attempts:
+            results = self.nominatim(**attempt)
+            if not results:
+                continue
+            hit = results[0]
+            if hit.get('type') in AREA_TYPES or hit.get('category') == 'boundary':
+                continue  # only matched the suburb/town itself: no better than what we have
+            coords = (float(hit['lat']), float(hit['lon']))
+            if suburb_coords and haversine_km(coords, suburb_coords) > MAX_STREET_OFFSET_KM:
+                continue  # same street name in another town
+            return coords
+        return None
+
+    def locate(self, url, location_text, locality, postcode, link_coords):
+        """Returns (coords, precision), reusing the saved location when the address is unchanged."""
+        if link_coords:
+            return link_coords, 'exact'
+        known = self.locations.get(url)
+        if (known and known.get('precision') and known.get('lat') is not None
+                and known.get('address') == location_text):
+            return (known['lat'], known['lon']), known['precision']
+
+        suburb = self.lookup_coords(locality, postcode) if (locality or postcode) else None
+        street = self.geocode_street(location_text, locality, suburb, postcode)
+        if street:
+            return street, 'street'
+        if suburb:
+            return suburb, 'suburb'
+        return None, None
+
     def scrape_playgroup(self, url):
         """Returns the rows (one per session) for one playgroup page, or [] if out of range."""
         soup = BeautifulSoup(self._get(url).content, 'html.parser')
@@ -181,18 +311,14 @@ class PlaygroupScraper:
         if not name.lower().endswith('playgroup'):
             name += " Playgroup"
 
-        location_text, locality, postcode, coords = self.parse_address(soup)
-        known = self.locations.get(url)
-        if (coords is None and known and known.get('lat') is not None
-                and known.get('address') == location_text):
-            coords = (known['lat'], known['lon'])  # same address as last time: reuse
-        if coords is None and (locality or postcode):
-            coords = self.lookup_coords(locality, postcode)
+        location_text, locality, postcode, link_coords = self.parse_address(soup)
+        coords, precision = self.locate(url, location_text, locality, postcode, link_coords)
 
         self.locations[url] = {
             'address': location_text,
             'lat': coords[0] if coords else None,
             'lon': coords[1] if coords else None,
+            'precision': precision,
             'distance_km': round(haversine_km(CENTRE, coords), 1) if coords else None,
         }
         if coords is None or not self.in_range(coords):
@@ -268,6 +394,11 @@ class PlaygroupScraper:
                 self.events.extend(rows)
 
         groups = len({e['url'] for e in self.events})
+        precisions = {}
+        for u in {e['url'] for e in self.events}:
+            p = self.locations.get(u, {}).get('precision')
+            precisions[p] = precisions.get(p, 0) + 1
+        print(f"Locations: {precisions}")
         area = "in NSW" if RADIUS_KM is None else f"within {RADIUS_KM} km"
         print(f"Kept {groups} playgroups {area} "
               f"({len(self.events)} sessions); {len(failed)} page(s) failed")
