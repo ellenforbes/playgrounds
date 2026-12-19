@@ -8,6 +8,11 @@ and keeps those within RADIUS_KM of CENTRE.
 
 Coordinates are suburb-level: detail pages only carry a street address, so the suburb and
 postcode are looked up with the site's own locations API.
+
+Speed-up: playgroupnsw_locations.json remembers where every playgroup is. Pages of playgroups
+known to be outside the radius are skipped (most of the sitemap), so a run only fetches the
+nearby ones (their sessions can change) plus any new or unlocated ones. Playgroups rarely move,
+but to rebuild the file from scratch run:  python scrape_playgroupnsw_events.py --refresh-locations --dry-run
 """
 import json
 import math
@@ -35,6 +40,7 @@ LOOKUP_URL = f"{BASE_URL}/wp-json/locations/v1/location_lookup"
 CENTRE = (-32.312308, 151.459235)  # Lostock NSW 2311, as the site's location API gives it
 RADIUS_KM = 100
 WORKERS = 4
+LOCATION_CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'playgroupnsw_locations.json')
 
 HEADERS = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
@@ -59,6 +65,7 @@ class PlaygroupScraper:
         self._local = threading.local()
         self._coord_cache = {}
         self._cache_lock = threading.Lock()
+        self.locations = {}  # url -> {"address", "lat", "lon", "distance_km"} (see LOCATION_CACHE)
 
     # ---------- HTTP ----------
     def _session(self):
@@ -122,8 +129,13 @@ class PlaygroupScraper:
         # e.g. "Arthur St, RUTHERFORD, NSW, 2320, Australia"
         parts = [p.strip() for p in dest.split(',')
                  if p.strip() and p.strip().lower() not in ('null', 'none', '&')]
-        if parts and parts[-1].lower() == 'australia':
+        if parts and re.fullmatch(r'austr\w*', parts[-1], re.I):  # also catches typos ("Austrlia")
             parts = parts[:-1]
+        # "Minto NSW 2566" or "Wee Waa NSW 2388" in one part: split into locality / state / postcode
+        if parts:
+            m = re.fullmatch(r'(.*?)\s*\b(NSW|ACT|QLD|VIC)\b\s*(\d{4})?', parts[-1], re.I)
+            if m and m.group(1):
+                parts[-1:] = [m.group(1), m.group(2)] + ([m.group(3)] if m.group(3) else [])
         postcode = parts.pop() if parts and re.fullmatch(r'\d{4}', parts[-1]) else None
         if parts and parts[-1].upper() in ('NSW', 'ACT', 'QLD', 'VIC'):
             parts.pop()
@@ -171,8 +183,19 @@ class PlaygroupScraper:
             name += " Playgroup"
 
         location_text, locality, postcode, coords = self.parse_address(soup)
+        known = self.locations.get(url)
+        if (coords is None and known and known.get('lat') is not None
+                and known.get('address') == location_text):
+            coords = (known['lat'], known['lon'])  # same address as last time: reuse
         if coords is None and (locality or postcode):
             coords = self.lookup_coords(locality, postcode)
+
+        self.locations[url] = {
+            'address': location_text,
+            'lat': coords[0] if coords else None,
+            'lon': coords[1] if coords else None,
+            'distance_km': round(haversine_km(CENTRE, coords), 1) if coords else None,
+        }
         if coords is None or haversine_km(CENTRE, coords) > RADIUS_KM:
             return []
 
@@ -198,9 +221,33 @@ class PlaygroupScraper:
 
         return rows or [{**base, 'date_readable': 'N/A', 'datetime': None}]
 
-    def scrape_playgroups(self):
-        urls = self.get_playgroup_urls()
-        print(f"Found {len(urls)} playgroups in sitemap")
+    def load_locations(self):
+        try:
+            with open(LOCATION_CACHE, encoding='utf-8') as f:
+                self.locations = json.load(f)
+        except (FileNotFoundError, ValueError):
+            self.locations = {}
+
+    def save_locations(self, current_urls):
+        keep = {u: self.locations[u] for u in sorted(self.locations) if u in current_urls}
+        with open(LOCATION_CACHE, 'w', encoding='utf-8') as f:
+            json.dump(keep, f, indent=1, ensure_ascii=False)
+            f.write('\n')
+
+    def is_known_out_of_range(self, url):
+        loc = self.locations.get(url)
+        return bool(loc and loc.get('lat') is not None
+                    and haversine_km(CENTRE, (loc['lat'], loc['lon'])) > RADIUS_KM)
+
+    def scrape_playgroups(self, refresh_locations=False):
+        all_urls = self.get_playgroup_urls()
+        print(f"Found {len(all_urls)} playgroups in sitemap")
+
+        if not refresh_locations:
+            self.load_locations()
+        urls = [u for u in all_urls if not self.is_known_out_of_range(u)]
+        print(f"Skipping {len(all_urls) - len(urls)} known to be over {RADIUS_KM} km away; "
+              f"fetching {len(urls)}")
 
         failed = []
 
@@ -219,6 +266,7 @@ class PlaygroupScraper:
         groups = len({e['url'] for e in self.events})
         print(f"Kept {groups} playgroups within {RADIUS_KM} km "
               f"({len(self.events)} sessions); {len(failed)} page(s) failed")
+        self.save_locations(set(all_urls))
         if urls and len(failed) / len(urls) > MAX_FAILED_FRACTION:
             sys.exit(f"❌ Playgroup NSW: {len(failed)} of {len(urls)} pages failed to load. "
                      f"Not updating Supabase - the site may be blocking the scraper.")
@@ -248,7 +296,7 @@ class PlaygroupScraper:
 def main():
     scraper = PlaygroupScraper()
     print("Starting scraper...")
-    scraper.scrape_playgroups()
+    scraper.scrape_playgroups(refresh_locations='--refresh-locations' in sys.argv)
 
     if '--dry-run' in sys.argv:
         scraper.save_to_json()
