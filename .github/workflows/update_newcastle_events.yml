@@ -2,7 +2,7 @@ name: Scrape Newcastle Events
 
 # No schedule: newcastlelibraries.com.au's Cloudflare blocks GitHub's runners
 # ("Attention Required! | Cloudflare"), so this scraper runs daily on Ellen's computer via
-# Windows Task Scheduler instead (event_scrapers/run_newcastle_local.ps1).
+# Windows Task Scheduler instead (event_scrapers/run_local_scraper.ps1).
 # Manual runs are kept in case the block is lifted.
 on:
   workflow_dispatch: # Allows manual trigger
