@@ -19,9 +19,17 @@ VENUE_COORDINATES = {
 
 class NewcastleEventsScraper:
     def __init__(self, delay=1):
-        self.base_url = "https://newcastlelibraries.com.au"
-        self.events_url = f"{self.base_url}/experience/what-s-on/what-s-on-events-calendar"
-        self.headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
+        self.base_url = "https://www.newcastlelibraries.com.au"
+        self.events_path = "/what-s-on/what-s-on-events-calendar"
+        self.events_url = f"{self.base_url}{self.events_path}"
+        # Site sits behind Cloudflare: a bare UA gets 403s, so send a full browser header set
+        self.session = requests.Session()
+        self.session.headers.update({
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
+                          '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+            'Accept-Language': 'en-AU,en;q=0.9',
+        })
         self.delay = delay
 
         self.family_keywords = [
@@ -36,13 +44,13 @@ class NewcastleEventsScraper:
 
     def get_event_urls(self) -> List[str]:
         try:
-            response = requests.get(self.events_url, headers=self.headers)
+            response = self.session.get(self.events_url, timeout=30)
             response.raise_for_status()
             soup = BeautifulSoup(response.content, 'html.parser')
             urls = set()
             for link in soup.find_all('a', href=True):
                 href = link['href']
-                if '/what-s-on-events-calendar/' in href and href != '/experience/what-s-on/what-s-on-events-calendar':
+                if f'{self.events_path}/' in href:
                     full_url = f"{self.base_url}{href}" if href.startswith('/') else href
                     urls.add(full_url)
             return sorted(list(urls))
@@ -100,7 +108,7 @@ class NewcastleEventsScraper:
 
     def scrape_event_details(self, event_url: str) -> Dict:
         try:
-            response = requests.get(event_url, headers=self.headers)
+            response = self.session.get(event_url, timeout=30)
             response.raise_for_status()
             soup = BeautifulSoup(response.content, 'html.parser')
 
