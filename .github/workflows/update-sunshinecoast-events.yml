@@ -1,8 +1,9 @@
 name: Scrape Sunshine Coast Events
 
+# No schedule: events.sunshinecoast.qld.gov.au sends GitHub's runners blank event pages, so
+# this scraper runs weekly on Ellen's computer via Windows Task Scheduler instead
+# (event_scrapers/run_local_scraper.ps1). Manual runs are kept in case that changes.
 on:
-  schedule:
-    - cron: '0 18 * * *' # Run every day at 4:00am Brisbane time
   workflow_dispatch: # Allow manual triggering
 
 jobs:

@@ -10,6 +10,9 @@ other dates are only read for the ones that are.
 
 Weekly Storytime and Rhymetime aren't on this site: the libraries only publish a timetable.
 
+The site sends GitHub's servers blank event pages, so this runs weekly on Ellen's computer
+(see run_local_scraper.ps1). DAYS_AHEAD leaves a week spare for that.
+
 Usage:
   python scrape_sunshinecoast_events.py            # scrape and upload to Supabase
   python scrape_sunshinecoast_events.py --dry-run  # scrape only, write a CSV preview
