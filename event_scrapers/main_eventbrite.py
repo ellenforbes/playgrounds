@@ -2,6 +2,7 @@ import os
 from eventbrite_common import EventbriteAPI, ORGANIZER_IDS, FAMILY_KEYWORDS
 from push_to_sb_cessnock import push_events_to_supabase
 from push_to_sb_cessnock import delete_past_events
+from goldcoast_dedupe import remove_goldcoast_duplicates
 
 def main():
     # Configuration
@@ -36,6 +37,9 @@ def main():
         return False
     
     print(f"\n✓ Successfully fetched {len(all_events)} family-friendly event(s)")
+
+    # The council calendar (scrape_goldcoast_events.py) is more complete, so its copy wins
+    all_events = remove_goldcoast_duplicates(all_events, table_name)
     
     # Optional: Print event summary
     print("\nEvent Summary:")
