@@ -1,4 +1,4 @@
--- Combined events feed for the map (called by api/events.js and api/refresh-edge-config.js).
+-- Combined events feed for the map (called by api/events.js).
 -- Paste into the Supabase SQL Editor and run to update the live function.
 --
 -- Changes (Dec 2026):

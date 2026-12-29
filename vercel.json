@@ -1,6 +1,0 @@
-{
-  "crons": [{
-    "path": "/api/refresh-edge-config",
-    "schedule": "0 0 * * *"
-  }]
-}
