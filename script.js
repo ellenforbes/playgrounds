@@ -1218,7 +1218,7 @@ function filterEvents() {
         if (toDate && eventDate && eventDate > toDate) return;
 
         // Category gate
-        if (selCategories.length && !selCategories.includes(event.category)) return;
+        if (!selCategories.includes(event.category)) return;
 
         // Type gate (event_type is array-ish)
         if (selTypes.length) {
