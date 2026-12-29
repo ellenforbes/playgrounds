@@ -10,6 +10,7 @@
 --     events left in a table showed on the map, and DISTINCT ON could pick a past instance).
 --   * events_goldcoast: added Gold Coast library events (run create_events_goldcoast.sql first).
 --   * events_logan: added Logan library events (run create_events_logan.sql first).
+--   * events_scenicrim: added Scenic Rim library events (run create_events_scenicrim.sql first).
 
 CREATE OR REPLACE FUNCTION public.get_brisbane_events_with_coords()
  RETURNS TABLE(id uuid, subject text, description text, start_datetime timestamp with time zone, formatteddatetime text, event_type json, agerange json, latitude numeric, longitude numeric, cost text, bookingsrequired text, web_link text, location text, display_category text)
@@ -303,6 +304,27 @@ BEGIN
       AND lg.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
     ORDER BY lg.title, lg.location, lg.datetime ASC
   ),
+  scenicrim_events_filtered AS (
+    SELECT DISTINCT ON (sr.title, sr.location)
+      sr.id,
+      sr.title AS subject,
+      sr.description,
+      sr.datetime AS start_datetime,
+      TO_CHAR(sr.datetime AT TIME ZONE 'Australia/Brisbane', 'FMDay FMDDth "of" FMMonth, FMHH12:MIam') AS formatteddatetime,
+      NULL::json AS event_type,
+      NULL::json AS agerange,
+      sr.latitude,
+      sr.longitude,
+      NULL::text AS cost,
+      NULL::text AS bookingsrequired,
+      sr.url AS web_link,
+      sr.location,
+      sr.display_category
+    FROM events_scenicrim sr
+    WHERE sr.latitude IS NOT NULL AND sr.longitude IS NOT NULL
+      AND sr.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
+    ORDER BY sr.title, sr.location, sr.datetime ASC
+  ),
   playgroups_nsw_filtered AS (
     SELECT DISTINCT ON (pnsw.name, pnsw.location)
       pnsw.id,
@@ -392,6 +414,8 @@ BEGIN
     SELECT * FROM goldcoast_events_filtered
     UNION ALL
     SELECT * FROM logan_events_filtered
+    UNION ALL
+    SELECT * FROM scenicrim_events_filtered
     UNION ALL
     SELECT * FROM playgroups_nsw_filtered
     UNION ALL
