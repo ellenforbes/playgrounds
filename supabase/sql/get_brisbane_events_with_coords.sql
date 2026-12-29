@@ -13,6 +13,10 @@
 --   * events_scenicrim: added Scenic Rim library events (run create_events_scenicrim.sql first).
 --   * events_redland: added Redland City Council events (run create_events_redland.sql first).
 --   * events_tweed: added Tweed library events, in NSW time (run create_events_tweed.sql first).
+--   * events_moretonbay: added City of Moreton Bay library events (run create_events_moretonbay.sql first).
+--   * events_noosa: added Noosa library events (run create_events_noosa.sql first).
+--   * events_sunshinecoast: added Sunshine Coast events (run create_events_sunshinecoast.sql first).
+--   * events_ipswich: added Ipswich Art Gallery events (run create_events_ipswich.sql first).
 
 CREATE OR REPLACE FUNCTION public.get_brisbane_events_with_coords()
  RETURNS TABLE(id uuid, subject text, description text, start_datetime timestamp with time zone, formatteddatetime text, event_type json, agerange json, latitude numeric, longitude numeric, cost text, bookingsrequired text, web_link text, location text, display_category text)
@@ -370,6 +374,90 @@ BEGIN
       AND tw.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
     ORDER BY tw.title, tw.location, tw.datetime ASC
   ),
+  moretonbay_events_filtered AS (
+    SELECT DISTINCT ON (mb.title, mb.location)
+      mb.id,
+      mb.title AS subject,
+      mb.description,
+      mb.datetime AS start_datetime,
+      TO_CHAR(mb.datetime AT TIME ZONE 'Australia/Brisbane', 'FMDay FMDDth "of" FMMonth, FMHH12:MIam') AS formatteddatetime,
+      NULL::json AS event_type,
+      NULL::json AS agerange,
+      mb.latitude,
+      mb.longitude,
+      NULL::text AS cost,
+      NULL::text AS bookingsrequired,
+      mb.url AS web_link,
+      mb.location,
+      mb.display_category
+    FROM events_moretonbay mb
+    WHERE mb.latitude IS NOT NULL AND mb.longitude IS NOT NULL
+      AND mb.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
+    ORDER BY mb.title, mb.location, mb.datetime ASC
+  ),
+  noosa_events_filtered AS (
+    SELECT DISTINCT ON (ns.title, ns.location)
+      ns.id,
+      ns.title AS subject,
+      ns.description,
+      ns.datetime AS start_datetime,
+      TO_CHAR(ns.datetime AT TIME ZONE 'Australia/Brisbane', 'FMDay FMDDth "of" FMMonth, FMHH12:MIam') AS formatteddatetime,
+      NULL::json AS event_type,
+      NULL::json AS agerange,
+      ns.latitude,
+      ns.longitude,
+      NULL::text AS cost,
+      NULL::text AS bookingsrequired,
+      ns.url AS web_link,
+      ns.location,
+      ns.display_category
+    FROM events_noosa ns
+    WHERE ns.latitude IS NOT NULL AND ns.longitude IS NOT NULL
+      AND ns.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
+    ORDER BY ns.title, ns.location, ns.datetime ASC
+  ),
+  sunshinecoast_events_filtered AS (
+    SELECT DISTINCT ON (sc.title, sc.location)
+      sc.id,
+      sc.title AS subject,
+      sc.description,
+      sc.datetime AS start_datetime,
+      TO_CHAR(sc.datetime AT TIME ZONE 'Australia/Brisbane', 'FMDay FMDDth "of" FMMonth, FMHH12:MIam') AS formatteddatetime,
+      NULL::json AS event_type,
+      NULL::json AS agerange,
+      sc.latitude,
+      sc.longitude,
+      NULL::text AS cost,
+      NULL::text AS bookingsrequired,
+      sc.url AS web_link,
+      sc.location,
+      sc.display_category
+    FROM events_sunshinecoast sc
+    WHERE sc.latitude IS NOT NULL AND sc.longitude IS NOT NULL
+      AND sc.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
+    ORDER BY sc.title, sc.location, sc.datetime ASC
+  ),
+  ipswich_events_filtered AS (
+    SELECT DISTINCT ON (ip.title, ip.location)
+      ip.id,
+      ip.title AS subject,
+      ip.description,
+      ip.datetime AS start_datetime,
+      TO_CHAR(ip.datetime AT TIME ZONE 'Australia/Brisbane', 'FMDay FMDDth "of" FMMonth, FMHH12:MIam') AS formatteddatetime,
+      NULL::json AS event_type,
+      NULL::json AS agerange,
+      ip.latitude,
+      ip.longitude,
+      NULL::text AS cost,
+      NULL::text AS bookingsrequired,
+      ip.url AS web_link,
+      ip.location,
+      ip.display_category
+    FROM events_ipswich ip
+    WHERE ip.latitude IS NOT NULL AND ip.longitude IS NOT NULL
+      AND ip.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
+    ORDER BY ip.title, ip.location, ip.datetime ASC
+  ),
   playgroups_nsw_filtered AS (
     SELECT DISTINCT ON (pnsw.name, pnsw.location)
       pnsw.id,
@@ -465,6 +553,14 @@ BEGIN
     SELECT * FROM redland_events_filtered
     UNION ALL
     SELECT * FROM tweed_events_filtered
+    UNION ALL
+    SELECT * FROM moretonbay_events_filtered
+    UNION ALL
+    SELECT * FROM noosa_events_filtered
+    UNION ALL
+    SELECT * FROM sunshinecoast_events_filtered
+    UNION ALL
+    SELECT * FROM ipswich_events_filtered
     UNION ALL
     SELECT * FROM playgroups_nsw_filtered
     UNION ALL

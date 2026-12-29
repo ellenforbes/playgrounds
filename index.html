@@ -387,16 +387,23 @@
               <div class="feature-filter">
                 <label class="feature-filter-option">
                   <input type="checkbox" class="event-category-cb" value="council" checked onchange="filterEvents()">
-                  🏛️ Council Events
+                  <span class="event-legend-star" data-category="council"></span>Council Events
+                </label>
+                <label class="feature-filter-option">
+                  <input type="checkbox" class="event-category-cb" value="library" checked onchange="filterEvents()">
+                  <span class="event-legend-star" data-category="library"></span>Library Events
                 </label>
                 <label class="feature-filter-option">
                   <input type="checkbox" class="event-category-cb" value="playgroups" checked onchange="filterEvents()">
-                  👶 Playgroups
+                  <span class="event-legend-star" data-category="playgroups"></span>Playgroups
                 </label>
                 <label class="feature-filter-option">
                   <input type="checkbox" class="event-category-cb" value="other" checked onchange="filterEvents()">
-                  🎪 Other
+                  <span class="event-legend-star" data-category="other"></span>Other Events
                 </label>
+              </div>
+              <div class="event-legend-group">
+                <span class="event-legend-star" data-category="group"></span>Several events close together – click to zoom in
               </div>
             </div>
 

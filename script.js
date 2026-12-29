@@ -1218,7 +1218,7 @@ function filterEvents() {
         if (toDate && eventDate && eventDate > toDate) return;
 
         // Category gate
-        if (selCategories.length && !selCategories.includes(event.display_category)) return;
+        if (selCategories.length && !selCategories.includes(event.category)) return;
 
         // Type gate (event_type is array-ish)
         if (selTypes.length) {
@@ -1357,13 +1357,35 @@ function createLibraryClusterIcon(cluster) {
 
 // ===== EVENT MARKERS =====
 
-const EVENT_CATEGORY_COLORS = { 'council': '#3b82f6', 'playgroups': '#542a7b', 'other': '#8c0052' };
+// Used for the stars on the map and in the category legend
+const EVENT_CATEGORY_COLORS = { 'council': '#3b82f6', 'library': '#f59e0b', 'playgroups': '#542a7b', 'other': '#8c0052' };
+const EVENT_GROUP_COLORS    = { fill: '#dbeafe', stroke: '#3b82f6', text: '#1e3a8a' };
+
+function eventStarSvg(size, fill, stroke, shadow) {
+    return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" style="filter:drop-shadow(${shadow});"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/></svg>`;
+}
+
+// Council libraries are 'council' in the database, so pick them out by venue, title or website
+function getEventCategory(event) {
+    const isLibrary = event.display_category === 'council'
+        && /librar(y|ies)/i.test(`${event.subject} ${event.location} ${event.web_link}`);
+    return isLibrary ? 'library' : event.display_category;
+}
+
+function drawEventLegendStars() {
+    document.querySelectorAll('.event-legend-star').forEach(el => {
+        const color = EVENT_CATEGORY_COLORS[el.dataset.category];
+        el.innerHTML = color
+            ? eventStarSvg(18, color, '#ffffff', '0 1px 1px rgba(0,0,0,0.3)')
+            : eventStarSvg(22, EVENT_GROUP_COLORS.fill, EVENT_GROUP_COLORS.stroke, '0 1px 1px rgba(0,0,0,0.3)');
+    });
+}
 
 function createEventMarker(event) {
-    const fillColor = EVENT_CATEGORY_COLORS[event.display_category] || '#3b82f6';
+    const fillColor = EVENT_CATEGORY_COLORS[event.category] || '#3b82f6';
     const marker = L.marker([event.latitude, event.longitude], {
         icon: L.divIcon({
-            html: `<div style="width:24px;height:24px;position:relative;"><svg viewBox="0 0 24 24" width="24" height="24" style="filter:drop-shadow(0 2px 4px rgba(0,0,0,0.3));"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="${fillColor}" stroke="#ffffff" stroke-width="1.5"/></svg></div>`,
+            html: `<div style="width:24px;height:24px;position:relative;">${eventStarSvg(24, fillColor, '#ffffff', '0 2px 4px rgba(0,0,0,0.3)')}</div>`,
             className: 'event-star-marker', iconSize: [24, 24], iconAnchor: [12, 12]
         })
     });
@@ -1445,17 +1467,19 @@ function createEventClusterIcon(cluster) {
     else if (count < 100) { size = 65; fontSize = 17; starSize = 56; }
     else                  { size = 75; fontSize = 19; starSize = 66; }
     return L.divIcon({
-        html: `<div style="position:relative;width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;"><svg viewBox="0 0 24 24" width="${starSize}" height="${starSize}" style="position:absolute;filter:drop-shadow(0 3px 6px rgba(0,0,0,0.4));"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="#3b82f6" stroke="#1e40af" stroke-width="1.5"/></svg><div style="position:relative;z-index:1;font-weight:bold;color:white;font-size:${fontSize}px;text-shadow:0 1px 3px rgba(0,0,0,0.5);">${count}</div></div>`,
+        html: `<div style="position:relative;width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;"><div style="position:absolute;line-height:0;">${eventStarSvg(starSize, EVENT_GROUP_COLORS.fill, EVENT_GROUP_COLORS.stroke, '0 3px 6px rgba(0,0,0,0.4)')}</div><div style="position:relative;z-index:1;font-weight:bold;color:${EVENT_GROUP_COLORS.text};font-size:${fontSize}px;">${count}</div></div>`,
         className: 'custom-cluster-icon', iconSize: [size, size], iconAnchor: [size / 2, size / 2]
     });
 }
 
 async function loadEventsData() {
+    drawEventLegendStars();
     try {
         const response = await fetch('/api/events');
         const result   = await response.json();
         if (!response.ok) throw new Error(result.error);
         eventsData = result.data;
+        eventsData.forEach(event => { event.category = getEventCategory(event); });
         console.log(`✅ Loaded ${eventsData.length} events`);
         if (eventsData.length) {
             setDefaultEventDates();

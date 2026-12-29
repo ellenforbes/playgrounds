@@ -1,6 +1,7 @@
 """
 Shared code for council libraries that run their events on mylibrary.digital
-(scrape_logan_events.py, scrape_scenicrim_events.py, scrape_tweed_events.py). Each has a public RSS feed at
+(scrape_logan_events.py, scrape_moretonbay_events.py, scrape_noosa_events.py,
+scrape_scenicrim_events.py, scrape_tweed_events.py). Each has a public RSS feed at
   https://<library>.events.mylibrary.digital/rss   (about a month of events)
 
 The feed has no location field, so only events that name their venue somewhere in the text
@@ -30,7 +31,7 @@ KIDS = re.compile(
     r"\b(kids?|child(ren)?|bab(y|ies)|toddlers?|famil(y|ies)|teens?|young people|youth|"
     r"story ?time|school holidays?|face painting|ages? (\d|1[0-7]))\b", re.I)
 # Adult programs whose descriptions mention family or children
-NOT_KIDS = re.compile(r"family history|be connected|^adult\b|\bfor adults\b", re.I)
+NOT_KIDS = re.compile(r"family history|be connected|child health clinic|^adult\b|\bfor adults\b", re.I)
 
 # "Date/Time: Mon, 11 Jan 2027, 9:00am - 11:00am" (the end can be on another day)
 DATE_TIME = re.compile(

@@ -2553,3 +2553,22 @@ th:hover .sort-icon { opacity: 0.6; }
     .stats-kpi-row     { grid-template-columns: 1fr 1fr; }
     .sa2-multiselect-wrap { max-width: 100%; }
 }
+
+/* Event stars in the events category filter, drawn by drawEventLegendStars() */
+.event-legend-star {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    margin-right: 6px;
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+
+.event-legend-group {
+    display: flex;
+    align-items: center;
+    margin-top: 10px;
+    font-size: 0.75rem;
+    color: #6b7280;
+}
