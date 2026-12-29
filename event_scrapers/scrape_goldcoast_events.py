@@ -1,0 +1,169 @@
+"""
+City of Gold Coast Libraries kids' events -> Supabase `events_goldcoast`.
+
+Source: https://www.goldcoast.qld.gov.au/libraries/Whats-on
+The listing is filtered by the site's own categories ("Babies & toddlers" and
+"Kids & families"), so no title keywords are needed. Each event page then gives every
+session date plus the venue coordinates.
+
+Usage:
+  python scrape_goldcoast_events.py            # scrape and upload to Supabase
+  python scrape_goldcoast_events.py --dry-run  # scrape only, write a CSV preview
+"""
+
+import csv
+import re
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+from urllib.parse import quote, urljoin
+
+import requests
+from bs4 import BeautifulSoup
+
+from scraper_guard import require_min_records, require_supabase_credentials
+
+BASE_URL = "https://www.goldcoast.qld.gov.au/libraries/Whats-on"
+LISTING_NAME = "GC CL Library Events Listing Full Width Grid"
+CATEGORIES = ["Babies & toddlers", "Kids & families"]
+TABLE = "events_goldcoast"
+
+MIN_EVENTS = 20  # fail the Action (and leave the table alone) if fewer sessions are scraped
+MAX_PAGES = 30   # safety stop for the listing pagination
+DAYS_AHEAD = 60  # weekly programs list a year of dates; the map only shows the next 28 days
+WORKERS = 3      # event pages fetched at once; the site slows down if this is higher
+
+BRISBANE = timezone(timedelta(hours=10))  # Queensland has no daylight saving
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                  "(KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+}
+
+
+def fetch(url, attempts=3):
+    for attempt in range(1, attempts + 1):
+        try:
+            resp = requests.get(url, headers=HEADERS, timeout=30)
+            resp.raise_for_status()
+            return BeautifulSoup(resp.text, "html.parser")
+        except requests.RequestException as e:
+            if attempt == attempts:
+                raise
+            print(f"⚠ Retrying {url}: {e}")
+
+
+def text_of(element):
+    """Element text with whitespace (including &nbsp;) collapsed, or None."""
+    if element is None:
+        return None
+    return re.sub(r"\s+", " ", element.get_text(" ")).strip() or None
+
+
+def listing_url(category, page):
+    url = (f"{BASE_URL}?dlv_{quote(LISTING_NAME)}"
+           f"=(dd_OC%20Event%20Categories={quote(category)})")
+    return url + (f"(pageindex={page})" if page > 1 else "")
+
+
+def get_category_events(category):
+    events = []
+    for page in range(1, MAX_PAGES + 1):
+        soup = fetch(listing_url(category, page))
+        for article in soup.select("div.list-item-container article"):
+            link = article.find("a", href=True)
+            title = text_of(article.select_one(".list-item-title"))
+            if not (link and title):
+                continue
+            address = text_of(article.select_one(".list-item-address"))
+            events.append({
+                "title": title,
+                "url": urljoin(BASE_URL, link["href"]),
+                "description": text_of(article.select_one(".list-item-block-desc")),
+                # "Nerang Library, Price Street, Nerang 4211" -> "Nerang Library"
+                "location": address.split(",")[0].strip() if address else None,
+            })
+
+        info = re.search(r"Page (\d+) of (\d+)", text_of(soup.select_one(".seamless-pagination-info")) or "")
+        if not info or int(info.group(1)) >= int(info.group(2)):
+            break
+    print(f"{category}: {len(events)} events on {page} page(s)")
+    return events
+
+
+def get_sessions(event, now):
+    """Return one row per upcoming session on the event's page."""
+    soup = fetch(event["url"])
+
+    latitude = longitude = None
+    coords = re.match(r"(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)", text_of(soup.select_one(".gmap-latlong")) or "")
+    if coords:
+        latitude, longitude = float(coords.group(1)), float(coords.group(2))
+
+    rows = {}
+    for item in soup.select("li.multi-date-item"):
+        start = datetime(*(int(item[f"data-start-{part}"]) for part in ("year", "month", "day", "hour", "mins")),
+                         tzinfo=BRISBANE)
+        if now <= start <= now + timedelta(days=DAYS_AHEAD):
+            rows[start] = {
+                **event,
+                "datetime": start.isoformat(),
+                "latitude": latitude,
+                "longitude": longitude,
+                "display_category": "council",
+            }
+    return list(rows.values())
+
+
+def scrape():
+    events = {}  # keyed by URL: an event can be in both categories
+    for category in CATEGORIES:
+        found = get_category_events(category)
+        if not found:
+            sys.exit(f"❌ No events listed under '{category}'. Not updating Supabase - "
+                     f"the source website may have changed.")
+        for event in found:
+            events.setdefault(event["url"], event)
+    print(f"{len(events)} unique events")
+
+    now = datetime.now(BRISBANE)
+    with ThreadPoolExecutor(WORKERS) as pool:
+        results = list(pool.map(lambda event: get_sessions(event, now), events.values()))
+
+    rows = []
+    for event, sessions in zip(events.values(), results):
+        if not sessions:
+            print(f"  - no sessions in the next {DAYS_AHEAD} days: {event['title']}")
+        elif sessions[0]["latitude"] is None:
+            print(f"  ⚠ no coordinates, won't show on the map: {event['title']}")
+        rows.extend(sessions)
+    return sorted(rows, key=lambda r: (r["datetime"], r["title"]))
+
+
+def upload(rows):
+    from supabase import create_client
+
+    supabase = create_client(*require_supabase_credentials())
+    supabase.table(TABLE).delete().neq("title", "").execute()
+    supabase.table(TABLE).insert(rows).execute()
+    print(f"Uploaded {len(rows)} records to {TABLE}")
+
+
+def write_preview(rows, path="goldcoast_events_preview.csv"):
+    with open(path, "w", newline="", encoding="utf-8-sig") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    print(f"Wrote preview to {path}")
+
+
+def main():
+    rows = scrape()
+    require_min_records(rows, MIN_EVENTS, "Gold Coast library events")
+    if "--dry-run" in sys.argv:
+        write_preview(rows)
+    else:
+        upload(rows)
+
+
+if __name__ == "__main__":
+    main()

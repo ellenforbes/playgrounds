@@ -8,6 +8,7 @@
 --     event matched by its age text (~780 of ~1830 events).
 --   * all sources: only return events from NOW() onwards (was only capped at +28 days, so stale past
 --     events left in a table showed on the map, and DISTINCT ON could pick a past instance).
+--   * events_goldcoast: added Gold Coast library events (run create_events_goldcoast.sql first).
 
 CREATE OR REPLACE FUNCTION public.get_brisbane_events_with_coords()
  RETURNS TABLE(id uuid, subject text, description text, start_datetime timestamp with time zone, formatteddatetime text, event_type json, agerange json, latitude numeric, longitude numeric, cost text, bookingsrequired text, web_link text, location text, display_category text)
@@ -259,6 +260,27 @@ BEGIN
       AND mtl.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
     ORDER BY mtl.title, mtl.location, mtl.datetime ASC
   ),
+  goldcoast_events_filtered AS (
+    SELECT DISTINCT ON (gc.title, gc.location)
+      gc.id,
+      gc.title AS subject,
+      gc.description,
+      gc.datetime AS start_datetime,
+      TO_CHAR(gc.datetime AT TIME ZONE 'Australia/Brisbane', 'FMDay FMDDth "of" FMMonth, FMHH12:MIam') AS formatteddatetime,
+      NULL::json AS event_type,
+      NULL::json AS agerange,
+      gc.latitude,
+      gc.longitude,
+      NULL::text AS cost,
+      NULL::text AS bookingsrequired,
+      gc.url AS web_link,
+      gc.location,
+      gc.display_category
+    FROM events_goldcoast gc
+    WHERE gc.latitude IS NOT NULL AND gc.longitude IS NOT NULL
+      AND gc.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
+    ORDER BY gc.title, gc.location, gc.datetime ASC
+  ),
   playgroups_nsw_filtered AS (
     SELECT DISTINCT ON (pnsw.name, pnsw.location)
       pnsw.id,
@@ -344,6 +366,8 @@ BEGIN
     SELECT * FROM dungog_events_filtered
     UNION ALL
     SELECT * FROM maitland_events_filtered
+    UNION ALL
+    SELECT * FROM goldcoast_events_filtered
     UNION ALL
     SELECT * FROM playgroups_nsw_filtered
     UNION ALL
