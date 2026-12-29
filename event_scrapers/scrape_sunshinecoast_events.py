@@ -66,7 +66,7 @@ LIBRARIES = [
 def fetch(url, attempts=3):
     for attempt in range(1, attempts + 1):
         try:
-            resp = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=40)
+            resp = requests.get(url, headers={"User-Agent": "kids-events-map/1.0"}, timeout=40)
             resp.raise_for_status()
             return resp.text
         except requests.RequestException as e:
@@ -79,6 +79,16 @@ def get_event_urls(pool):
     """Every upcoming event page, soonest first. There is one page per date."""
     sitemaps = [u for u in re.findall(r"<loc>([^<]+)", fetch(f"{SITE}/sitemap.xml")) if "/event-sitemap/" in u]
     return [url for page in pool.map(fetch, sitemaps) for url in re.findall(r"<loc>([^<]+)", page)]
+
+
+def check_pages_readable(url):
+    """Stop if an event page has no event details, e.g. because the site has shown a bot check instead."""
+    page = fetch(url)
+    if "application/ld+json" not in page:
+        title = re.search(r"<title[^>]*>(.*?)</title>", page, re.S)
+        text = re.sub(r"\s+", " ", re.sub(r"<(script|style).*?</\1>|<[^>]+>", " ", page, flags=re.S)).strip()
+        sys.exit(f"❌ No event details on {url}\n   Not updating Supabase. The site sent {len(page)} characters, "
+                 f"titled {title.group(1).strip() if title else None!r}: {text[:300]!r}")
 
 
 def get_event(url):
@@ -135,6 +145,7 @@ def scrape():
     with ThreadPoolExecutor(WORKERS) as pool:
         urls = get_event_urls(pool)
         print(f"{len(urls)} dates on the events site")
+        check_pages_readable(urls[0])
         by_title = {}  # the last part of the URL is the title
         for url in urls[:count_within(urls, end)]:
             by_title.setdefault(url.rsplit("/", 1)[-1], []).append(url)
