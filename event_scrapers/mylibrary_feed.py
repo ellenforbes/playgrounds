@@ -1,6 +1,6 @@
 """
 Shared code for council libraries that run their events on mylibrary.digital
-(scrape_logan_events.py, scrape_scenicrim_events.py). Each has a public RSS feed at
+(scrape_logan_events.py, scrape_scenicrim_events.py, scrape_tweed_events.py). Each has a public RSS feed at
   https://<library>.events.mylibrary.digital/rss   (about a month of events)
 
 The feed has no location field, so only events that name their venue somewhere in the text
@@ -17,16 +17,18 @@ import sys
 import xml.etree.ElementTree as ET
 from collections import Counter
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 import requests
 
 from scraper_guard import require_min_records, require_supabase_credentials
 
 BRISBANE = timezone(timedelta(hours=10))  # Queensland has no daylight saving
+NSW = ZoneInfo("Australia/Sydney")
 
 KIDS = re.compile(
     r"\b(kids?|child(ren)?|bab(y|ies)|toddlers?|famil(y|ies)|teens?|young people|youth|"
-    r"story ?time|school holidays?|ages? (\d|1[0-7]))\b", re.I)
+    r"story ?time|school holidays?|face painting|ages? (\d|1[0-7]))\b", re.I)
 # Adult programs whose descriptions mention family or children
 NOT_KIDS = re.compile(r"family history|be connected|^adult\b|\bfor adults\b", re.I)
 
@@ -56,8 +58,8 @@ def fetch_items(feed_url):
     return ET.fromstring(resp.content).findall("./channel/item")
 
 
-def parse_item(item, venues):
-    """Return the event, or None if it has no readable date."""
+def parse_item(item, venues, tz=BRISBANE):
+    """Return the event, or None if it has no readable date. Feed times are local, in tz."""
     description = clean(item.findtext("description"))
     match = DATE_TIME.search(description)
     if not match:
@@ -69,7 +71,7 @@ def parse_item(item, venues):
         "url": clean(item.findtext("link")),
         "description": description or None,
         "location": find_venue(clean(" ".join(item.itertext())), venues),
-        "datetime": start.replace(tzinfo=BRISBANE).isoformat(),
+        "datetime": start.replace(tzinfo=tz).isoformat(),
     }
 
 
@@ -78,11 +80,11 @@ def is_kids_event(event):
             and bool(KIDS.search(f"{event['title']} {event['description'] or ''}")))
 
 
-def scrape(name, feed_url, venues, min_feed_events):
+def scrape(name, feed_url, venues, min_feed_events, tz=BRISBANE):
     # The minimum is for every dated event in the feed, not just the ones we can map: kids'
     # sessions with a named venue can stop in school holidays, so having none can be normal.
     items = fetch_items(feed_url)
-    events = [event for event in (parse_item(item, venues) for item in items) if event]
+    events = [event for event in (parse_item(item, venues, tz) for item in items) if event]
     require_min_records(events, min_feed_events, f"{name} feed")
 
     now = datetime.now(BRISBANE)
@@ -120,9 +122,9 @@ def write_preview(rows, path):
     print(f"Wrote preview to {path}")
 
 
-def run(name, feed_url, venues, table, min_feed_events):
+def run(name, feed_url, venues, table, min_feed_events, tz=BRISBANE):
     """Scrape and upload, or with --dry-run just write a CSV preview."""
-    rows = scrape(name, feed_url, venues, min_feed_events)
+    rows = scrape(name, feed_url, venues, min_feed_events, tz)
     if "--dry-run" in sys.argv:
         write_preview(rows, f"{table}_preview.csv")
     else:

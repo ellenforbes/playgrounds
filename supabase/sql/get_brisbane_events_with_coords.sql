@@ -12,6 +12,7 @@
 --   * events_logan: added Logan library events (run create_events_logan.sql first).
 --   * events_scenicrim: added Scenic Rim library events (run create_events_scenicrim.sql first).
 --   * events_redland: added Redland City Council events (run create_events_redland.sql first).
+--   * events_tweed: added Tweed library events, in NSW time (run create_events_tweed.sql first).
 
 CREATE OR REPLACE FUNCTION public.get_brisbane_events_with_coords()
  RETURNS TABLE(id uuid, subject text, description text, start_datetime timestamp with time zone, formatteddatetime text, event_type json, agerange json, latitude numeric, longitude numeric, cost text, bookingsrequired text, web_link text, location text, display_category text)
@@ -347,6 +348,28 @@ BEGIN
       AND rd.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
     ORDER BY rd.title, rd.location, rd.datetime ASC
   ),
+  tweed_events_filtered AS (
+    SELECT DISTINCT ON (tw.title, tw.location)
+      tw.id,
+      tw.title AS subject,
+      tw.description,
+      tw.datetime AS start_datetime,
+      -- NSW local time, which differs from Queensland's during daylight saving
+      TO_CHAR(tw.datetime AT TIME ZONE 'Australia/Sydney', 'FMDay FMDDth "of" FMMonth, FMHH12:MIam') AS formatteddatetime,
+      NULL::json AS event_type,
+      NULL::json AS agerange,
+      tw.latitude,
+      tw.longitude,
+      NULL::text AS cost,
+      NULL::text AS bookingsrequired,
+      tw.url AS web_link,
+      tw.location,
+      tw.display_category
+    FROM events_tweed tw
+    WHERE tw.latitude IS NOT NULL AND tw.longitude IS NOT NULL
+      AND tw.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
+    ORDER BY tw.title, tw.location, tw.datetime ASC
+  ),
   playgroups_nsw_filtered AS (
     SELECT DISTINCT ON (pnsw.name, pnsw.location)
       pnsw.id,
@@ -440,6 +463,8 @@ BEGIN
     SELECT * FROM scenicrim_events_filtered
     UNION ALL
     SELECT * FROM redland_events_filtered
+    UNION ALL
+    SELECT * FROM tweed_events_filtered
     UNION ALL
     SELECT * FROM playgroups_nsw_filtered
     UNION ALL

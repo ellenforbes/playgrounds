@@ -1,0 +1,31 @@
+name: Scrape Tweed Library Events
+
+on:
+  schedule:
+    - cron: '40 17 * * *' # Run every day at 3:40am Brisbane time
+  workflow_dispatch: # Allow manual triggering
+
+jobs:
+  scrape-and-upload:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+
+    - name: Set up Python
+      uses: actions/setup-python@v7
+      with:
+        python-version: '3.10'
+
+    - name: Install dependencies
+      run: |
+        pip install -r requirements.txt
+
+    - name: Run scraper and upload to Supabase
+      env:
+        SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+        SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+      run: |
+        cd event_scrapers
+        python scrape_tweed_events.py
