@@ -176,6 +176,14 @@ const sizeConfigs = {
     }
 };
 
+// An estimated rating is one on a playground nobody has checked yet. It keeps the rating's colour, with a dark outline.
+const ESTIMATED_BORDER_COLOR = '#202020';
+const ESTIMATED_RATINGS = ['Tiny', 'Small', 'Medium', 'Large'];
+
+function hasEstimatedRating(playground) {
+    return playground.verified === 'Unverified' && ESTIMATED_RATINGS.includes(playground.classification);
+}
+
 const sizeSliderConfig = {
     order: ['Unverified', 'Unsure If Exists', 'Exists: Not Digitally Classifiable',
             'Under Construction', 'Tiny', 'Small', 'Medium', 'Large', 'Super'],
@@ -330,7 +338,7 @@ function setupEventListeners() {
     const filterIds = [
         'filterHasTrampoline', 'filterHasSkatePark', 'filterHasLargeFlyingFox', 'filterHasSandpit',
         'filterHasScootTrack', 'filterHasWaterPlay', 'filterHasAccessibleFeatures',
-        'filterHasToilet', 'filterHasBBQ', 'filterHasBubbler'
+        'filterHasToilet', 'filterHasBBQ', 'filterHasBubbler', 'filterShowEstimated'
     ];
     filterIds.forEach(id => {
         const el = document.getElementById(id);
@@ -486,8 +494,13 @@ function initialiseClusterGroup() {
 
 function createClusterIcon(cluster) {
     const count = cluster.getChildCount();
-    const dominantSize = getDominantRating(cluster.getAllChildMarkers());
-    const config = getClusterSizeConfig(dominantSize, count);
+    const markers = cluster.getAllChildMarkers();
+    // Checked ratings decide the colour. Estimates only count when nothing in the cluster has been rated.
+    const rated = markers.filter(m => ['Super', ...ESTIMATED_RATINGS].includes(m.playgroundData.classification));
+    const checked = rated.filter(m => !hasEstimatedRating(m.playgroundData));
+    const onlyEstimates = rated.length > 0 && checked.length === 0;
+    const config = getClusterSizeConfig(getDominantRating(checked.length ? checked : markers), count);
+    if (onlyEstimates) config.borderColor = ESTIMATED_BORDER_COLOR;
     return L.divIcon({
         html: `<div class="cluster-marker" style="background:${config.backgroundColor};border:3px solid ${config.borderColor};width:${config.size}px;height:${config.size}px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;color:white;font-size:${config.fontSize}px;box-shadow:0 2px 8px rgba(0,0,0,0.3);">${count}</div>`,
         className: 'custom-cluster-icon',
@@ -537,7 +550,7 @@ function createMarker(playground) {
     } else {
         marker = L.circleMarker([playground.lat, playground.lng], {
             radius: sizeConfig.radius, fillColor: sizeConfig.fillColor,
-            color: sizeConfig.borderColor, weight: 3, opacity: 1, fillOpacity: 0.9
+            color: hasEstimatedRating(playground) ? ESTIMATED_BORDER_COLOR : sizeConfig.borderColor, weight: 3, opacity: 1, fillOpacity: 0.9
         });
     }
 
@@ -687,7 +700,9 @@ function createPopupFooter(props, uniqueId) {
             ${comments}
             <div style="display:flex;justify-content:space-between;align-items:center;">
                 <div style="color:var(--text-tertiary);">
-                    Verified: ${props.last_visit_date ? new Date(props.last_visit_date).toLocaleDateString('en-GB') : 'Unknown'}, ${props.verified || 'Unknown'}
+                    ${hasEstimatedRating(props)
+                        ? `Estimated rating: ${props.classification}, not checked yet`
+                        : `Verified: ${props.last_visit_date ? new Date(props.last_visit_date).toLocaleDateString('en-GB') : 'Unknown'}, ${props.verified || 'Unknown'}`}
                 </div>
                 <button class="submit-btn" style="padding:6px 12px;font-size:var(--font-size-sm);width:auto;" onclick="editPlayground('${uniqueId}')">
                     Edit Details
@@ -1151,6 +1166,7 @@ function getActiveFilters() {
         hasToilet:            document.getElementById('filterHasToilet')?.checked || false,
         hasBBQ:               document.getElementById('filterHasBBQ')?.checked || false,
         hasBubbler:           document.getElementById('filterHasBubbler')?.checked || false,
+        showEstimated:        document.getElementById('filterShowEstimated')?.checked ?? true,
         selectedShade:        getSelectedShade(),
         selectedParking:      getSelectedParking(),
         selectedFencing:      getSelectedFencing(),
@@ -1170,6 +1186,8 @@ function shouldShowPlayground(playground, filters) {
     if (filters.hasToilet            && playground.toilet !== true)                return false;
     if (filters.hasBBQ               && playground.bbq !== true)                   return false;
     if (filters.hasBubbler           && playground.bubbler !== true)               return false;
+
+    if (!filters.showEstimated && hasEstimatedRating(playground)) return false;
 
     const classification = playground.classification || 'Unverified';
     if (!isSizeIncluded(classification)) return false;
