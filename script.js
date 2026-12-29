@@ -142,7 +142,7 @@ const FERRY_PROTO_SCHEMA = `
 // ===== SUPABASE CLIENT =====
 
 const supabaseUrl = 'https://mrcodrddkxvoszuwdaks.supabase.co';
-const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1yY29kcmRka3h2b3N6dXdkYWtzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjAzNTc0NzUsImV4cCI6MjA3NTkzMzQ3NX0.GOKyB7-vdg968lE2jC5PxrOdVKp7IOis6QtyG2FNptQ';
+const supabaseKey = 'sb_publishable_q0Aqk_9Ef_8sXBK2YcQNuw_LfXl9F9j';  // public key, safe to publish
 const supabaseClient = window.supabase.createClient(supabaseUrl, supabaseKey);
 
 // ===== CONFIGURATION OBJECTS =====
@@ -2186,9 +2186,9 @@ function buildPlaygroundPayload(formData, extras = {}) {
 }
 
 async function postToEdgeFunction(table, data) {
-    const response = await fetch(`${supabaseUrl}/functions/v1/get-ip-on-submit`, {
+    const response = await fetch(`${supabaseUrl}/functions/v1/submit-playground`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${supabaseKey}` },
+        headers: { 'Content-Type': 'application/json', 'apikey': supabaseKey, 'Authorization': `Bearer ${supabaseKey}` },
         body: JSON.stringify({ table, data })
     });
     const result = await response.json();
