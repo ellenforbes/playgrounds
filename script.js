@@ -1435,7 +1435,7 @@ function createEventPopupContent(event) {
     `;
 }
 
-const EVENTS_DEFAULT_DAYS = 8;   // today + 7 days
+const EVENTS_DEFAULT_DAYS = 14;  // today + 13 days
 const EVENTS_MAX_DAYS_AHEAD = 28;
 
 // YYYY-MM-DD in the viewer's local time (toISOString would use UTC and be a day behind in the morning)
