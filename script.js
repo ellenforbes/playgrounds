@@ -2185,6 +2185,7 @@ function buildPlaygroundPayload(formData, extras = {}) {
     };
 }
 
+// Saves the submission and emails Ellen a review link (supabase/functions/submit-playground)
 async function postToEdgeFunction(table, data) {
     const response = await fetch(`${supabaseUrl}/functions/v1/submit-playground`, {
         method: 'POST',
@@ -2193,7 +2194,6 @@ async function postToEdgeFunction(table, data) {
     });
     const result = await response.json();
     if (!result.success) throw new Error(result.error);
-    return result.data;
 }
 
 async function submitEditToSupabase(formData) {
@@ -2205,23 +2205,19 @@ async function submitEditToSupabase(formData) {
                 submitted_by_email: formData.email || 'anonymous@playground.com',
                 status: 'pending'
             });
-            const data = await postToEdgeFunction('playgrounds_new', payload);
-            await sendNewPlaygroundEmail(data);
+            await postToEdgeFunction('playgrounds_new', payload);
             if (tempLocationMarker) { map.removeLayer(tempLocationMarker); tempLocationMarker = null; }
-            return { success: true, data };
+            return { success: true };
         } else {
-            const original = playgroundLookup[formData.playgroundId];
-            const payload  = buildPlaygroundPayload(formData, {
+            const payload = buildPlaygroundPayload(formData, {
                 uid: formData.playgroundId,
                 submitted_at: new Date().toISOString(),
                 submitted_by_email: formData.email || 'anonymous@playground.com',
                 status: 'pending'
             });
             if (!formData.hasNewPhoto) delete payload.photo;
-            const changes = comparePlaygroundData(original, payload);
-            const data    = await postToEdgeFunction('playgrounds_edits', payload);
-            await sendEmailNotification(payload, changes, data.id);
-            return { success: true, data };
+            await postToEdgeFunction('playgrounds_edits', payload);
+            return { success: true };
         }
     } catch (error) {
         console.error('Error in submitEditToSupabase:', error);
@@ -2306,78 +2302,6 @@ function getOrCreateSessionId() {
     let id = sessionStorage.getItem('playground_session');
     if (!id) { id = `${Date.now()}_${Math.random().toString(36).substr(2, 9)}`; sessionStorage.setItem('playground_session', id); }
     return id;
-}
-
-// ===== EMAIL NOTIFICATIONS =====
-
-async function sendEmailNotification(editData, changes, editRecordId) {
-    try {
-        const { error } = await supabaseClient.functions.invoke('email-notification-edit', {
-            body: { editId: editRecordId, playgroundUid: editData.uid, playgroundName: editData.name,
-                    submittedBy: editData.submitted_by_email, submittedAt: editData.submitted_at, changes }
-        });
-        if (error) console.error('Email notification error:', error);
-    } catch (error) { console.error('Failed to send email notification:', error); }
-}
-
-async function sendNewPlaygroundEmail(playgroundData) {
-    try {
-        const { error } = await supabaseClient.functions.invoke('email-notification-new', {
-            body: { playgroundUid: playgroundData.uid, playgroundName: playgroundData.name,
-                    lat: playgroundData.lat, lng: playgroundData.lng,
-                    submittedBy: playgroundData.submitted_by_email, submittedAt: playgroundData.submitted_at,
-                    allData: playgroundData }
-        });
-        if (error) console.error('Email notification error:', error);
-    } catch (error) { console.error('Failed to send new playground email:', error); }
-}
-
-function comparePlaygroundData(original, edited) {
-    const displayNames = {
-        name: 'Name', type: 'Type', keywords: 'Keywords', comments: 'Comments',
-        shade: 'Shade', parking: 'Parking', fencing: 'Fencing', seating: 'Seating', floor: 'Floor',
-        toilet: 'Toilet', bbq: 'BBQ', bubbler: 'Bubbler', accessible: 'Accessible',
-        basketball: 'Basketball', pump_track: 'Pump Track', scooter_track: 'Scooter Track',
-        cricket_net: 'Cricket Net', tennis_court: 'Tennis Court', skate_park: 'Skate Park',
-        activity_wall: 'Activity Wall', talking_tube: 'Talking Tube', musical_play: 'Musical Play',
-        sensory_play: 'Sensory Play', sandpit: 'Sandpit', water_play: 'Water Play',
-        baby_swing: 'Baby Swings', belt_swing: 'Belt Swings', basket_swing: 'Basket Swings',
-        dual_swing: 'Dual Swings', hammock: 'Hammocks', double_slide: 'Double Slides',
-        triple_slide: 'Triple Slides', straight_slide: 'Straight Slides', tube_slide: 'Tube Slides',
-        spiral_slide: 'Spiral Slides', stairs: 'Stairs', metal_ladder: 'Metal Ladders',
-        rope_ladder: 'Rope Ladders', rock_climbing: 'Rock Climbing', monkey_bars: 'Monkey Bars',
-        other_climbing: 'Other Climbing', rope_gym: 'Rope Gym', spinning_pole: 'Spinning Poles',
-        spinning_bucket: 'Spinning Buckets', merry_go_round: 'Merry Go Rounds',
-        balance_beam: 'Balance Beams', stepping_stones: 'Stepping Stones',
-        spring_rocker: 'Spring Rockers', seesaw: 'Seesaws', flying_fox: 'Flying Fox',
-        bridge: 'Bridges', tunnel: 'Tunnels', trampoline: 'Trampolines',
-        firemans_pole: 'Firemans Poles', hamster_wheel: 'Hamster Roller Wheels',
-        photo: 'Photo', link: 'Link', verified: 'Verified'
-    };
-
-    const changes = [];
-    for (const field of Object.keys(displayNames)) {
-        if (field === 'photo' && !edited.hasOwnProperty('photo')) continue;
-        const orig = normalizeValue(original[field]);
-        const edit = normalizeValue(edited[field]);
-        if (orig !== edit) {
-            changes.push({ field: displayNames[field], oldValue: formatValue(original[field]), newValue: formatValue(edited[field]) });
-        }
-    }
-    return changes;
-}
-
-function normalizeValue(value) {
-    if (value === null || value === undefined || value === '' || value === 0) return null;
-    if (typeof value === 'boolean') return value;
-    if (typeof value === 'string')  return value.trim().toLowerCase();
-    return value;
-}
-
-function formatValue(value) {
-    if (value === null || value === undefined || value === '') return '<em>empty</em>';
-    if (typeof value === 'boolean') return value ? 'Yes' : 'No';
-    return String(value);
 }
 
 // ===== SEARCH CONTROL =====

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Review a submission - Playground Finder</title>
+  <style>
+    body { font-family: system-ui, sans-serif; color: #374151; background: #f3f4f6; margin: 0; padding: 16px; }
+    main { max-width: 640px; margin: 0 auto; padding: 24px; background: white; border-radius: 12px; }
+    h1 { font-size: 1.4rem; margin-top: 0; }
+    table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; overflow-wrap: anywhere; }
+    img { max-width: 100%; border-radius: 8px; }
+    button { font-size: 1rem; color: white; border: 0; border-radius: 6px; padding: 12px 24px; margin-right: 8px; cursor: pointer; }
+    button:disabled { opacity: 0.5; cursor: default; }
+    #approve { background: #15803d; }
+    #reject { background: #b91c1c; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="title">Review a submission</h1>
+    <p id="status" role="status">Loading…</p>
+    <div id="details" hidden>
+      <p id="submitted"></p>
+      <p id="map" hidden><a target="_blank" rel="noopener">View the location on Google Maps</a></p>
+      <img id="photo" alt="Submitted photo" hidden>
+      <table><thead><tr id="headings"></tr></thead><tbody id="changes"></tbody></table>
+      <button id="approve">Approve</button>
+      <button id="reject">Reject</button>
+    </div>
+  </main>
+  <script>
+    // Opened from the review emails sent by supabase/functions/submit-playground. The link's code
+    // is after the #, so it isn't sent to the web server or saved in its logs.
+    const FUNCTION_URL = 'https://mrcodrddkxvoszuwdaks.supabase.co/functions/v1/review-playground';
+    const PUBLISHABLE_KEY = 'sb_publishable_q0Aqk_9Ef_8sXBK2YcQNuw_LfXl9F9j';  // public key, safe to publish
+    const { type, id, code } = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+    const el = elementId => document.getElementById(elementId);
+    const buttons = [el('approve'), el('reject')];
+
+    async function callReview(action) {
+      const response = await fetch(FUNCTION_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: PUBLISHABLE_KEY },
+        body: JSON.stringify({ type, id, code, action })
+      });
+      const result = await response.json();
+      if (!result.success) throw new Error(result.error || 'Something went wrong.');
+      return result;
+    }
+
+    function addCells(row, tag, values) {
+      for (const value of values) row.appendChild(document.createElement(tag)).textContent = value;
+    }
+
+    async function load() {
+      try {
+        const submission = await callReview();
+        const isEdit = type === 'edit';
+        el('title').textContent = `${isEdit ? 'Edit' : 'New playground'}: ${submission.name || 'Unnamed playground'}`;
+        el('submitted').textContent = `Submitted by ${submission.submittedBy || 'unknown'}, ${new Date(submission.submittedAt).toLocaleString('en-AU')}`;
+        addCells(el('headings'), 'th', isEdit ? ['Field', 'Now', 'Change to'] : ['Field', 'Value']);
+        for (const { label, before, after } of submission.changes) {
+          addCells(el('changes').insertRow(), 'td', isEdit ? [label, before, after] : [label, after]);
+        }
+        if (submission.lat != null && submission.lng != null) {
+          el('map').firstElementChild.href = `https://www.google.com/maps?q=${Number(submission.lat)},${Number(submission.lng)}`;
+          el('map').hidden = false;
+        }
+        if (submission.photoUrl) { el('photo').src = submission.photoUrl; el('photo').hidden = false; }
+        el('status').textContent = submission.changes.length ? '' : 'This submission doesn\'t change anything.';
+        el('details').hidden = false;
+      } catch (error) {
+        el('status').textContent = error.message;
+      }
+    }
+
+    async function finish(action) {
+      buttons.forEach(button => { button.disabled = true; });
+      el('status').textContent = 'Saving…';
+      try {
+        await callReview(action);
+        el('status').textContent = action === 'approve' ? '✅ Approved and added to the map.' : 'Rejected. The map hasn\'t changed.';
+        el('details').hidden = true;
+      } catch (error) {
+        el('status').textContent = `Not saved: ${error.message}`;
+        buttons.forEach(button => { button.disabled = false; });
+      }
+    }
+
+    el('approve').onclick = () => finish('approve');
+    el('reject').onclick = () => finish('reject');
+    load();
+  </script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+// Shows, approves or rejects a playground submission for review.html. The code in the emailed
+// link proves the request came from the review email (see signReview()).
+//
+// Request: { type, id, code } to view, plus action: 'approve' or 'reject' to finish the review.
+// Deploy with "Verify JWT" off: the publishable key is checked in serveJson() instead.
+import {
+  adminClient, describeChanges, isValidReview, playgroundFields, reply, type Row, serveJson, type SubmissionType, TYPES,
+} from '../_shared/submissions.ts';
+
+type Client = ReturnType<typeof adminClient>;
+
+/** Throws if a database or storage call failed. */
+function check<T>(result: { data: T; error: unknown }): T {
+  if (result.error) throw result.error;
+  return result.data;
+}
+
+const photoPath = (submission: Row) => String(submission.photo ?? '').replace('PhotosStaging/', '');
+
+async function publishPhoto(supabase: Client, path: string) {
+  const photo = check(await supabase.storage.from('PhotosStaging').download(path))!;
+  check(await supabase.storage.from('Photos').upload(path, photo, { contentType: photo.type, upsert: true }));
+}
+
+async function approveEdit(supabase: Client, edit: Row) {
+  const { geom, photo: _photo, ...update } = playgroundFields(edit);
+  if (photoPath(edit)) update.photo = photoPath(edit);
+  if (geom) Object.assign(update, { geom, boundaries_updated: false });
+  update.last_visit_date = edit.submitted_at;
+  check(await supabase.from('playgrounds_main').update(update).eq('uid', edit.uid).select('uid').single());
+}
+
+async function approveNew(supabase: Client, playground: Row) {
+  const { lat, lng, ...fields } = playgroundFields(playground);
+  check(await supabase.from('playgrounds_main').insert({
+    ...fields,
+    photo: photoPath(playground) || null,
+    geom: `SRID=4326;POINT(${lng} ${lat})`,
+    last_visit_date: new Date().toISOString().split('T')[0],
+    boundaries_updated: false,
+  }).select('uid').single());
+}
+
+serveJson(async (body) => {
+  const { type, code, action } = body;
+  const id = String(body.id ?? '');
+  if (typeof type !== 'string' || !Object.hasOwn(TYPES, type) || !(await isValidReview(type, id, code))) {
+    return reply(403, { success: false, error: 'This review link is not valid.' });
+  }
+  if (action !== undefined && action !== 'approve' && action !== 'reject') {
+    return reply(400, { success: false, error: 'Unknown action' });
+  }
+
+  const supabase = adminClient();
+  const { table, key } = TYPES[type as SubmissionType];
+  const submission: Row | null = check(await supabase.from(table).select('*').eq(key, id).maybeSingle());
+  if (!submission) return reply(404, { success: false, error: 'This submission has already been reviewed.' });
+
+  const path = photoPath(submission);
+  if (!action) {
+    const current = type === 'edit'
+      ? check(await supabase.from('playgrounds_main').select('*').eq('uid', submission.uid).single())
+      : {};
+    const photo = path ? await supabase.storage.from('PhotosStaging').createSignedUrl(path, 3600) : null;
+    return reply(200, {
+      success: true,
+      name: submission.name,
+      submittedBy: submission.submitted_by_email,
+      submittedAt: submission.submitted_at,
+      changes: describeChanges(submission, current),
+      lat: submission.lat,
+      lng: submission.lng,
+      photoUrl: photo?.data?.signedUrl,
+    });
+  }
+
+  if (action === 'approve') {
+    if (path) await publishPhoto(supabase, path);
+    await (type === 'edit' ? approveEdit : approveNew)(supabase, submission);
+  }
+  check(await supabase.from(`${table}_processed`).insert({
+    ...submission,
+    status: action === 'approve' ? 'accepted' : 'rejected',
+    processed_at: new Date().toISOString(),
+  }));
+  check(await supabase.from(table).delete().eq(key, id));
+
+  // Last, so that a failure above can be retried
+  if (action === 'approve' && path) {
+    const { error } = await supabase.storage.from('PhotosStaging').remove([path]);
+    if (error) console.error('Could not delete the staging photo:', error);
+  }
+  return reply(200, { success: true });
+});

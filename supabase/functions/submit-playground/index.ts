@@ -1,73 +1,80 @@
-// Saves a playground submission or edit from the website for review, adding the sender's IP
-// address. Called by postToEdgeFunction() in script.js.
+// Saves a playground submission or edit from the website (postToEdgeFunction() in script.js) for
+// review, adding the sender's IP address, then emails a link to review.html.
 //
-// Replaces get-ip-on-submit, whose code could no longer be viewed in Supabase. Deploy with
-// "Verify JWT" off: the publishable key is checked below instead.
+// Deploy with "Verify JWT" off: the publishable key is checked in serveJson() instead.
+import {
+  adminClient, type Change, describeChanges, reply, type Row, serveJson, signReview, type SubmissionType, TYPES,
+} from '../_shared/submissions.ts';
 
-const TABLES = ['playgrounds_new', 'playgrounds_edits'];
-const MAX_CHARACTERS = 50_000;
+const SITE = 'https://playgrounds-iota.vercel.app';
+const EMAIL_FROM = 'onboarding@resend.dev';
+const EMAIL_TO = 'ellenmarieforbes@gmail.com';
 
-const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
+const escapeHtml = (value: unknown) =>
+  String(value ?? '').replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
 
-function reply(status: number, body: unknown) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
+async function sendReviewEmail(type: SubmissionType, id: string, submission: Row, changes: Change[]) {
+  const name = submission.name || 'Unnamed playground';
+  const heading = type === 'new' ? 'New playground' : 'Playground edit';
+  const link = `${SITE}/review.html#type=${type}&id=${encodeURIComponent(id)}&code=${await signReview(type, id)}`;
+  const cell = 'style="border: 1px solid #ddd; padding: 8px; text-align: left;"';
+  const rows = changes.map(({ label, before, after }) => `<tr><th ${cell}>${escapeHtml(label)}</th>${
+    type === 'edit' ? `<td ${cell}>${escapeHtml(before)}</td>` : ''}<td ${cell}>${escapeHtml(after)}</td></tr>`);
+
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${Deno.env.get('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: EMAIL_FROM,
+      to: EMAIL_TO,
+      subject: `${heading}: ${name}`,
+      html: `<div style="font-family: system-ui, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2>${heading}: ${escapeHtml(name)}</h2>
+        <p>Submitted by ${escapeHtml(submission.submitted_by_email)}</p>
+        <p><a href="${escapeHtml(link)}" style="display: inline-block; background: #542a7b; color: white;
+          padding: 12px 24px; text-decoration: none; border-radius: 6px;">Review, then approve or reject</a></p>
+        <table style="border-collapse: collapse; width: 100%;">${rows.join('') || '<tr><td>No changes found</td></tr>'}</table>
+      </div>`,
+    }),
   });
+  if (!response.ok) throw new Error(`Resend: ${response.status} ${await response.text()}`);
 }
 
-// Supabase provides the project's keys to functions as JSON: {"key name": "key"}
-function keys(name: string): string[] {
-  return Object.values(JSON.parse(Deno.env.get(name) ?? '{}'));
-}
-
-Deno.serve(async (req: Request) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS_HEADERS });
-  if (req.method !== 'POST') return reply(405, { success: false, error: 'POST only' });
-  if (!keys('SUPABASE_PUBLISHABLE_KEYS').includes(req.headers.get('apikey') ?? '')) {
-    return reply(401, { success: false, error: 'Invalid API key' });
-  }
-
-  const text = await req.text();
-  if (text.length > MAX_CHARACTERS) return reply(413, { success: false, error: 'Submission is too large' });
-
-  let body;
-  try {
-    body = JSON.parse(text);
-  } catch {
-    return reply(400, { success: false, error: 'Submission is not valid JSON' });
-  }
-  const { table, data } = body ?? {};
-  if (!TABLES.includes(table) || !data || typeof data !== 'object' || Array.isArray(data)) {
+serveJson(async ({ table, data }, req) => {
+  const type = (Object.keys(TYPES) as SubmissionType[]).find((name) => TYPES[name].table === table);
+  if (!type || !data || typeof data !== 'object' || Array.isArray(data)) {
     return reply(400, { success: false, error: 'Invalid submission' });
   }
+  const supabase = adminClient();
 
-  // Set here so they can't be chosen by the sender
-  const { id: _id, created_at: _createdAt, ...fields } = data;
-  const row = {
+  // Set here, or by the database, so they can't be chosen by the sender
+  const { id: _id, uid, created_at: _createdAt, geom: _geom, ...fields } = data as Row;
+  const row: Row = {
     ...fields,
     status: 'pending',
+    submitted_at: new Date().toISOString(),
     submitted_from_ip: req.headers.get('x-forwarded-for')?.split(',')[0].trim() || null,
   };
 
-  const [secretKey] = keys('SUPABASE_SECRET_KEYS');
-  if (!secretKey) {
-    console.error('SUPABASE_SECRET_KEYS is not available');
+  let current: Row = {};
+  if (type === 'edit') {
+    const { data: playground, error } = await supabase.from('playgrounds_main').select('*').eq('uid', uid).maybeSingle();
+    if (error || !playground) return reply(400, { success: false, error: 'Playground not found' });
+    current = playground;
+    row.uid = uid;
+  }
+
+  const { data: saved, error } = await supabase.from(TYPES[type].table).insert(row).select().single();
+  if (error) {
+    console.error(`Saving to ${table} failed:`, error);
     return reply(500, { success: false, error: 'Could not save the submission' });
   }
-  const response = await fetch(`${Deno.env.get('SUPABASE_URL')}/rest/v1/${table}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', apikey: secretKey, Prefer: 'return=representation' },
-    body: JSON.stringify(row),
-  });
-  if (!response.ok) {
-    console.error(`Saving to ${table} failed:`, response.status, await response.text());
-    return reply(500, { success: false, error: 'Could not save the submission' });
+
+  // The submission is safely saved by now, so an email problem is only logged
+  try {
+    await sendReviewEmail(type, String(saved[TYPES[type].key]), saved, describeChanges(saved, current));
+  } catch (error) {
+    console.error('Saved, but the review email failed:', error);
   }
-  const [saved] = await response.json();
-  return reply(200, { success: true, data: saved });
+  return reply(200, { success: true });
 });
