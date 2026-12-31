@@ -42,6 +42,8 @@ KID_LIBRARY_TYPES = {
     "Technology for kids", "School holidays",
 }
 ADULT_ONLY_PATTERNS = re.compile(r"not recommended for children|pregnan", re.I)
+# Matched in the event's name. parkrun lets children join in, but it's a weekly 5 km run rather than a kids' event.
+EXCLUDED_NAMES = re.compile(r"\bpark\s?run\b", re.I)
 ALL_AGES_PATTERN = re.compile(r"\ball ages\b", re.I)
 # First number in an age description, e.g. "0-1 year olds", "Suitable for ages 8+",
 # "4 years and over", "10 - 17 years", "Suitable for ages 1.5-5 years".
@@ -165,8 +167,11 @@ def collect_events():
 
     location_lookup = build_location_lookup()
     rows, reasons = [], {}
-    skipped = {"not_kid_friendly": 0, "cancelled": 0, "finished": 0, "no_coordinates": 0}
+    skipped = {"excluded": 0, "not_kid_friendly": 0, "cancelled": 0, "finished": 0, "no_coordinates": 0}
     for event in merged.values():
+        if EXCLUDED_NAMES.search(as_text(event.get("subject")) or ""):
+            skipped["excluded"] += 1
+            continue
         reason = kid_friendly_reason(event)
         if not reason:
             skipped["not_kid_friendly"] += 1
