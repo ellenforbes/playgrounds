@@ -24,7 +24,7 @@
         <p>Playground access vs children's population by SA2 area</p>
       </div>
     </div>
-    <span class="stats-abs-badge">ABS Census 2021 · SA2 Level</span>
+    <span class="stats-abs-badge">ABS population data</span>
   </header>
 
   <!-- ── Controls ───────────────────────────────────────── -->
@@ -34,17 +34,6 @@
       <span class="stats-ctrl-label">Council</span>
       <select id="lga-select" class="stats-select">
         <option value="all">All councils</option>
-        <option value="Brisbane">Brisbane</option>
-        <option value="Newcastle">Newcastle</option>
-        <option value="Lake Macquarie">Lake Macquarie</option>
-        <option value="Singleton">Singleton</option>
-        <option value="Cessnock">Cessnock</option>
-        <option value="Port Stephens">Port Stephens</option>
-        <option value="Maitland">Maitland</option>
-        <option value="Dungog">Dungog</option>
-        <option value="Mid-Coast">Mid-Coast</option>
-        <option value="Muswellbrook">Muswellbrook</option>
-        <option value="Upper Hunter">Upper Hunter</option>
       </select>
     </div>
 
@@ -92,12 +81,6 @@
     </div>
   </div>
 
-  <!-- ── SA2 table ──────────────────────────────────────── -->
-  <div class="stats-section-label">SA2 area breakdown</div>
-  <div class="stats-table-wrap" id="table-wrap">
-    <div class="stats-loading"><div class="stats-spinner"></div></div>
-  </div>
-
   <!-- ── Charts ─────────────────────────────────────────── -->
   <div class="stats-section-label">Charts</div>
   <div class="stats-grid-2">
@@ -117,7 +100,7 @@
       <div class="stats-chart-header">
         <div>
           <div class="stats-chart-title">Children by council</div>
-          <div class="stats-chart-sub">ABS Census 2021 usual residents · toggle age bands above</div>
+          <div class="stats-chart-sub" id="population-sub"></div>
         </div>
         <span class="stats-chart-tag tag-teal">Population</span>
       </div>
@@ -139,6 +122,7 @@
 
   <!-- ── Feature coverage bars ──────────────────────────── -->
   <div class="stats-section-label">Feature coverage by council</div>
+  <div class="stats-chart-sub" id="feature-note" style="margin-bottom:12px"></div>
   <div class="stats-grid-5">
     <div class="stats-chart-card">
       <div class="stats-chart-header">
@@ -177,10 +161,35 @@
     </div>
   </div>
 
+  <!-- ── Story and rhyme times ──────────────────────────── -->
+  <div class="stats-section-label">Library story and rhyme times</div>
+  <div class="stats-chart-card" style="margin-bottom:24px">
+    <div class="stats-chart-header">
+      <div>
+        <div class="stats-chart-title">Sessions a week per 1,000 children aged 0–4</div>
+        <div class="stats-chart-sub" id="story-sub"></div>
+      </div>
+      <span class="stats-chart-tag tag-purple">Events</span>
+    </div>
+    <div id="story-chart-wrap" style="position:relative;height:280px;margin-bottom:16px"><canvas id="chart-stories"></canvas></div>
+    <div id="story-table"></div>
+    <div class="stats-chart-sub" style="margin-top:12px">
+      Counted from the councils' event listings by session name. Only councils that list their regular library
+      sessions are shown. Some, including Redland, run fewer in the school holidays.
+    </div>
+  </div>
+
+  <!-- ── SA2 table ──────────────────────────────────────── -->
+  <div class="stats-section-label">SA2 area breakdown</div>
+  <div class="stats-table-wrap" id="table-wrap">
+    <div class="stats-loading"><div class="stats-spinner"></div></div>
+  </div>
+
   <!-- ── Footer ─────────────────────────────────────────── -->
   <footer class="stats-footer">
     <div style="display:flex;gap:20px;flex-wrap:wrap">
-      <span>Population: <a href="https://www.abs.gov.au/census" target="_blank" rel="noopener">ABS Census 2021 (G04, SA2)</a></span>
+      <span>SA2 population: <a href="https://www.abs.gov.au/census" target="_blank" rel="noopener">ABS Census 2021 (G04)</a></span>
+      <span>SA2 boundaries: ABS, from the Digital Atlas of Australia (CC BY 4.0)</span>
       <span>Playgrounds: Supabase database</span>
     </div>
     <span id="last-updated"></span>

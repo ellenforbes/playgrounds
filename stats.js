@@ -2,10 +2,10 @@
 
 /* ── State ─────────────────────────────────────────────────── */
 const state = {
-  pgSA2:        [],
-  pgLGA:        [],
-  population:   [],
-  merged:       [],
+  areas:        [],          // every SA2 area
+  councils:     [],          // every council
+  merged:       [],          // SA2 areas in the selected council
+  stories:      null,
   activeAges:   new Set(['0_4', '5_9', '10_14']),
   selectedLGA:  'all',
   selectedSA2s: new Set(),   // empty = show all
@@ -53,6 +53,9 @@ const SCALE_OPTS = {
   y: { grid: { color: '#f3f0ff' }, beginAtZero: true },
 };
 
+// The council charts name every council instead of skipping some
+const COUNCIL_SCALES = { ...SCALE_OPTS, x: { ...SCALE_OPTS.x, ticks: { ...SCALE_OPTS.x.ticks, autoSkip: false, maxRotation: 60 } } };
+
 const C = {
   purple:  '#7b2cbf', purpleA: 'rgba(123,44,191,.18)',
   teal:    '#388697', tealA:   'rgba(56,134,151,.18)',
@@ -68,33 +71,40 @@ async function fetchJSON(url) {
 }
 
 async function loadData() {
-  const qs  = state.selectedLGA === 'all' ? '' : `&lga=${encodeURIComponent(state.selectedLGA)}`;
-  const pqs = state.selectedLGA === 'all' ? '' : `?lga=${encodeURIComponent(state.selectedLGA)}`;
-
-  const [pgSA2Res, pgLGARes, popRes] = await Promise.all([
-    fetchJSON(`/api/playground-stats?level=sa2${qs}`),
-    fetchJSON(`/api/playground-stats?level=lga${qs}`),
-    fetchJSON(`/api/population${pqs}`),
+  const [stats, stories] = await Promise.all([
+    fetchJSON('/api/playground-stats'),
+    fetchJSON('/api/story-times').catch(err => { console.error('[stats.js]', err); return null; }),
   ]);
 
-  state.pgSA2      = pgSA2Res.data  ?? [];
-  state.pgLGA      = pgLGARes.data  ?? [];
-  state.population = popRes.data    ?? [];
+  state.areas    = stats.areas;
+  state.councils = stats.councils;
+  state.stories  = stories;
   state.lastFetched = new Date();
 
-  mergeSA2();
-  rebuildSA2Dropdown();
+  const select = $('lga-select');
+  if (select.options.length === 1) {
+    state.councils.map(c => c.lga).sort().forEach(lga => select.add(new Option(lga, lga)));
+  }
+  selectAreas();
 }
 
-function mergeSA2() {
-  const popMap = Object.fromEntries(state.population.map(r => [r.sa2_code, r]));
-  state.merged = state.pgSA2.map(pg => {
-    const pop  = popMap[pg.sa2_code] ?? {};
-    const row  = { ...pg, age_0_4: pop.age_0_4 ?? null, age_5_9: pop.age_5_9 ?? null, age_10_14: pop.age_10_14 ?? null };
-    row.kids   = computeKids(row);
-    row.ratio  = calcRatio(pg.total_playgrounds, row.kids);
-    return row;
-  }).sort((a, b) => a.lga.localeCompare(b.lga) || a.sa2_name.localeCompare(b.sa2_name));
+const pctOf = (n, checked) => checked > 0 ? Math.round((n / checked) * 100) : null;
+
+// Work out the rows for the selected council
+function selectAreas() {
+  state.merged = state.areas
+    .filter(a => state.selectedLGA === 'all' || a.lga === state.selectedLGA)
+    .map(a => ({
+      ...a,
+      pct_shade:      pctOf(a.with_shade,      a.checked),
+      pct_water:      pctOf(a.with_water_play, a.checked),
+      pct_toilet:     pctOf(a.with_toilet,     a.checked),
+      pct_fenced:     pctOf(a.fenced,          a.checked),
+      pct_accessible: pctOf(a.accessible,      a.checked),
+    }))
+    .sort((a, b) => a.lga.localeCompare(b.lga) || a.sa2_name.localeCompare(b.sa2_name));
+  recomputeRatios();
+  rebuildSA2Dropdown();
 }
 
 function recomputeRatios() {
@@ -226,23 +236,36 @@ function initSA2Dropdown() {
   });
 }
 
+/* ── Councils ────────────────────────────────────────────────*/
+function selectedCouncils() {
+  return state.councils
+    .filter(c => state.selectedLGA === 'all' || c.lga === state.selectedLGA)
+    .sort((a, b) => a.lga.localeCompare(b.lga));
+}
+
+function populationYears(councils) {
+  return [...new Set(councils.map(c => c.population_year))].sort().reverse().join(' and ');
+}
+
 /* ── KPI cards ───────────────────────────────────────────────*/
 function renderKPIs() {
   const el     = $('kpi-row');
-  const active = filteredRows();   // respect current SA2 selection for KPIs
-  const lgaData = state.pgLGA;
+  const active  = filteredRows();
+  const lgaData = selectedCouncils();
+  const sum = (rows, key) => rows.reduce((s, r) => s + (r[key] ?? 0), 0);
 
-  const totalPG   = active.reduce((s, r) => s + (r.total_playgrounds ?? 0), 0);
-  const totalKids = active.reduce((s, r) => s + (r.kids ?? 0), 0);
+  // Council figures cover every child, including those in areas without a playground.
+  // They can't be split by SA2, so a choice of areas uses the areas' own figures.
+  const byArea    = state.selectedSA2s.size > 0;
+  const totalPG   = sum(byArea ? active : lgaData, 'total_playgrounds');
+  const totalKids = byArea ? sum(active, 'kids') : lgaData.reduce((s, c) => s + computeKids(c), 0);
   const ratio     = calcRatio(totalPG, totalKids);
   const bestSA2   = [...active].filter(r => r.ratio != null && r.kids > 50)
                                .sort((a, b) => (b.ratio ?? 0) - (a.ratio ?? 0))[0];
 
-  const totShade  = lgaData.reduce((s, r) => s + (r.with_shade ?? 0), 0);
-  const totToilet = lgaData.reduce((s, r) => s + (r.with_toilet ?? 0), 0);
-  const totFenced = lgaData.reduce((s, r) => s + (r.fenced ?? 0), 0);
-  const totAccess = lgaData.reduce((s, r) => s + (r.accessible ?? 0), 0);
-  const totPGAll  = lgaData.reduce((s, r) => s + (r.total_playgrounds ?? 0), 0);
+  const featureRows = byArea ? active : lgaData;
+  const checked = sum(featureRows, 'checked');
+  const share   = key => checked ? `${Math.round(sum(featureRows, key) / checked * 100)}%` : '—';
 
   el.innerHTML = `
     <div class="stats-kpi-card purple">
@@ -253,7 +276,7 @@ function renderKPIs() {
     <div class="stats-kpi-card teal">
       <div class="stats-kpi-label">Children aged ${ageLabel()}</div>
       <div class="stats-kpi-value">${totalKids >= 1000 ? (totalKids/1000).toFixed(1)+'k' : fmt(totalKids)}</div>
-      <div class="stats-kpi-sub">ABS Census 2021 usual residents</div>
+      <div class="stats-kpi-sub">${byArea ? 'ABS Census 2021' : `ABS population, ${populationYears(lgaData)}`}</div>
     </div>
     <div class="stats-kpi-card purple">
       <div class="stats-kpi-label">Playgrounds per 1,000 children</div>
@@ -262,11 +285,12 @@ function renderKPIs() {
     </div>
     <div class="stats-kpi-card teal">
       <div class="stats-kpi-label">Feature coverage</div>
-      <div class="stats-kpi-value">${totPGAll ? Math.round(totShade/totPGAll*100) : 0}%</div>
+      <div class="stats-kpi-value">${share('with_shade')}</div>
       <div class="stats-kpi-sub">
-        shaded &nbsp;·&nbsp; ${totPGAll ? Math.round(totToilet/totPGAll*100) : 0}% toilet
-        &nbsp;·&nbsp; ${totPGAll ? Math.round(totFenced/totPGAll*100) : 0}% fenced
-        &nbsp;·&nbsp; ${totPGAll ? Math.round(totAccess/totPGAll*100) : 0}% accessible
+        shaded &nbsp;·&nbsp; ${share('with_toilet')} toilet
+        &nbsp;·&nbsp; ${share('fenced')} fenced
+        &nbsp;·&nbsp; ${share('accessible')} accessible
+        <br>of the ${fmt(checked)} playgrounds checked so far
       </div>
     </div>
   `;
@@ -284,6 +308,7 @@ const COLUMNS = [
   { key: '_age_10_14',        label: 'Pop 10–14',         cls: 'num pop-cell',  num: true, ageGate: '10_14' },
   { key: 'kids',              label: `Children`,           cls: 'num',           num: true  },
   { key: 'ratio',             label: 'Per 1k children',   cls: 'num',           num: true, special: 'ratio' },
+  { key: 'checked',           label: 'Checked',            cls: 'num',           num: true  },
   { key: 'pct_shade',         label: 'Shade',              cls: 'num',           num: true  },
   { key: 'pct_water',         label: 'Water',              cls: 'num',           num: true  },
   { key: 'pct_toilet',        label: 'Toilet',             cls: 'num',           num: true  },
@@ -297,11 +322,6 @@ function visibleColumns() {
 
 function filteredRows() {
   let rows = state.merged;
-
-  // Council filter (LGA select)
-  if (state.selectedLGA !== 'all') {
-    rows = rows.filter(r => r.lga === state.selectedLGA);
-  }
 
   // SA2 multi-select filter (only if specific SA2s chosen)
   if (state.selectedSA2s.size > 0) {
@@ -382,7 +402,7 @@ function renderTable() {
       }
       // Percentage columns
       if (c.key.startsWith('pct_')) {
-        return `<td class="num">${r[c.key] ?? 0}%</td>`;
+        return `<td class="num">${r[c.key] == null ? '<span class="stats-no-data">—</span>' : r[c.key] + '%'}</td>`;
       }
       return `<td class="${c.cls}">${r[c.key] ?? '—'}</td>`;
     }).join('');
@@ -425,25 +445,6 @@ function destroyChart(key) {
   if (state.charts[key]) { state.charts[key].destroy(); delete state.charts[key]; }
 }
 
-function aggregateToLGA() {
-  const byLGA = {};
-  for (const r of state.merged) {
-    if (!byLGA[r.lga]) byLGA[r.lga] = { lga: r.lga, total_pg:0, kids:0, age_0_4:0, age_5_9:0, age_10_14:0, shade:0, water:0, toilet:0, fenced:0, accessible:0 };
-    const b = byLGA[r.lga];
-    b.total_pg   += r.total_playgrounds ?? 0;
-    b.kids       += r.kids ?? 0;
-    b.age_0_4    += r.age_0_4   ?? 0;
-    b.age_5_9    += r.age_5_9   ?? 0;
-    b.age_10_14  += r.age_10_14 ?? 0;
-    b.shade      += r.with_shade      ?? 0;
-    b.water      += r.with_water_play ?? 0;
-    b.toilet     += r.with_toilet     ?? 0;
-    b.fenced     += r.fenced          ?? 0;
-    b.accessible += r.accessible      ?? 0;
-  }
-  return Object.values(byLGA).sort((a, b) => a.lga.localeCompare(b.lga));
-}
-
 function renderRatioChart() {
   destroyChart('ratio');
   const data = [...state.merged]
@@ -476,7 +477,8 @@ function renderRatioChart() {
 
 function renderPopulationChart() {
   destroyChart('population');
-  const lgas = aggregateToLGA();
+  const lgas = selectedCouncils();
+  $('population-sub').textContent = `ABS population, ${populationYears(lgas)} · toggle age bands above`;
   state.charts.population = new Chart($('chart-population').getContext('2d'), {
     type: 'bar',
     data: {
@@ -490,21 +492,21 @@ function renderPopulationChart() {
     options: {
       responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: true }, tooltip: { mode: 'index', intersect: false } },
-      scales: SCALE_OPTS,
+      scales: COUNCIL_SCALES,
     },
   });
 }
 
 function renderLGARatioChart() {
   destroyChart('lgaRatio');
-  const lgas = aggregateToLGA();
+  const lgas = selectedCouncils();
   state.charts.lgaRatio = new Chart($('chart-lga-ratio').getContext('2d'), {
     type: 'bar',
     data: {
       labels: lgas.map(r => r.lga),
       datasets: [{
         label: `Playgrounds per 1,000 children (${ageLabel()})`,
-        data:  lgas.map(r => calcRatio(r.total_pg, r.kids)),
+        data:  lgas.map(r => calcRatio(r.total_playgrounds, computeKids(r))),
         backgroundColor: C.tealA,
         borderColor:     C.teal,
         borderWidth: 1.5, borderRadius: 4,
@@ -516,16 +518,17 @@ function renderLGARatioChart() {
         legend: { display: false },
         tooltip: { callbacks: { label: c => ` ${(c.parsed.y ?? 0).toFixed(2)} per 1,000 children` } },
       },
-      scales: SCALE_OPTS,
+      scales: COUNCIL_SCALES,
     },
   });
 }
 
+const MIN_CHECKED = 10;  // with fewer checked playgrounds than this, a percentage says very little
+
 function renderFeatureBars(containerId, key, color) {
-  const lgas   = aggregateToLGA();
-  const sorted = lgas.map(r => ({
-    label: r.lga,
-    pct: r.total_pg > 0 ? Math.round((r[key] / r.total_pg) * 100) : 0,
+  const sorted = selectedCouncils().filter(c => c.checked >= MIN_CHECKED).map(c => ({
+    label: c.lga,
+    pct: pctOf(c[key], c.checked),
   })).sort((a, b) => b.pct - a.pct);
 
   $(containerId).innerHTML = sorted.map(r => `
@@ -535,18 +538,92 @@ function renderFeatureBars(containerId, key, color) {
         <div class="feat-fill" style="width:${r.pct}%;background:${color}"></div>
       </div>
       <span class="feat-pct">${r.pct}%</span>
-    </div>`).join('');
+    </div>`).join('') || '<div class="stats-chart-sub">Not enough playgrounds checked yet</div>';
+}
+
+function renderFeatureNote() {
+  const councils = selectedCouncils();
+  const few = councils.filter(c => c.checked < MIN_CHECKED).map(c => `${c.lga} (${c.checked})`);
+  $('feature-note').textContent =
+    `Based on the ${fmt(councils.reduce((s, c) => s + c.checked, 0))} playgrounds checked so far.` +
+    (few.length ? ` Left out because fewer than ${MIN_CHECKED} are checked: ${few.join(', ')}.` : '');
+}
+
+/* ── Story and rhyme times ───────────────────────────────────*/
+const STORY_KINDS = [
+  { key: 'baby',    label: 'Baby rhyme time',        color: C.purple },
+  { key: 'toddler', label: 'Toddler time',           color: C.teal },
+  { key: 'story',   label: 'Library story time',     color: C.green },
+  { key: 'park',    label: 'Story time in the park', color: C.mint },
+];
+
+function renderStories() {
+  destroyChart('stories');
+  const rows = state.stories?.data ?? [];
+  $('story-chart-wrap').style.display = rows.length ? '' : 'none';
+  if (!rows.length) {
+    $('story-sub').textContent = state.stories
+      ? 'Libraries are on a break, so there are no full weeks to compare yet.'
+      : 'Could not load the sessions.';
+    $('story-table').innerHTML = '';
+    return;
+  }
+
+  const day = iso => new Date(iso + 'T00:00:00').toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
+  $('story-sub').textContent = `Average week, ${day(state.stories.from)} to ${day(state.stories.to)}`;
+
+  const per1k = (r, n) => calcRatio(n, r.age_0_4);
+  const library = r => r.baby + r.toddler + r.story;
+
+  state.charts.stories = new Chart($('chart-stories').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: rows.map(r => r.lga),
+      datasets: STORY_KINDS.map(k => ({
+        label: k.label, data: rows.map(r => per1k(r, r[k.key])), backgroundColor: k.color, maxBarThickness: 90,
+      })),
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: true },
+        tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${(c.parsed.y ?? 0).toFixed(2)} a week per 1,000 children` } },
+      },
+      scales: {
+        x: { ...SCALE_OPTS.x, stacked: true, ticks: { font: { size: 11 } } },
+        y: { ...SCALE_OPTS.y, stacked: true },
+      },
+    },
+  });
+
+  $('story-table').innerHTML = `
+    <div class="stats-table-scroll">
+      <table class="stats-table">
+        <thead><tr>
+          <th>Council</th><th class="num">Children 0–4</th>
+          ${STORY_KINDS.map(k => `<th class="num">${k.label}</th>`).join('')}
+          <th class="num">Library sessions per 1,000</th><th class="num">All sessions per 1,000</th>
+        </tr></thead>
+        <tbody>${rows.map(r => `<tr>
+          <td style="white-space:nowrap">${r.lga}</td><td class="num">${fmt(r.age_0_4)}</td>
+          ${STORY_KINDS.map(k => `<td class="num">${fmt(r[k.key])}</td>`).join('')}
+          <td class="num">${fmtR(per1k(r, library(r)))}</td><td class="num">${fmtR(per1k(r, library(r) + r.park))}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>`;
 }
 
 function renderAllCharts() {
   renderRatioChart();
   renderPopulationChart();
   renderLGARatioChart();
-  renderFeatureBars('feature-shade-bars',  'shade',      C.purple);
-  renderFeatureBars('feature-water-bars',  'water',      C.teal);
-  renderFeatureBars('feature-toilet-bars', 'toilet',     C.teal);
-  renderFeatureBars('feature-fenced-bars', 'fenced',     C.green);
-  renderFeatureBars('feature-access-bars', 'accessible', C.green);
+  renderFeatureBars('feature-shade-bars',  'with_shade',      C.purple);
+  renderFeatureBars('feature-water-bars',  'with_water_play', C.teal);
+  renderFeatureBars('feature-toilet-bars', 'with_toilet',     C.teal);
+  renderFeatureBars('feature-fenced-bars', 'fenced',          C.green);
+  renderFeatureBars('feature-access-bars', 'accessible',      C.green);
+  renderFeatureNote();
+  renderStories();
 }
 
 /* ── Full render ─────────────────────────────────────────────*/
@@ -556,7 +633,7 @@ function render() {
   renderAllCharts();
   if (state.lastFetched) {
     $('last-updated').textContent =
-      `Data: ABS Census 2021 · Loaded ${state.lastFetched.toLocaleTimeString('en-AU')}`;
+      `Loaded ${state.lastFetched.toLocaleTimeString('en-AU')}`;
   }
 }
 
@@ -577,8 +654,8 @@ async function init() {
 $('lga-select').addEventListener('change', e => {
   state.selectedLGA = e.target.value;
   state.selectedSA2s.clear();   // clear SA2 selection when council changes
-  // Reload data filtered to new LGA (faster API call)
-  init();
+  selectAreas();
+  render();
 });
 
 $('refresh-btn').addEventListener('click', init);

@@ -1,76 +1,54 @@
 /**
  * api/playground-stats.js
  *
- * Returns playground counts + feature breakdowns joined to SA2 areas
- * via abs_sa_playground_lookup.
+ * Everything the statistics page shows about playgrounds and children, worked out fresh from Supabase:
+ *   councils  one row per council, with children from population_by_age_lga (newest year)
+ *   areas     one row per SA2 area, with children from abs_population_sa2 (Census 2021)
  *
- * Two endpoints in one:
- *   ?level=sa2  (default) — one row per SA2 area
- *   ?level=lga            — rolled up to council level (for KPI cards)
- *   ?lga=Newcastle        — filter to one council (works with both levels)
+ * Features (shade, toilets, ...) are only counted for playgrounds that have been checked, because
+ * a blank on an unchecked playground means "not known" rather than "no".
  */
 
 const { createClient } = require('@supabase/supabase-js');
 
-const TARGET_LGAS = [
-  'Brisbane', 'Newcastle', 'Lake Macquarie', 'Singleton',
-  'Cessnock', 'Port Stephens', 'Maitland', 'Dungog',
-  'Mid-Coast', 'Muswellbrook', 'Upper Hunter',
+const COUNCILS = [
+  'Brisbane', 'Gold Coast', 'Ipswich', 'Lockyer Valley', 'Logan', 'Moreton Bay', 'Noosa',
+  'Redland', 'Scenic Rim', 'Somerset', 'Sunshine Coast',
+  'Cessnock', 'Dungog', 'Lake Macquarie', 'Maitland', 'Mid-Coast', 'Muswellbrook',
+  'Newcastle', 'Port Stephens', 'Singleton', 'Upper Hunter',
 ];
 
-const LGA_STATE = {
-  'Brisbane': 'QLD',      'Newcastle': 'NSW',
-  'Lake Macquarie': 'NSW','Singleton': 'NSW',
-  'Cessnock': 'NSW',      'Port Stephens': 'NSW',
-  'Maitland': 'NSW',      'Dungog': 'NSW',
-  'Mid-Coast': 'NSW',     'Muswellbrook': 'NSW',
-  'Upper Hunter': 'NSW',
-};
+const CHECKED = ['Digital', 'Field Visit'];
 
-function pct(count, total) {
-  return total > 0 ? Math.round((count / total) * 100) : 0;
+const newCounts = () => ({
+  total_playgrounds: 0, checked: 0,
+  with_shade: 0, with_water_play: 0, with_toilet: 0, fenced: 0, accessible: 0,
+});
+
+function count(row, p) {
+  row.total_playgrounds++;
+  if (!CHECKED.includes(p.verified)) return;
+  row.checked++;
+  if (p.shade && p.shade !== 'No Shade')     row.with_shade++;
+  if (p.water_play)                          row.with_water_play++;
+  if (p.toilet)                              row.with_toilet++;
+  if (p.fencing && p.fencing !== 'No Fence') row.fenced++;
+  if (p.accessible)                          row.accessible++;
 }
 
-function enrichLGA(row) {
-  const total = row.total_playgrounds ?? 0;
-  return {
-    lga:               row.lga,
-    state:             LGA_STATE[row.lga] ?? '',
-    total_playgrounds: total,
-    total_sa2s:        row.total_sa2s ?? 0,
-    with_shade:        row.with_shade      ?? 0,
-    with_water_play:   row.with_water_play ?? 0,
-    accessible:        row.accessible      ?? 0,
-    with_toilet:       row.with_toilet     ?? 0,
-    fenced:            row.fenced          ?? 0,
-    pct_shade:         pct(row.with_shade,      total),
-    pct_water:         pct(row.with_water_play, total),
-    pct_accessible:    pct(row.accessible,      total),
-    pct_toilet:        pct(row.with_toilet,     total),
-    pct_fenced:        pct(row.fenced,          total),
-  };
+async function read(query) {
+  const { data, error } = await query.limit(10000);
+  if (error) throw new Error(error.message);
+  return data;
 }
 
-function enrichSA2(row) {
-  const total = row.total_playgrounds ?? 0;
-  return {
-    lga:               row.lga,
-    state:             LGA_STATE[row.lga] ?? '',
-    sa2_code:          row.sa2_code,
-    sa2_name:          row.sa2_name,
-    sa3_name:          row.sa3_name,
-    total_playgrounds: total,
-    with_shade:        row.with_shade      ?? 0,
-    with_water_play:   row.with_water_play ?? 0,
-    accessible:        row.accessible      ?? 0,
-    with_toilet:       row.with_toilet     ?? 0,
-    fenced:            row.fenced          ?? 0,
-    pct_shade:         pct(row.with_shade,      total),
-    pct_water:         pct(row.with_water_play, total),
-    pct_accessible:    pct(row.accessible,      total),
-    pct_toilet:        pct(row.with_toilet,     total),
-    pct_fenced:        pct(row.fenced,          total),
-  };
+// playground uid → SA2. Uses the older lookup until the "Update Statistics Areas" job has filled playground_sa2.
+async function readAreas(supabase) {
+  const { data } = await supabase.from('playground_sa2').select('uid, sa2_code, sa2_name').limit(10000);
+  const rows = data?.length ? data : (await read(
+    supabase.from('abs_sa_playground_lookup').select('uid, SA2_CODE21, SA2_NAME21')
+  )).map(r => ({ uid: r.uid, sa2_code: r.SA2_CODE21, sa2_name: r.SA2_NAME21 }));
+  return new Map(rows.map(r => [String(r.uid), r]));
 }
 
 module.exports = async (req, res) => {
@@ -78,31 +56,53 @@ module.exports = async (req, res) => {
 
   try {
     const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
-    const { lga, level = 'sa2' } = req.query;
 
-    const lgas = lga && TARGET_LGAS.includes(lga)
-      ? [lga]
-      : TARGET_LGAS;
+    const [playgrounds, areaOf, censusRows, councilRows] = await Promise.all([
+      read(supabase.from('playgrounds_main')
+        .select('uid, lga, verified, shade, water_play, toilet, fencing, accessible').in('lga', COUNCILS)),
+      readAreas(supabase),
+      read(supabase.from('abs_population_sa2')
+        .select('SA2_CODE_2021, Age_yr_0_4_P, Age_yr_5_9_P, Age_yr_10_14_P')),
+      read(supabase.from('population_by_age_lga').select('lga_name, year, y0_4, y5_9, y10_14').order('year')),
+    ]);
 
-    if (level === 'lga') {
-      const { data, error } = await supabase
-        .rpc('get_playground_stats_by_lga', { p_lgas: lgas });
-      if (error) throw new Error(error.message);
-
-      // Ensure all requested LGAs appear even with zero playgrounds
-      const byLGA = Object.fromEntries((data ?? []).map(r => [r.lga, r]));
-      const result = lgas.map(name => enrichLGA(byLGA[name] ?? { lga: name }));
-
-      return res.status(200).json({ level: 'lga', data: result, count: result.length });
+    const councils = Object.fromEntries(COUNCILS.map(lga => [lga, { lga, ...newCounts() }]));
+    const areas = {};
+    for (const p of playgrounds) {
+      count(councils[p.lga], p);
+      const sa2 = areaOf.get(String(p.uid));
+      if (!sa2) continue;
+      const area = areas[sa2.sa2_code] ??= {
+        sa2_code: String(sa2.sa2_code), sa2_name: sa2.sa2_name, in: {}, ...newCounts(),
+      };
+      count(area, p);
+      area.in[p.lga] = (area.in[p.lga] ?? 0) + 1;
     }
 
-    // Default: SA2 level
-    const { data, error } = await supabase
-      .rpc('get_playground_stats_by_sa2', { p_lgas: lgas });
-    if (error) throw new Error(error.message);
+    // Some SA2 areas cross a council border. Each is listed once, under the council with most of its playgrounds.
+    const census = new Map(censusRows.map(r => [String(r.SA2_CODE_2021), r]));
+    const areaRows = Object.values(areas).map(({ in: byCouncil, ...area }) => {
+      const pop = census.get(area.sa2_code);
+      return {
+        ...area,
+        lga: Object.entries(byCouncil).sort((a, b) => b[1] - a[1])[0][0],
+        age_0_4: pop?.Age_yr_0_4_P ?? null, age_5_9: pop?.Age_yr_5_9_P ?? null, age_10_14: pop?.Age_yr_10_14_P ?? null,
+      };
+    });
 
-    const result = (data ?? []).map(enrichSA2);
-    return res.status(200).json({ level: 'sa2', data: result, count: result.length });
+    // Sorted by year, so the newest year wins. A council that isn't in the table (Noosa) uses its SA2 areas instead.
+    const population = Object.fromEntries(councilRows.map(r => [r.lga_name, r]));
+    for (const c of Object.values(councils)) {
+      const pop = population[c.lga];
+      const own = areaRows.filter(a => a.lga === c.lga);
+      const sum = age => own.reduce((s, a) => s + (a[age] ?? 0), 0);
+      c.population_year = pop?.year ?? 2021;
+      c.age_0_4   = pop?.y0_4   ?? sum('age_0_4');
+      c.age_5_9   = pop?.y5_9   ?? sum('age_5_9');
+      c.age_10_14 = pop?.y10_14 ?? sum('age_10_14');
+    }
+
+    return res.status(200).json({ councils: Object.values(councils), areas: areaRows });
 
   } catch (err) {
     console.error('[playground-stats.js]', err.message);

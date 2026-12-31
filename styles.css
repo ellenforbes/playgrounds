@@ -2481,6 +2481,7 @@ th:hover .sort-icon { opacity: 0.6; }
 
 /* ── Chart cards ────────────────────────────────────────── */
 .stats-chart-card {
+    min-width: 0; /* lets the charts shrink on phones */
     background: white;
     border-radius: var(--radius-lg);
     padding: 20px;
