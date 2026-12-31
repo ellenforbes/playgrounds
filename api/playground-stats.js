@@ -54,7 +54,7 @@ module.exports = async (req, res) => {
         .select('uid, lga, verified, shade, water_play, toilet, fencing, accessible').eq('type', 'Council Playground').in('lga', COUNCILS)),
       read(supabase.from('playground_sa2').select('uid, sa2_code, sa2_name')),
       read(supabase.from('abs_population_sa2')
-        .select('SA2_CODE_2021, Age_yr_0_4_P, Age_yr_5_9_P, Age_yr_10_14_P')),
+        .select('SA2_CODE_2021, Age_yr_4_P, Age_yr_0_4_P, Age_yr_5_9_P, Age_yr_10_14_P')),
       read(supabase.from('population_by_age_lga').select('lga_name, year, y0_4, y5_9, y10_14').order('year')),
     ]);
 
@@ -79,6 +79,7 @@ module.exports = async (req, res) => {
       return {
         ...area,
         lga: Object.entries(byCouncil).sort((a, b) => b[1] - a[1])[0][0],
+        age_4: pop?.Age_yr_4_P ?? null,
         age_0_4: pop?.Age_yr_0_4_P ?? null, age_5_9: pop?.Age_yr_5_9_P ?? null, age_10_14: pop?.Age_yr_10_14_P ?? null,
       };
     });

@@ -2,13 +2,15 @@
 
 /* The Childcare tab of the statistics page. Uses the state, helpers and charts in stats.js, which loads after it. */
 
-const childcare = { councils: null, areas: [], sortCol: 'early_ratio', sortDir: 'asc' };
+const childcare = { councils: null, areas: [], sortCol: 'daycare_ratio', sortDir: 'asc' };
 
 const NO_CENTRES = {
-  centres: 0, early_centres: 0, early_places: 0, school_centres: 0, school_places: 0,
+  centres: 0, daycare_centres: 0, daycare_places: 0, kindy_centres: 0, kindy_places: 0, school_centres: 0, school_places: 0,
   rated: 0, exceeding: 0, meeting: 0, working_towards: 0, family_day_care: 0,
 };
 const MIN_CHILDREN = 100;  // with fewer children aged 0-4 than this, places per 100 children says very little
+
+const KINDY_COLOR = '#d97706';
 
 const per100 = (places, children) => children > 0 ? (places / children) * 100 : null;
 const fmt1   = n => n == null ? '—' : n.toFixed(1);
@@ -18,7 +20,8 @@ function withRates(row) {
   return {
     ...row,
     age_5_14:      known ? row.age_5_9 + row.age_10_14 : null,
-    early_ratio:   known ? per100(row.early_places, row.age_0_4) : null,
+    daycare_ratio: known ? per100(row.daycare_places, row.age_0_4) : null,
+    kindy_ratio:   row.age_4 != null ? per100(row.kindy_places, row.age_4) : null,
     school_ratio:  known ? per100(row.school_places, row.age_5_9 + row.age_10_14) : null,
     pct_exceeding: pctOf(row.exceeding, row.rated),
     pct_working:   pctOf(row.working_towards, row.rated),
@@ -31,20 +34,25 @@ function prepareChildcare(data) {
   childcare.areas = [];
   if (!data) return;
 
-  const population = Object.fromEntries(state.councils.map(c => [c.lga, c]));
-  childcare.councils = data.councils.filter(c => population[c.lga]).map(c => {
-    const { age_0_4, age_5_9, age_10_14, population_year } = population[c.lga];
-    return withRates({ ...c, age_0_4, age_5_9, age_10_14, population_year });
-  });
-
   // Areas with a playground but no childcare centre belong in the list too, with zero places
-  const covered = new Set(childcare.councils.map(c => c.lga));
-  const hasCentre = new Set(data.areas.map(a => a.sa2_code));
+  const population = Object.fromEntries(state.councils.map(c => [c.lga, c]));
+  const councils   = data.councils.filter(c => population[c.lga]);
+  const covered    = new Set(councils.map(c => c.lga));
+  const hasCentre  = new Set(data.areas.map(a => a.sa2_code));
   const without = state.areas.filter(a => !hasCentre.has(a.sa2_code)).map(a => ({
     sa2_code: a.sa2_code, sa2_name: a.sa2_name, lga: a.lga,
-    age_0_4: a.age_0_4, age_5_9: a.age_5_9, age_10_14: a.age_10_14, ...NO_CENTRES,
+    age_4: a.age_4, age_0_4: a.age_0_4, age_5_9: a.age_5_9, age_10_14: a.age_10_14, ...NO_CENTRES,
   }));
   childcare.areas = [...data.areas, ...without].filter(a => covered.has(a.lga)).map(withRates);
+
+  childcare.councils = councils.map(c => {
+    const { age_0_4, age_5_9, age_10_14, population_year } = population[c.lga];
+    // The council figures only have ages 0-4 together, so 4-year-olds are estimated from their share in the Census
+    const own = childcare.areas.filter(a => a.lga === c.lga);
+    const sum = key => own.reduce((s, a) => s + (a[key] ?? 0), 0);
+    const age_4 = Math.round(age_0_4 * sum('age_4') / sum('age_0_4'));
+    return withRates({ ...c, age_4, age_0_4, age_5_9, age_10_14, population_year });
+  });
 }
 
 const childcareCouncils = () => childcare.councils
@@ -65,13 +73,18 @@ function renderChildcareKPIs() {
     <div class="stats-kpi-card purple">
       <div class="stats-kpi-label">Childcare centres</div>
       <div class="stats-kpi-value">${fmt(sum('centres'))}</div>
-      <div class="stats-kpi-sub">${fmt(sum('early_centres'))} for under school age · ${fmt(sum('school_centres'))} school age only
+      <div class="stats-kpi-sub">${fmt(sum('daycare_centres'))} long day care · ${fmt(sum('kindy_centres'))} kindy · ${fmt(sum('school_centres'))} school age
         ${schemes ? `<br>plus ${schemes} family day care scheme${schemes !== 1 ? 's' : ''}` : ''}</div>
     </div>
     <div class="stats-kpi-card purple">
-      <div class="stats-kpi-label">Under school age places per 100 children</div>
-      <div class="stats-kpi-value">${fmt1(per100(sum('early_places'), sum('age_0_4')))}</div>
-      <div class="stats-kpi-sub">${fmt(sum('early_places'))} places · ${fmt(sum('age_0_4'))} children aged 0–4<br>${source}</div>
+      <div class="stats-kpi-label">Long day care places per 100 children</div>
+      <div class="stats-kpi-value">${fmt1(per100(sum('daycare_places'), sum('age_0_4')))}</div>
+      <div class="stats-kpi-sub">${fmt(sum('daycare_places'))} places · ${fmt(sum('age_0_4'))} children aged 0–4<br>${source}</div>
+    </div>
+    <div class="stats-kpi-card purple">
+      <div class="stats-kpi-label">Kindy places per 100 four-year-olds</div>
+      <div class="stats-kpi-value">${fmt1(per100(sum('kindy_places'), sum('age_4')))}</div>
+      <div class="stats-kpi-sub">${fmt(sum('kindy_places'))} places · ${byArea ? '' : 'about '}${fmt(sum('age_4'))} children aged 4<br>${source}</div>
     </div>
     <div class="stats-kpi-card teal">
       <div class="stats-kpi-label">School age places per 100 children</div>
@@ -91,15 +104,16 @@ function renderChildcarePlaces() {
   destroyChart('childcarePlaces');
   const rows = childcareCouncils();
   const bars = (label, key, color) => ({
-    label, data: rows.map(r => r[key]), backgroundColor: color, borderRadius: 4, maxBarThickness: 36,
+    label, data: rows.map(r => r[key]), backgroundColor: color, borderRadius: 4, maxBarThickness: 28,
   });
   state.charts.childcarePlaces = new Chart($('chart-childcare-places').getContext('2d'), {
     type: 'bar',
     data: {
       labels: rows.map(r => r.lga),
       datasets: [
-        bars('Under school age, per 100 children aged 0–4', 'early_ratio', C.purple),
-        bars('School age only, per 100 children aged 5–14', 'school_ratio', C.teal),
+        bars('Long day care, per 100 children aged 0–4', 'daycare_ratio', C.purple),
+        bars('Kindy, per 100 children aged 4', 'kindy_ratio', KINDY_COLOR),
+        bars('School age, per 100 children aged 5–14', 'school_ratio', C.teal),
       ],
     },
     options: {
@@ -133,10 +147,10 @@ function renderChildcareRatings(id, pct, n, color) {
 }
 
 function renderChildcareAreaBars() {
-  const rows = childcareAreas().filter(a => a.age_0_4 >= MIN_CHILDREN).sort((a, b) => a.early_ratio - b.early_ratio);
+  const rows = childcareAreas().filter(a => a.age_0_4 >= MIN_CHILDREN).sort((a, b) => a.daycare_ratio - b.daycare_ratio);
   const bars = list => list.map(a => ({
-    label: a.sa2_name, value: a.early_ratio, text: fmt1(a.early_ratio),
-    title: `${a.sa2_name}, ${a.lga}: ${fmt(a.early_places)} places, ${fmt(a.age_0_4)} children aged 0–4`,
+    label: a.sa2_name, value: a.daycare_ratio, text: fmt1(a.daycare_ratio),
+    title: `${a.sa2_name}, ${a.lga}: ${fmt(a.daycare_places)} places, ${fmt(a.age_0_4)} children aged 0–4`,
   }));
   const show = Math.min(15, Math.ceil(rows.length / 2));  // so no area is in both lists
   const empty = `No areas with at least ${MIN_CHILDREN} children aged 0–4`;
@@ -147,18 +161,34 @@ function renderChildcareAreaBars() {
 /* ── Table ───────────────────────────────────────────────────*/
 const pctText = n => n == null ? '—' : `${n}%`;
 const CHILDCARE_COLUMNS = [
-  { key: 'sa2_name',      label: 'SA2 Area', cls: 'sa2-name-cell' },
-  { key: 'lga',           label: 'Council',  cls: 'lga-cell' },
-  { key: 'centres',       label: 'Centres',                show: n => fmt(n) },
-  { key: 'age_0_4',       label: 'Children 0–4',           show: n => fmt(n) },
-  { key: 'early_places',  label: 'Under school age places', show: n => fmt(n) },
-  { key: 'early_ratio',   label: 'Per 100 children 0–4',   show: fmt1 },
-  { key: 'age_5_14',      label: 'Children 5–14',          show: n => fmt(n) },
-  { key: 'school_places', label: 'School age places',      show: n => fmt(n) },
-  { key: 'school_ratio',  label: 'Per 100 children 5–14',  show: fmt1 },
-  { key: 'pct_exceeding', label: 'Above standard',         show: pctText },
-  { key: 'pct_working',   label: 'Working towards',        show: pctText },
+  { key: 'sa2_name',       label: 'SA2 Area', cls: 'sa2-name-cell' },
+  { key: 'lga',            label: 'Council',  cls: 'lga-cell' },
+  { key: 'centres',        label: 'Centres',      show: n => fmt(n) },
+  { key: 'age_0_4',        label: 'Children 0–4', show: n => fmt(n), group: 'Long day care' },
+  { key: 'daycare_places', label: 'Places',       show: n => fmt(n), group: 'Long day care' },
+  { key: 'daycare_ratio',  label: 'Per 100',      show: fmt1,        group: 'Long day care' },
+  { key: 'age_4',          label: 'Children 4',   show: n => fmt(n), group: 'Kindy' },
+  { key: 'kindy_places',   label: 'Places',       show: n => fmt(n), group: 'Kindy' },
+  { key: 'kindy_ratio',    label: 'Per 100',      show: fmt1,        group: 'Kindy' },
+  { key: 'age_5_14',       label: 'Children 5–14', show: n => fmt(n), group: 'School age care' },
+  { key: 'school_places',  label: 'Places',       show: n => fmt(n), group: 'School age care' },
+  { key: 'school_ratio',   label: 'Per 100',      show: fmt1,        group: 'School age care' },
+  { key: 'pct_exceeding',  label: 'Above standard',  show: pctText,  group: 'Ratings' },
+  { key: 'pct_working',    label: 'Working towards', show: pctText,  group: 'Ratings' },
 ];
+
+// The row above the column names: one heading for each run of columns in the same group
+function childcareGroupRow() {
+  const runs = [];
+  CHILDCARE_COLUMNS.forEach(({ group = '' }) => {
+    if (runs.at(-1)?.group === group) runs.at(-1).span++;
+    else runs.push({ group, span: 1 });
+  });
+  return `<tr class="stats-group-row">${runs.map(r =>
+    `<th colspan="${r.span}"${r.group ? ' class="group-start"' : ''}>${r.group}</th>`).join('')}</tr>`;
+}
+
+const startsGroup = i => CHILDCARE_COLUMNS[i].group && CHILDCARE_COLUMNS[i].group !== CHILDCARE_COLUMNS[i - 1].group;
 
 function renderChildcareTable() {
   const { sortCol, sortDir } = childcare;
@@ -171,12 +201,12 @@ function renderChildcareTable() {
 
   $('childcare-table').innerHTML = !rows.length
     ? '<div style="padding:40px;text-align:center">No SA2 areas match your current filters.</div>'
-    : `<div class="stats-table-scroll"><table class="stats-table">
-        <thead><tr>${CHILDCARE_COLUMNS.map(c => `
-          <th class="sortable${c.show ? ' num' : ''}${sortCol === c.key ? ` sort-${sortDir}` : ''}" data-col="${c.key}">
+    : `<div class="stats-table-scroll"><table class="stats-table stats-table-compact">
+        <thead>${childcareGroupRow()}<tr>${CHILDCARE_COLUMNS.map((c, i) => `
+          <th class="sortable${c.show ? ' num' : ''}${startsGroup(i) ? ' group-start' : ''}${sortCol === c.key ? ` sort-${sortDir}` : ''}" data-col="${c.key}">
             ${c.label} <span class="sort-icon"><span class="up"></span><span class="down"></span></span></th>`).join('')}</tr></thead>
-        <tbody>${rows.map(r => `<tr>${CHILDCARE_COLUMNS.map(c =>
-          `<td class="${c.cls ?? 'num'}">${c.show ? c.show(r[c.key]) : r[c.key]}</td>`).join('')}</tr>`).join('')}</tbody>
+        <tbody>${rows.map(r => `<tr>${CHILDCARE_COLUMNS.map((c, i) =>
+          `<td class="${c.cls ?? 'num'}${startsGroup(i) ? ' group-start' : ''}">${c.show ? c.show(r[c.key]) : r[c.key]}</td>`).join('')}</tr>`).join('')}</tbody>
       </table></div>
       <div class="stats-table-footer">Showing ${rows.length} SA2 areas · children from ABS Census 2021</div>`;
 
