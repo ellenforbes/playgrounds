@@ -1799,10 +1799,8 @@ function setupModalEventListeners() {
         if (desc)   desc.textContent   = 'Help keep playground info up to date';
         const photoInput = document.getElementById('edit-photo');
         const previewImg = document.getElementById('preview-img');
-        const warningDiv = document.getElementById('photo-size-warning');
         if (photoInput) photoInput.value = '';
         if (previewImg) { previewImg.src = ''; previewImg.style.display = 'none'; }
-        if (warningDiv) warningDiv.style.display = 'none';
         editModalSelectedKeywords = [];
         updateEditModalKeywordsDisplay();
         if (tempLocationMarker) { map.removeLayer(tempLocationMarker); tempLocationMarker = null; }
@@ -1969,61 +1967,45 @@ function populateEditModalKeywords(playground) {
 
 // ===== PHOTO HANDLING =====
 
-async function compressImage(file, maxSizeMB = 5) {
-    return new Promise((resolve, reject) => {
-        const maxBytes = maxSizeMB * 1024 * 1024;
-        if (file.size <= maxBytes) { resolve(file); return; }
+const PHOTO_MAX_SIDE = 1600;       // pixels; plenty for the pop-up and the enlarged view
+const PHOTO_MAX_BYTES = 400 * 1024;
 
-        const reader = new FileReader();
-        reader.onload = e => {
-            const img = new Image();
-            img.onload = () => {
-                const canvas = document.createElement('canvas');
-                const ctx    = canvas.getContext('2d');
-                const { width, height } = img;
+// Every photo is redrawn as a smaller JPG, which also removes hidden details such as the GPS location
+async function shrinkPhoto(file) {
+    const url = URL.createObjectURL(file);
+    try {
+        const img = new Image();
+        img.src = url;
+        await img.decode().catch(() => {
+            throw new Error('This photo type can\'t be read. Please save it as a JPG and try again.');
+        });
 
-                const tryCompress = (scale, qual) => {
-                    canvas.width  = width  * scale;
-                    canvas.height = height * scale;
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    canvas.toBlob(blob => {
-                        if (blob.size <= maxBytes || qual <= 0.3) {
-                            resolve(new File([blob], file.name, { type: 'image/jpeg', lastModified: Date.now() }));
-                        } else if (qual > 0.3) {
-                            tryCompress(scale, qual - 0.1);
-                        } else if (scale > 0.5) {
-                            tryCompress(scale - 0.1, 0.7);
-                        } else {
-                            resolve(new File([blob], file.name, { type: 'image/jpeg', lastModified: Date.now() }));
-                        }
-                    }, 'image/jpeg', qual);
-                };
-                tryCompress(1.0, 0.7);
-            };
-            img.onerror = reject;
-            img.src = e.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-    });
-}
+        const scale  = Math.min(1, PHOTO_MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width  = Math.round(img.naturalWidth  * scale);
+        canvas.height = Math.round(img.naturalHeight * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff';  // JPGs can't be see-through
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-function checkFileSize(file) {
-    const maxSize = 5 * 1024 * 1024;
-    const sizeMB  = (file.size / (1024 * 1024)).toFixed(2);
-    return file.size > maxSize
-        ? { valid: false, message: `⚠️ File size (${sizeMB} MB) exceeds 5 MB limit. The image will be automatically compressed.` }
-        : { valid: true,  message: null };
+        // Lower the quality only as far as needed; very detailed photos stop at 0.5
+        let blob;
+        for (const quality of [0.8, 0.7, 0.6, 0.5]) {
+            blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
+            if (!blob) throw new Error('This photo could not be prepared for upload.');
+            if (blob.size <= PHOTO_MAX_BYTES) break;
+        }
+        return blob;
+    } finally {
+        URL.revokeObjectURL(url);
+    }
 }
 
 function setupPhotoInput() {
     const photoInput = document.getElementById('edit-photo');
     const previewImg = document.getElementById('preview-img');
     if (!photoInput) return;
-
-    const warningDiv = document.createElement('div');
-    warningDiv.id = 'photo-size-warning';
-    warningDiv.style.cssText = 'color:#f59e0b;font-size:14px;margin-top:8px;display:none;';
 
     const isMobile = true; // always show mobile UI for best UX
 
@@ -2049,21 +2031,16 @@ function setupPhotoInput() {
         parent.insertBefore(btnContainer, photoInput);
         parent.insertBefore(cameraInput,  photoInput);
         parent.insertBefore(galleryInput, photoInput);
-        parent.appendChild(warningDiv);
 
         const handleFileSelect = e => {
             const file = e.target.files[0];
             if (!file) {
                 if (previewImg) { previewImg.style.display = 'none'; previewImg.src = ''; }
-                warningDiv.style.display = 'none';
                 try { photoInput.value = ''; } catch {}
                 return;
             }
             try { const dt = new DataTransfer(); dt.items.add(file); photoInput.files = dt.files; }
             catch { photoInput._selectedFile = file; }
-            const check = checkFileSize(file);
-            warningDiv.textContent = check.message || '';
-            warningDiv.style.display = check.valid ? 'none' : 'block';
             if (previewImg) {
                 const reader = new FileReader();
                 reader.onload = ev => { previewImg.src = ev.target.result; previewImg.style.display = 'block'; };
@@ -2075,14 +2052,10 @@ function setupPhotoInput() {
         galleryInput.addEventListener('change', handleFileSelect);
 
     } else {
-        photoInput.parentElement.appendChild(warningDiv);
         photoInput.accept = 'image/*';
         photoInput.addEventListener('change', e => {
             const file = e.target.files[0];
-            if (!file) { warningDiv.style.display = 'none'; if (previewImg) { previewImg.style.display = 'none'; previewImg.src = ''; } return; }
-            const check = checkFileSize(file);
-            warningDiv.textContent = check.message || '';
-            warningDiv.style.display = check.valid ? 'none' : 'block';
+            if (!file) { if (previewImg) { previewImg.style.display = 'none'; previewImg.src = ''; } return; }
             if (previewImg) {
                 const reader = new FileReader();
                 reader.onload = ev => { previewImg.src = ev.target.result; previewImg.style.display = 'block'; };
@@ -2171,12 +2144,9 @@ async function collectFormData() {
 async function uploadPhotoToSupabase(file) {
     if (!file?.type.startsWith('image/')) throw new Error('File must be an image');
 
-    const maxSize = 5 * 1024 * 1024;
-    const uploadFile = file.size > maxSize ? await compressImage(file, 5) : file;
-    if (uploadFile.size > maxSize) throw new Error('Unable to compress image below 5MB.');
-
-    const fileName = `playground_${Date.now()}_${Math.random().toString(36).substring(2, 15)}.${uploadFile.name.split('.').pop()}`;
-    const { error } = await supabaseClient.storage.from('PhotosStaging').upload(fileName, uploadFile, { cacheControl: '3600', upsert: false });
+    const photo    = await shrinkPhoto(file);
+    const fileName = `playground_${Date.now()}_${Math.random().toString(36).substring(2, 15)}.jpg`;
+    const { error } = await supabaseClient.storage.from('PhotosStaging').upload(fileName, photo, { contentType: 'image/jpeg', cacheControl: '3600', upsert: false });
     if (error) throw new Error(`Upload failed: ${error.message}`);
     return fileName;
 }
