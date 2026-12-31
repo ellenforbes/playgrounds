@@ -8,7 +8,7 @@
  * A centre has one number of approved places, however many services it offers, so each centre is counted once:
  *   daycare  long day care, usually from birth (many also run a kindergarten program or take school children)
  *   kindy    preschool or kindergarten, for children from about 3. Some kindies are registered as long day care too,
- *            so a centre approved only for children from 2 and a half or older also counts as a kindy.
+ *            so a centre approved only for children from 3 or older also counts as a kindy.
  *   school   only before school, after school or vacation care
  * Family day care schemes are counted separately: they have no approved places, and their address is an office.
  * Centres marked as temporarily closed are left out.
@@ -17,7 +17,14 @@
 const { createClient } = require('@supabase/supabase-js');
 
 const KINDERGARTEN = ['preschool_kindergarten_part_of_school', 'preschool_kindergarten_stand_alone'];
-const KINDY_FROM_MONTHS = 30;
+const KINDY_FROM_MONTHS = 36;
+// Confirmed kindies that the starting age misses (none given, or from 2 and a half). Keep the same list in childcare-layer.js.
+const KNOWN_KINDIES = [
+  'SE-00002038',  // Westside Christian College Kindergarten
+  'SE-00000060',  // Citipointe Kindergarten
+  'SE-00002221',  // Bethania Lutheran Kindergarten
+  'SE-00000022',  // Flourish Kinder
+];
 const RATINGS = { 'Excellent': 'exceeding', 'Exceeding NQS': 'exceeding', 'Meeting NQS': 'meeting' };
 
 const isYes = value => String(value ?? '').trim().toLowerCase() === 'yes';
@@ -27,13 +34,16 @@ const newCounts = () => ({
   rated: 0, exceeding: 0, meeting: 0, working_towards: 0, family_day_care: 0,
 });
 
-// The youngest age in "approved to provide education and care to children from 36 months ...", in months
+// The youngest age in "approved to provide education and care to children from 36 months ...", in months.
+// Some approvals give an age for each building, so every age is read. Null if none is given.
 function startingAge(conditions) {
-  const found = /children (?:aged )?from (\d+(?:\.\d+)?) (month|year)/i.exec(conditions ?? '');
-  return found ? Number(found[1]) * (found[2].toLowerCase() === 'year' ? 12 : 1) : null;
+  const ages = [...String(conditions ?? '').matchAll(/children (?:aged )?from (birth|\w+ weeks|(\d+(?:\.\d+)?) (month|year))/gi)]
+    .map(([, , number, unit]) => number ? Number(number) * (unit.toLowerCase() === 'year' ? 12 : 1) : 0);
+  return ages.length ? Math.min(...ages) : null;
 }
 
 function groupOf(c) {
+  if (KNOWN_KINDIES.includes(c.service_approval_number)) return 'kindy';
   if (isYes(c.long_day_care)) return startingAge(c.conditions_on_approval) >= KINDY_FROM_MONTHS ? 'kindy' : 'daycare';
   return KINDERGARTEN.some(key => isYes(c[key])) ? 'kindy' : 'school';
 }

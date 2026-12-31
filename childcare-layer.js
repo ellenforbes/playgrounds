@@ -69,6 +69,30 @@ function isYes(val) {
     return v === 'yes' || v === '1' || v === 'true';
 }
 
+// Kindies that offer longer hours are registered as long day care too. They are the ones approved only
+// for children from 3 or older, so not daycares that run a kindergarten program. api/childcare-stats.js uses the same rule and list.
+// These are confirmed kindies that the starting age misses (none given, or from 2 and a half).
+const KNOWN_EXTENDED_HOURS_KINDIES = [
+    'SE-00002038',  // Westside Christian College Kindergarten
+    'SE-00000060',  // Citipointe Kindergarten
+    'SE-00002221',  // Bethania Lutheran Kindergarten
+    'SE-00000022',  // Flourish Kinder
+];
+
+// The youngest age in "approved to provide education and care to children from 36 months ...", in months.
+// Some approvals give an age for each building, so every age is read. Null if none is given.
+function startingAge(conditions) {
+    const ages = [...String(conditions ?? '').matchAll(/children (?:aged )?from (birth|\w+ weeks|(\d+(?:\.\d+)?) (month|year))/gi)]
+        .map(([, , number, unit]) => number ? Number(number) * (unit.toLowerCase() === 'year' ? 12 : 1) : 0);
+    return ages.length ? Math.min(...ages) : null;
+}
+
+function isExtendedHoursKindy(centre) {
+    if (!isYes(centre.long_day_care)) return false;
+    if (KNOWN_EXTENDED_HOURS_KINDIES.includes(centre.service_approval_number)) return true;
+    return startingAge(centre.conditions_on_approval) >= 36;
+}
+
 // ── Triangle marker ────────────────────────────────────────────────────────────
 
 function createChildcareIcon(color) {
@@ -146,12 +170,18 @@ function createChildcarePopup(centre) {
     }).join('');
 
     // Services offered
-    const serviceItems = Object.entries(CHILDCARE_SERVICE_LABELS)
+    let services = Object.entries(CHILDCARE_SERVICE_LABELS)
         .filter(([key]) => isYes(centre[key]))
-        .map(([key, label]) =>
-            `<div style="padding:2px 0;font-size:0.82rem;">
-               ${CHILDCARE_SERVICE_ICONS[key]} ${label}
-             </div>`)
+        .map(([key, label]) => ({ key, text: `${CHILDCARE_SERVICE_ICONS[key]} ${label}` }));
+    if (isExtendedHoursKindy(centre)) {
+        // One line instead of "Long Day Care" and "Preschool / Kindergarten"
+        services = [
+            { text: '🎓 Kindy with extended hours' },
+            ...services.filter(({ key }) => key !== 'long_day_care' && !key.startsWith('preschool_')),
+        ];
+    }
+    const serviceItems = services
+        .map(({ text }) => `<div style="padding:2px 0;font-size:0.82rem;">${text}</div>`)
         .join('');
 
     // Family day care is registered at the scheme's address, not where children are cared for
@@ -332,7 +362,7 @@ async function loadChildcareForViewport() {
         }
 
         const COLUMNS = [
-            'service_approval_number', 'service_name', 'service_type',
+            'service_approval_number', 'service_name', 'service_type', 'conditions_on_approval',
             'service_address', 'suburb', 'postcode',
             'latitude', 'longitude',
             'score', 'number_of_approved_places', 'overall_rating',
