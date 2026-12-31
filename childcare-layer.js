@@ -44,10 +44,13 @@ const CHILDCARE_SERVICE_ICONS = {
 // ── State ─────────────────────────────────────────────────────────────────────
 
 let childcareLayerGroup   = null;
+let childcareMarkers      = new Map();     // service_approval_number -> marker on the map
+let childcareRefreshWaiting = false;       // a refresh is held back while pins are fanned out
 let childcareVisible      = false;
 let childcareAllLoaded    = [];
 let childcareLoadedBounds = new Set();
 let childcareIsLoading    = false;
+let childcareMovedWhileLoading = false;    // the map moved during a load, so load again afterwards
 let childcareScoreSlider  = null;
 let childcareServiceFilters = new Set();   // empty Set = "show all"
 
@@ -80,6 +83,24 @@ function createChildcareIcon(color) {
         className:  'childcare-triangle-marker',
         iconSize:   [22, 22],
         iconAnchor: [11, 20],   // tip of triangle sits on the location
+    });
+}
+
+// Shown where centres share a spot: a pale triangle with the number of centres,
+// outlined in the colour of the highest score. Clicking it fans the centres out.
+function createChildcareClusterIcon(cluster) {
+    const best = Math.max(...cluster.getAllChildMarkers().map(m => m.childcareData.score ?? 0));
+    return L.divIcon({
+        html: `<svg viewBox="0 0 34 32" width="34" height="32"
+                    style="filter:drop-shadow(0 2px 3px rgba(0,0,0,0.35));">
+                 <polygon points="17,2 32,30 2,30" fill="#ffffff"
+                          stroke="${getChildcareColor(best)}" stroke-width="3" stroke-linejoin="round"/>
+                 <text x="17" y="26" text-anchor="middle" font-size="12" font-weight="700"
+                       fill="#1f2937">${cluster.getChildCount()}</text>
+               </svg>`,
+        className:  'childcare-triangle-marker',
+        iconSize:   [34, 32],
+        iconAnchor: [17, 30],
     });
 }
 
@@ -211,31 +232,56 @@ function getChildcareScoreRange() {
     return [Math.round(parseFloat(vals[0])), Math.round(parseFloat(vals[1]))];
 }
 
+function childcareMatchesFilters(centre, minScore, maxScore) {
+    if (!centre.latitude || !centre.longitude) return false;
+
+    const score = centre.score ?? 0;
+    if (score < minScore || score > maxScore) return false;
+
+    // If any service checkboxes are ticked, the centre must offer at least one of them
+    return childcareServiceFilters.size === 0
+        || [...childcareServiceFilters].some(key => isYes(centre[key]));
+}
+
+// Adds and removes only the pins that changed, so moving the map doesn't close
+// an open pop-up or fold up pins that are fanned out.
 function filterChildcareMarkers() {
     if (!childcareLayerGroup || !map) return;
-    childcareLayerGroup.clearLayers();
 
-    const bounds = map.getBounds();
     const [minScore, maxScore] = getChildcareScoreRange();
+    const wanted = new Map(childcareAllLoaded
+        .filter(centre => childcareMatchesFilters(centre, minScore, maxScore))
+        .map(centre => [centre.service_approval_number, centre]));
 
-    childcareAllLoaded.forEach(centre => {
-        if (!centre.latitude || !centre.longitude) return;
-        if (!bounds.contains([centre.latitude, centre.longitude])) return;
-
-        // Score filter
-        const score = centre.score ?? 0;
-        if (score < minScore || score > maxScore) return;
-
-        // Service type filter — if any checkboxes are ticked, centre must have ≥1
-        if (childcareServiceFilters.size > 0) {
-            const matches = [...childcareServiceFilters].some(key => isYes(centre[key]));
-            if (!matches) return;
-        }
-
-        childcareLayerGroup.addLayer(createChildcareMarker(centre));
+    const toRemove = [];
+    childcareMarkers.forEach((marker, id) => {
+        if (wanted.has(id)) return;
+        toRemove.push(marker);
+        childcareMarkers.delete(id);
     });
 
+    const toAdd = [];
+    wanted.forEach((centre, id) => {
+        if (childcareMarkers.has(id)) return;
+        const marker = createChildcareMarker(centre);
+        childcareMarkers.set(id, marker);
+        toAdd.push(marker);
+    });
+
+    if (toRemove.length) childcareLayerGroup.removeLayers(toRemove);
+    if (toAdd.length)    childcareLayerGroup.addLayers(toAdd);
+
     updateChildcareCount();
+}
+
+// After the map moves: wait until fanned-out pins are folded up again.
+function refreshChildcareAfterMove() {
+    if (childcareLayerGroup._spiderfied) {
+        childcareRefreshWaiting = true;
+        return;
+    }
+    childcareRefreshWaiting = false;
+    filterChildcareMarkers();
 }
 
 function updateChildcareCount() {
@@ -253,7 +299,11 @@ function updateChildcareCount() {
 // ── Viewport loading ──────────────────────────────────────────────────────────
 
 async function loadChildcareForViewport() {
-    if (childcareIsLoading || !map) return;
+    if (!map) return;
+    if (childcareIsLoading) {
+        childcareMovedWhileLoading = true;
+        return;
+    }
     childcareIsLoading = true;
 
     try {
@@ -264,7 +314,7 @@ async function loadChildcareForViewport() {
         ].join(',');
 
         if (childcareLoadedBounds.has(boundsKey)) {
-            filterChildcareMarkers();
+            refreshChildcareAfterMove();
             return;
         }
 
@@ -304,12 +354,16 @@ async function loadChildcareForViewport() {
         }
 
         console.log(`✅ Childcare: ${data.length} new, ${childcareAllLoaded.length} total cached`);
-        filterChildcareMarkers();
+        refreshChildcareAfterMove();
 
     } catch (err) {
         console.error('❌ Childcare load error:', err);
     } finally {
         childcareIsLoading = false;
+        if (childcareMovedWhileLoading) {
+            childcareMovedWhileLoading = false;
+            loadChildcareForViewport();
+        }
     }
 }
 
@@ -398,8 +452,17 @@ function initialiseChildcareServiceFilters() {
 // ── Initialise everything ─────────────────────────────────────────────────────
 
 function initChildcareLayer() {
-    // Plain layer group — no clustering (triangles are visually distinct)
-    childcareLayerGroup = L.layerGroup();
+    // Only pins that sit on top of each other are grouped (events group within 50 pixels).
+    // Clicking a group fans it out, or zooms in when the centres are at different spots.
+    childcareLayerGroup = L.markerClusterGroup({
+        maxClusterRadius: 10, spiderfyOnMaxZoom: true,
+        showCoverageOnHover: false, zoomToBoundsOnClick: true,
+        iconCreateFunction: createChildcareClusterIcon,
+    });
+    childcareLayerGroup.on('unspiderfied', () => {
+        // Wait for the fold-up to finish before changing any pins
+        if (childcareRefreshWaiting) setTimeout(refreshChildcareAfterMove, 0);
+    });
     // Do NOT add to map yet — layer starts OFF
 
     // Append toggle button to the existing right-hand button container
@@ -420,7 +483,6 @@ function initChildcareLayer() {
         if (activeFilterTab === 'childcare') updateChildcareCount();
     });
     map.on('zoomend', () => {
-        if (childcareVisible) filterChildcareMarkers();
         if (activeFilterTab === 'childcare') updateChildcareCount();
     });
 
