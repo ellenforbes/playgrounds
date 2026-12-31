@@ -86,21 +86,24 @@ function createChildcareIcon(color) {
     });
 }
 
-// Shown where centres share a spot: a pale triangle with the number of centres,
-// outlined in the colour of the highest score. Clicking it fans the centres out.
+// A group of centres: a pale triangle with the number of centres, outlined in the
+// colour of the highest score. Bigger groups get a bigger triangle.
 function createChildcareClusterIcon(cluster) {
     const best = Math.max(...cluster.getAllChildMarkers().map(m => m.childcareData.score ?? 0));
+    const count  = cluster.getChildCount();
+    const width  = count < 10 ? 34 : count < 100 ? 42 : count < 1000 ? 52 : 62;
+    const height = Math.round(width * 32 / 34);
     return L.divIcon({
-        html: `<svg viewBox="0 0 34 32" width="34" height="32"
+        html: `<svg viewBox="0 0 34 32" width="${width}" height="${height}"
                     style="filter:drop-shadow(0 2px 3px rgba(0,0,0,0.35));">
                  <polygon points="17,2 32,30 2,30" fill="#ffffff"
                           stroke="${getChildcareColor(best)}" stroke-width="3" stroke-linejoin="round"/>
-                 <text x="17" y="26" text-anchor="middle" font-size="12" font-weight="700"
-                       fill="#1f2937">${cluster.getChildCount()}</text>
+                 <text x="17" y="26" text-anchor="middle" font-size="${count < 100 ? 12 : count < 1000 ? 10 : 8.5}" font-weight="700"
+                       fill="#1f2937">${count}</text>
                </svg>`,
         className:  'childcare-triangle-marker',
-        iconSize:   [34, 32],
-        iconAnchor: [17, 30],
+        iconSize:   [width, height],
+        iconAnchor: [width / 2, Math.round(height * 30 / 32)],
     });
 }
 
@@ -462,10 +465,10 @@ function initialiseChildcareServiceFilters() {
 // ── Initialise everything ─────────────────────────────────────────────────────
 
 function initChildcareLayer() {
-    // Only pins that sit on top of each other are grouped (events group within 50 pixels).
-    // Clicking a group fans it out, or zooms in when the centres are at different spots.
+    // Same grouping as playgrounds, events and libraries. Clicking a group zooms in,
+    // or fans the centres out when they share a spot.
     childcareLayerGroup = L.markerClusterGroup({
-        maxClusterRadius: 10, spiderfyOnMaxZoom: true,
+        maxClusterRadius: 50, spiderfyOnMaxZoom: true,
         showCoverageOnHover: false, zoomToBoundsOnClick: true,
         iconCreateFunction: createChildcareClusterIcon,
     });
