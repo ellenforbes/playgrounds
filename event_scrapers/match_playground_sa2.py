@@ -34,8 +34,8 @@ PAGE = 50
 DETAIL = 0.00005    # simplify boundaries to within about 5 m; full detail takes many times longer
 
 
-def fetch(params):
-    url = LAYER + '?' + urllib.parse.urlencode(params)
+def fetch(params, layer=LAYER):
+    url = layer + '?' + urllib.parse.urlencode(params)
     for attempt in range(3):
         try:
             with urllib.request.urlopen(url, timeout=60) as response:

@@ -29,3 +29,11 @@ jobs:
         run: |
           cd event_scrapers
           python import_childcare_qld.py
+
+      - name: Match centres to councils and SA2 areas for the statistics page
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: |
+          cd event_scrapers
+          python match_childcare_areas.py
