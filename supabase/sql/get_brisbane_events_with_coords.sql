@@ -17,6 +17,8 @@
 --   * events_noosa: added Noosa library events (run create_events_noosa.sql first).
 --   * events_sunshinecoast: added Sunshine Coast events (run create_events_sunshinecoast.sql first).
 --   * events_ipswich: added Ipswich Art Gallery events (run create_events_ipswich.sql first).
+--   * Hunter councils, Eventbrite and playgroups_nsw: these store local time labelled as UTC, so compare
+--     them with local time too. Their events were staying on the map for 10-11 hours after they started.
 
 CREATE OR REPLACE FUNCTION public.get_brisbane_events_with_coords()
  RETURNS TABLE(id uuid, subject text, description text, start_datetime timestamp with time zone, formatteddatetime text, event_type json, agerange json, latitude numeric, longitude numeric, cost text, bookingsrequired text, web_link text, location text, display_category text)
@@ -76,7 +78,8 @@ BEGIN
       ce.display_category
     FROM events_cessnock ce
     WHERE ce.latitude IS NOT NULL AND ce.longitude IS NOT NULL
-      AND ce.start_date BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
+      AND ce.start_date BETWEEN ((NOW() AT TIME ZONE COALESCE(ce.start_timezone, 'Australia/Sydney')) AT TIME ZONE 'UTC')
+        AND ((NOW() AT TIME ZONE COALESCE(ce.start_timezone, 'Australia/Sydney')) AT TIME ZONE 'UTC') + INTERVAL '28 days'
     ORDER BY ce.name, ce.venue_address, ce.start_date ASC
   ),
   newcastle_events_filtered AS (
@@ -97,7 +100,8 @@ BEGIN
       nw.display_category
     FROM events_newcastle nw
     WHERE nw.latitude IS NOT NULL AND nw.longitude IS NOT NULL
-      AND nw.start_datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
+      AND nw.start_datetime BETWEEN ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC')
+        AND ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC') + INTERVAL '28 days'
     ORDER BY nw.title, nw.location, nw.start_datetime ASC
   ),
   midcoast_events_filtered AS (
@@ -118,7 +122,8 @@ BEGIN
       mc.display_category
     FROM events_midcoast mc
     WHERE mc.latitude IS NOT NULL AND mc.longitude IS NOT NULL
-      AND mc.start_datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
+      AND mc.start_datetime BETWEEN ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC')
+        AND ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC') + INTERVAL '28 days'
     ORDER BY mc.title, mc.location, mc.start_datetime ASC
   ),
   lakemac_events_filtered AS (
@@ -139,7 +144,8 @@ BEGIN
       lm.display_category
     FROM events_lakemac lm
     WHERE lm.latitude IS NOT NULL AND lm.longitude IS NOT NULL
-      AND lm.start_date BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
+      AND lm.start_date BETWEEN ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC')
+        AND ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC') + INTERVAL '28 days'
     ORDER BY lm.name, lm.location, lm.start_date ASC
   ),
   muswellbrook_events_filtered AS (
@@ -160,7 +166,8 @@ BEGIN
       mb.display_category
     FROM events_muswellbrook mb
     WHERE mb.latitude IS NOT NULL AND mb.longitude IS NOT NULL
-      AND mb.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
+      AND mb.datetime BETWEEN ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC')
+        AND ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC') + INTERVAL '28 days'
     ORDER BY mb.title, mb.location, mb.datetime ASC
   ),
   upperhunter_events_filtered AS (
@@ -181,7 +188,8 @@ BEGIN
       uh.display_category
     FROM events_upperhunter uh
     WHERE uh.latitude IS NOT NULL AND uh.longitude IS NOT NULL
-      AND uh.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
+      AND uh.datetime BETWEEN ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC')
+        AND ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC') + INTERVAL '28 days'
     ORDER BY uh.title, uh.location, uh.datetime ASC
   ),
   singleton_events_filtered AS (
@@ -202,7 +210,8 @@ BEGIN
       sg.display_category
     FROM events_singleton sg
     WHERE sg.latitude IS NOT NULL AND sg.longitude IS NOT NULL
-      AND sg.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
+      AND sg.datetime BETWEEN ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC')
+        AND ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC') + INTERVAL '28 days'
     ORDER BY sg.title, sg.location, sg.datetime ASC
   ),
   portstephens_events_filtered AS (
@@ -223,7 +232,8 @@ BEGIN
       ps.display_category
     FROM events_portstephens ps
     WHERE ps.latitude IS NOT NULL AND ps.longitude IS NOT NULL
-      AND ps.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
+      AND ps.datetime BETWEEN ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC')
+        AND ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC') + INTERVAL '28 days'
     ORDER BY ps.title, ps.location, ps.datetime ASC
   ),
   dungog_events_filtered AS (
@@ -244,7 +254,8 @@ BEGIN
       dg.display_category
     FROM events_dungog dg
     WHERE dg.latitude IS NOT NULL AND dg.longitude IS NOT NULL
-      AND dg.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
+      AND dg.datetime BETWEEN ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC')
+        AND ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC') + INTERVAL '28 days'
     ORDER BY dg.title, dg.location, dg.datetime ASC
   ),
   maitland_events_filtered AS (
@@ -265,7 +276,8 @@ BEGIN
       mtl.display_category
     FROM events_maitland mtl
     WHERE mtl.latitude IS NOT NULL AND mtl.longitude IS NOT NULL
-      AND mtl.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
+      AND mtl.datetime BETWEEN ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC')
+        AND ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC') + INTERVAL '28 days'
     ORDER BY mtl.title, mtl.location, mtl.datetime ASC
   ),
   goldcoast_events_filtered AS (
@@ -476,7 +488,8 @@ BEGIN
       pnsw.display_category
     FROM playgroups_nsw pnsw
     WHERE pnsw.latitude IS NOT NULL AND pnsw.longitude IS NOT NULL
-      AND pnsw.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
+      AND pnsw.datetime BETWEEN ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC')
+        AND ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC') + INTERVAL '28 days'
     ORDER BY pnsw.name, pnsw.location, pnsw.datetime ASC
   ),
   playgroups_qld_filtered AS (
