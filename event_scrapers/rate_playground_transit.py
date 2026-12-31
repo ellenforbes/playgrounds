@@ -3,8 +3,9 @@ rate_playground_transit.py
 Gives every playground a public transport rating and saves it in the playground_transit table.
 Buses, trains, trams and ferries all count.
 
+    Fantastic a service at least every 15 minutes, with a stop within 200 m
     Great     a service at least every 15 minutes, with a stop within 400 m
-    Good      at least every 30 minutes within 400 m, or every 15 minutes within 800 m
+    Good      at least every 30 minutes within 400 m
     Okay      at least hourly within 800 m
     Poor      a stop within 400 m, but nothing that runs hourly
     Terrible  no stop within 400 m, and nothing hourly within 800 m
@@ -45,7 +46,7 @@ TABLE = 'playground_transit'
 MIN_PLAYGROUNDS = 1000
 NO_TIMETABLE = {'Unincorporated ACT'}  # council areas neither timetable covers; left unrated
 
-NEAR_M, FAR_M = 400, 800
+CLOSE_M, NEAR_M, FAR_M = 200, 400, 800
 DAY_START, DAY_END = 7 * 60, 19 * 60
 # minutes: (fewest services from 7am to 7pm, longest wait allowed). There is a little slack, because even
 # Brisbane's 15-minute routes have the odd 20-minute gap when the timetable changes between peak and off-peak.
@@ -171,7 +172,7 @@ def rate(lat, lng, near_stops):
                for distance, stop in near for (mode, route), (minutes, services) in stop[3].items() if minutes]
     result = {'rating': 'Terrible', 'mode': None, 'route': None, 'every_minutes': None, 'stop': None, 'stop_distance_m': None,
               'nearest_stop_m': round(near[0][0]) if near else None}
-    for rating, frequent, within in (('Great', 15, NEAR_M), ('Good', 30, NEAR_M), ('Good', 15, FAR_M), ('Okay', 60, FAR_M)):
+    for rating, frequent, within in (('Fantastic', 15, CLOSE_M), ('Great', 15, NEAR_M), ('Good', 30, NEAR_M), ('Okay', 60, FAR_M)):
         matches = [o for o in options if o[0] <= frequent and o[1] <= within]
         if matches:
             minutes, distance, _, mode, route, stop = min(matches)

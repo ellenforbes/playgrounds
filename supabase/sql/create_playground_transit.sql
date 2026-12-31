@@ -4,7 +4,7 @@
 
 CREATE TABLE IF NOT EXISTS public.playground_transit (
   uid             text PRIMARY KEY,   -- matches playgrounds_main.uid
-  rating          text NOT NULL CHECK (rating IN ('Great', 'Good', 'Okay', 'Poor', 'Terrible')),
+  rating          text NOT NULL CHECK (rating IN ('Fantastic', 'Great', 'Good', 'Okay', 'Poor', 'Terrible')),
   mode            text,               -- Bus, Train, Tram or Ferry: the service behind the rating (empty for Poor and Terrible)
   route           text,               -- its route number (empty for trains, which are counted together at a station)
   every_minutes   integer,            -- 15, 30 or 60: it runs at least this often on weekdays, 7am to 7pm

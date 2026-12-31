@@ -288,12 +288,16 @@
                 </label>
                 <div id="transitOptions">
                   <label class="dropdown-option">
+                    <input type="checkbox" class="transit-checkbox" value="Fantastic" onchange="updateTransitSelection()">
+                    <span><strong>Fantastic</strong>: every 15 min, within 200 m</span>
+                  </label>
+                  <label class="dropdown-option">
                     <input type="checkbox" class="transit-checkbox" value="Great" onchange="updateTransitSelection()">
                     <span><strong>Great</strong>: every 15 min, within 400 m</span>
                   </label>
                   <label class="dropdown-option">
                     <input type="checkbox" class="transit-checkbox" value="Good" onchange="updateTransitSelection()">
-                    <span><strong>Good</strong>: every 30 min within 400 m, or every 15 min within 800 m</span>
+                    <span><strong>Good</strong>: every 30 min, within 400 m</span>
                   </label>
                   <label class="dropdown-option">
                     <input type="checkbox" class="transit-checkbox" value="Okay" onchange="updateTransitSelection()">
