@@ -93,14 +93,23 @@ function isExtendedHoursKindy(centre) {
     return startingAge(centre.conditions_on_approval) >= 36;
 }
 
-const EXTENDED_HOURS_KINDY = 'extended_hours_kindy';  // also the value of its tick box in index.html
+// Services worked out from the register rather than listed in it. The keys are also the tick box values in index.html.
+const DERIVED_SERVICES = {
+    kindergarten_program: ['🎓', 'Kindergarten program'],
+    extended_hours_kindy: ['🎓', 'Kindy with extended hours'],
+};
 
-// The services a centre offers, for both its pop-up and the filters. A kindy with extended hours has that
-// one service instead of long day care and preschool / kindergarten.
+// The services a centre offers, for both its pop-up and the filters. The register lists a daycare that runs a
+// kindergarten program and a kindy with extended hours the same way, so those two get their own wording.
 function childcareServices(centre) {
     const services = Object.keys(CHILDCARE_SERVICE_LABELS).filter(key => isYes(centre[key]));
-    if (!isExtendedHoursKindy(centre)) return services;
-    return [EXTENDED_HOURS_KINDY, ...services.filter(key => key !== 'long_day_care' && !key.startsWith('preschool_'))];
+    if (!services.includes('long_day_care')) return services;
+
+    const others = services.filter(key => key !== 'long_day_care' && !key.startsWith('preschool_'));
+    if (isExtendedHoursKindy(centre)) return ['extended_hours_kindy', ...others];
+
+    const runsKindy = services.some(key => key.startsWith('preschool_'));
+    return ['long_day_care', ...(runsKindy ? ['kindergarten_program'] : []), ...others];
 }
 
 // ── Triangle marker ────────────────────────────────────────────────────────────
@@ -182,9 +191,7 @@ function createChildcarePopup(centre) {
     // Services offered
     const serviceItems = childcareServices(centre)
         .map(key => {
-            const [icon, label] = key === EXTENDED_HOURS_KINDY
-                ? ['🎓', 'Kindy with extended hours']
-                : [CHILDCARE_SERVICE_ICONS[key], CHILDCARE_SERVICE_LABELS[key]];
+            const [icon, label] = DERIVED_SERVICES[key] ?? [CHILDCARE_SERVICE_ICONS[key], CHILDCARE_SERVICE_LABELS[key]];
             return `<div style="padding:2px 0;font-size:0.82rem;">${icon} ${label}</div>`;
         })
         .join('');
