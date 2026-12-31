@@ -1,5 +1,5 @@
 # Playgrounds
-A web application for discovering and exploring playgrounds and finding childrens events and playgroups (Hunter Region and Brisbane).
+A web application for discovering and exploring playgrounds and finding childrens events and playgroups (SEQ and Hunter Region).
 
 🌐 **Live Demo:** [playgrounds-iota.vercel.app](https://playgrounds-iota.vercel.app)
 
