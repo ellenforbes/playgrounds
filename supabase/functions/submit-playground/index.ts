@@ -68,6 +68,9 @@ serveJson(async ({ table, data }, req) => {
     current = playground;
     row.uid = uid;
     Object.assign(row, reason ? { name: playground.name, remove_reason: reason } : cafeFields(data as Row));
+    if (!(await describeSubmission(supabase, row, current)).length) {
+      return reply(400, { success: false, error: 'Nothing has been changed' });
+    }
   }
 
   const { data: saved, error } = await supabase.from(TYPES[type].table).insert(row).select().single();

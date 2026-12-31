@@ -1772,6 +1772,7 @@ async function editPlayground(uniqueId) {
     document.getElementById('removeForm').reset();
     document.getElementById('openRemoveBtn').style.display = '';
     showRemoveForm(false);
+    formBeforeEdit = readEditForm();
     document.getElementById('editModal').style.display = 'block';
 }
 
@@ -2353,12 +2354,26 @@ function setupRemoveForm() {
     });
 }
 
+// Everything in the edit form except the sender's email, to tell whether anything was changed
+let formBeforeEdit = '';
+
+function readEditForm() {
+    const fields = [...document.querySelectorAll('#editForm input, #editForm select, #editForm textarea')]
+        .filter(el => el.id !== 'edit-email')
+        .map(el => el.type === 'checkbox' ? el.checked : el.value.trim());
+    return JSON.stringify([fields, editModalSelectedKeywords]);
+}
+
 function setupFormSubmission() {
     setupRemoveForm();
     const form = document.getElementById('editForm');
     if (!form) return;
     form.addEventListener('submit', async e => {
         e.preventDefault();
+        if (!currentEditingPlayground.isNew && readEditForm() === formBeforeEdit) {
+            showNotification("You haven't changed anything yet", 'info');
+            return;
+        }
         const submitBtn = form.querySelector('button[type="submit"]');
         const origText  = submitBtn.textContent;
         submitBtn.disabled = true; submitBtn.textContent = 'Uploading photo...';

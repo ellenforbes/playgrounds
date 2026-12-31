@@ -147,8 +147,8 @@ export function playgroundFields(submission: Row): Row {
 }
 
 const isEmpty = (value: unknown) => value == null || value === '' || value === 0 || value === false;
-const comparable = (value: unknown) =>
-  isEmpty(value) ? null : typeof value === 'string' ? value.trim().toLowerCase() : value;
+// Capitals count as a change, but spaces around commas (in keywords) don't
+const comparable = (value: unknown) => isEmpty(value) ? null : String(value).trim().replace(/\s*,\s*/g, ', ');
 const display = (value: unknown) => isEmpty(value) ? 'empty' : value === true ? 'Yes' : String(value);
 
 /** What the review email and page show for a submission. */
