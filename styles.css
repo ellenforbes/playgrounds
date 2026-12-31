@@ -2475,6 +2475,17 @@ th.sort-desc .sort-icon { opacity: 1; }
 th.sort-desc .sort-icon .up { opacity: 0.2; }
 th:hover .sort-icon { opacity: 0.6; }
 
+/* Wide tables: headings wrap and columns sit closer, so everything fits on a computer screen */
+.stats-table-compact thead th { white-space: normal; letter-spacing: 0.03em; padding: 8px 8px; vertical-align: bottom; line-height: 1.3; }
+.stats-table-compact thead th.sortable { padding-right: 20px; }
+.stats-table.stats-table-compact td { padding: 9px 8px; }
+.stats-table.stats-table-compact td.num { padding-right: 20px; }
+.stats-table-compact .sort-icon { right: 6px; }
+.stats-table-compact .sa2-name-cell { min-width: 130px; }
+.stats-table-compact .group-start { border-left: 1px solid var(--supplementary); }
+.stats-table .stats-group-row th { text-align: center; border-bottom: none; padding: 10px 8px 0; cursor: default; color: var(--text-primary); }
+.stats-table .stats-group-row th:hover { background: #faf8ff; }
+
 .stats-table tbody tr {
     border-bottom: 1px solid #f3f0ff;
     transition: background var(--transition-fast);

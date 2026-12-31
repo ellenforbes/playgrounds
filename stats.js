@@ -426,7 +426,7 @@ function renderTable() {
   const wrap = $('table-wrap');
   const cols = visibleColumns();
   const rows = sortedRows(filteredRows());
-  const maxRatio = Math.max(...rows.map(r => r.ratio ?? 0), 0.01);
+  const maxRatio = Math.max(...rows.filter(r => r.kids > 50).map(r => r.ratio ?? 0), 0.01);  // a few areas have almost no children
 
   if (!rows.length) {
     wrap.innerHTML = `<div style="padding:40px;text-align:center;color:var(--text-tertiary);font-size:var(--font-size-sm)">
@@ -478,7 +478,7 @@ function renderTable() {
 
   wrap.innerHTML = `
     <div class="stats-table-scroll">
-      <table class="stats-table">
+      <table class="stats-table stats-table-compact">
         <thead><tr>${thHtml}</tr></thead>
         <tbody>${tbodyHtml}</tbody>
       </table>
