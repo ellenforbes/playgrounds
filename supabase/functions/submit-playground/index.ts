@@ -3,7 +3,7 @@
 //
 // Deploy with "Verify JWT" off: the publishable key is checked in serveJson() instead.
 import {
-  adminClient, cafeFields, type Change, describeCafeChange, describeChanges, reply, type Row, serveJson, signReview, type SubmissionType, TYPES,
+  adminClient, cafeFields, type Change, describeSubmission, reply, type Row, serveJson, signReview, type SubmissionType, TYPES,
 } from '../_shared/submissions.ts';
 
 const SITE = 'https://playgrounds-iota.vercel.app';
@@ -15,7 +15,7 @@ const escapeHtml = (value: unknown) =>
 
 async function sendReviewEmail(type: SubmissionType, id: string, submission: Row, changes: Change[]) {
   const name = submission.name || 'Unnamed playground';
-  const heading = type === 'new' ? 'New playground' : 'Playground edit';
+  const heading = submission.remove_reason ? 'Remove playground' : type === 'new' ? 'New playground' : 'Playground edit';
   const link = `${SITE}/review.html#type=${type}&id=${encodeURIComponent(id)}&code=${await signReview(type, id)}`;
   const cell = 'style="border: 1px solid #ddd; padding: 8px; text-align: left;"';
   const rows = changes.map(({ label, before, after }) => `<tr><th ${cell}>${escapeHtml(label)}</th>${
@@ -49,10 +49,13 @@ serveJson(async ({ table, data }, req) => {
 
   // Set here, or by the database, so they can't be chosen by the sender
   const {
-    id: _id, uid, created_at: _createdAt, geom: _geom, no_cafe: _none, cafe_name: _cafe, cafe_distance_m: _metres, ...fields
+    id: _id, uid, created_at: _createdAt, geom: _geom, no_cafe: _none, cafe_name: _cafe, cafe_distance_m: _metres,
+    remove_reason, ...fields
   } = data as Row;
+  const reason = type === 'edit' && typeof remove_reason === 'string' ? remove_reason.trim().slice(0, 1000) : '';
+  if (remove_reason != null && !reason) return reply(400, { success: false, error: 'Please say why it should be removed' });
   const row: Row = {
-    ...fields,
+    ...(reason ? { submitted_by_email: fields.submitted_by_email } : fields),
     status: 'pending',
     submitted_at: new Date().toISOString(),
     submitted_from_ip: req.headers.get('x-forwarded-for')?.split(',')[0].trim() || null,
@@ -64,7 +67,7 @@ serveJson(async ({ table, data }, req) => {
     if (error || !playground) return reply(400, { success: false, error: 'Playground not found' });
     current = playground;
     row.uid = uid;
-    Object.assign(row, cafeFields(data as Row));
+    Object.assign(row, reason ? { name: playground.name, remove_reason: reason } : cafeFields(data as Row));
   }
 
   const { data: saved, error } = await supabase.from(TYPES[type].table).insert(row).select().single();
@@ -75,8 +78,7 @@ serveJson(async ({ table, data }, req) => {
 
   // The submission is safely saved by now, so an email problem is only logged
   try {
-    const changes = [...describeChanges(saved, current), ...await describeCafeChange(supabase, saved)];
-    await sendReviewEmail(type, String(saved[TYPES[type].key]), saved, changes);
+    await sendReviewEmail(type, String(saved[TYPES[type].key]), saved, await describeSubmission(supabase, saved, current));
   } catch (error) {
     console.error('Saved, but the review email failed:', error);
   }

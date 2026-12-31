@@ -39,6 +39,7 @@
     const PUBLISHABLE_KEY = 'sb_publishable_q0Aqk_9Ef_8sXBK2YcQNuw_LfXl9F9j';  // public key, safe to publish
     const { type, id, code } = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
     const el = elementId => document.getElementById(elementId);
+    let isRemoval = false;
     const buttons = [el('approve'), el('reject')];
 
     async function callReview(action) {
@@ -60,7 +61,9 @@
       try {
         const submission = await callReview();
         const isEdit = type === 'edit';
-        el('title').textContent = `${isEdit ? 'Edit' : 'New playground'}: ${submission.name || 'Unnamed playground'}`;
+        isRemoval = submission.removal === true;
+        if (isRemoval) el('approve').textContent = 'Approve and remove from map';
+        el('title').textContent = `${isRemoval ? 'Remove' : isEdit ? 'Edit' : 'New playground'}: ${submission.name || 'Unnamed playground'}`;
         el('submitted').textContent = `Submitted by ${submission.submittedBy || 'unknown'}, ${new Date(submission.submittedAt).toLocaleString('en-AU')}`;
         addCells(el('headings'), 'th', isEdit ? ['Field', 'Now', 'Change to'] : ['Field', 'Value']);
         for (const { label, before, after } of submission.changes) {
@@ -83,7 +86,7 @@
       el('status').textContent = 'Saving…';
       try {
         await callReview(action);
-        el('status').textContent = action === 'approve' ? '✅ Approved and added to the map.' : 'Rejected. The map hasn\'t changed.';
+        el('status').textContent = action === 'approve' ? (isRemoval ? '✅ Approved. It will disappear from the map within about an hour.' : '✅ Approved and added to the map.') : 'Rejected. The map hasn\'t changed.';
         el('details').hidden = true;
       } catch (error) {
         el('status').textContent = `Not saved: ${error.message}`;

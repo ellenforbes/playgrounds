@@ -1769,6 +1769,9 @@ async function editPlayground(uniqueId) {
     populateEditModalKeywords(data);
     document.getElementById('editCafeSection').style.display = '';
     populateCafeFields(normalizedId);
+    document.getElementById('removeForm').reset();
+    document.getElementById('openRemoveBtn').style.display = '';
+    showRemoveForm(false);
     document.getElementById('editModal').style.display = 'block';
 }
 
@@ -1914,11 +1917,13 @@ function openNewPlaygroundModal(lat, lng) {
     const modal  = document.getElementById('editModal');
     const header = modal.querySelector('.modal-header h2');
     const desc   = modal.querySelector('.modal-header p');
-    header.textContent = 'Add New Playground';
     desc.textContent   = `Location: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
     currentEditingPlayground = { uid: null, isNew: true, lat, lng, data: {} };
     clearEditForm();
     document.getElementById('editCafeSection').style.display = 'none';
+    showRemoveForm(false);
+    document.getElementById('openRemoveBtn').style.display = 'none';
+    header.textContent = 'Add New Playground';
     modal.style.display = 'block';
     showNotification('Fill in the playground details below', 'success');
 }
@@ -2313,7 +2318,43 @@ function showSuccessMessage() {
     }, 3000);
 }
 
+// "Suggest removing this playground": swaps the edit form for a short one asking why
+function showRemoveForm(show) {
+    document.getElementById('removeForm').style.display = show ? 'block' : 'none';
+    document.getElementById('editForm').style.display   = show ? 'none' : 'block';
+    document.querySelector('#editModal .modal-header h2').textContent = show ? 'Suggest Removal' : 'Suggest Edit';
+    if (show) document.getElementById('remove-reason').focus();
+}
+
+function setupRemoveForm() {
+    const form = document.getElementById('removeForm');
+    document.getElementById('openRemoveBtn').addEventListener('click', () => showRemoveForm(true));
+    document.getElementById('cancelRemoveBtn').addEventListener('click', () => showRemoveForm(false));
+    form.addEventListener('submit', async e => {
+        e.preventDefault();
+        const reason = document.getElementById('remove-reason').value.trim();
+        if (!reason) { showErrorMessage('Please say why it should be removed.'); return; }
+        const submitBtn = form.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        try {
+            await postToEdgeFunction('playgrounds_edits', {
+                uid: currentEditingPlayground.uid,
+                remove_reason: reason,
+                submitted_by_email: document.getElementById('remove-email').value || 'anonymous@playground.com'
+            });
+            form.style.display = 'none';
+            form.reset();
+            showSuccessMessage();
+        } catch (error) {
+            console.error('Error suggesting removal:', error); showErrorMessage(error.message);
+        } finally {
+            submitBtn.disabled = false;
+        }
+    });
+}
+
 function setupFormSubmission() {
+    setupRemoveForm();
     const form = document.getElementById('editForm');
     if (!form) return;
     form.addEventListener('submit', async e => {

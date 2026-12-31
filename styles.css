@@ -132,6 +132,17 @@
     transform: translateY(0);
 }
 
+.link-btn {
+    background: none;
+    border: 0;
+    padding: 8px 0;
+    color: var(--primary);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
 #searchBtn {
     white-space: nowrap;
 }

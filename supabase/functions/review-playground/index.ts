@@ -4,8 +4,7 @@
 // Request: { type, id, code } to view, plus action: 'approve' or 'reject' to finish the review.
 // Deploy with "Verify JWT" off: the publishable key is checked in serveJson() instead.
 import {
-  adminClient, describeCafeChange, describeChanges, isValidReview, playgroundFields, reply, type Row, serveJson,
-  type SubmissionType, TYPES,
+  adminClient, describeSubmission, isValidReview, playgroundFields, reply, type Row, serveJson, type SubmissionType, TYPES,
 } from '../_shared/submissions.ts';
 
 type Client = ReturnType<typeof adminClient>;
@@ -40,6 +39,16 @@ async function approveEdit(supabase: Client, edit: Row) {
   }
 }
 
+/** Takes a playground off the map, after saving a full copy in playgrounds_removed. */
+async function approveRemoval(supabase: Client, { uid, remove_reason }: Row) {
+  const details: Row | null = check(await supabase.from('playgrounds_main').select('*').eq('uid', uid).maybeSingle());
+  if (!details) return;  // already gone
+  check(await supabase.from('playgrounds_removed').upsert({
+    uid, name: details.name, reason: remove_reason, details, removed_at: new Date().toISOString(),
+  }));
+  check(await supabase.from('playgrounds_main').delete().eq('uid', uid));
+}
+
 async function approveNew(supabase: Client, playground: Row) {
   const { lat, lng, ...fields } = playgroundFields(playground);
   check(await supabase.from('playgrounds_main').insert({
@@ -69,7 +78,7 @@ serveJson(async (body) => {
   const path = photoPath(submission);
   if (!action) {
     const current = type === 'edit'
-      ? check(await supabase.from('playgrounds_main').select('*').eq('uid', submission.uid).single())
+      ? check(await supabase.from('playgrounds_main').select('*').eq('uid', submission.uid).maybeSingle()) ?? {}
       : {};
     const photo = path ? await supabase.storage.from('PhotosStaging').createSignedUrl(path, 3600) : null;
     return reply(200, {
@@ -77,7 +86,8 @@ serveJson(async (body) => {
       name: submission.name,
       submittedBy: submission.submitted_by_email,
       submittedAt: submission.submitted_at,
-      changes: [...describeChanges(submission, current), ...await describeCafeChange(supabase, submission)],
+      changes: await describeSubmission(supabase, submission, current),
+      removal: Boolean(submission.remove_reason),
       lat: submission.lat,
       lng: submission.lng,
       photoUrl: photo?.data?.signedUrl,
@@ -86,7 +96,8 @@ serveJson(async (body) => {
 
   if (action === 'approve') {
     if (path) await publishPhoto(supabase, path);
-    await (type === 'edit' ? approveEdit : approveNew)(supabase, submission);
+    const approve = submission.remove_reason ? approveRemoval : type === 'edit' ? approveEdit : approveNew;
+    await approve(supabase, submission);
   }
   check(await supabase.from(`${table}_processed`).insert({
     ...submission,

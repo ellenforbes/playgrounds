@@ -563,7 +563,23 @@
           Thank you! Your edit suggestion has been submitted for review.
         </div>
         
+        <!-- Suggest removing a playground: opened from the button at the top of the edit form -->
+        <form id="removeForm" style="display: none;">
+          <div class="form-group">
+            <label class="filter-label" for="remove-reason">Why should this playground be removed? *</label>
+            <textarea id="remove-reason" class="form-input" rows="4" maxlength="1000" required
+              placeholder="For example: it's been demolished, it's listed twice, or it isn't open to the public"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="filter-label" for="remove-email">Your Email (optional)</label>
+            <input type="email" id="remove-email" class="form-input" placeholder="your.email@example.com">
+          </div>
+          <button type="submit" class="submit-btn">Suggest Removal</button>
+          <button type="button" id="cancelRemoveBtn" class="link-btn">← Back to editing</button>
+        </form>
+
         <form id="editForm">
+          <button type="button" id="openRemoveBtn" class="link-btn">🗑️ Suggest removing this playground</button>
           <!-- Basic Info -->
           <div class="form-group">
             <label class="filter-label">Playground Name *</label>

@@ -22,6 +22,7 @@ const INTERNAL_FIELDS = [
   'id', 'uid', 'status', 'submitted_at', 'submitted_by_email', 'submitted_from_ip', 'created_at',
   'browser_fingerprint', 'session_id', 'user_agent', 'submission_metadata', 'last_visit_date',
   'no_cafe', 'cafe_name', 'cafe_distance_m',  // saved apart from the playground: see NEARBY CAFES
+  'remove_reason',  // a suggestion to remove the playground, rather than change it
 ];
 
 const LABELS: Record<string, string> = {
@@ -125,7 +126,7 @@ function describeCafe(none: unknown, name: unknown, metres: unknown): string {
 }
 
 /** What an edit would change about the cafe the map shows now. */
-export async function describeCafeChange(supabase: ReturnType<typeof adminClient>, edit: Row): Promise<Change[]> {
+async function describeCafeChange(supabase: ReturnType<typeof adminClient>, edit: Row): Promise<Change[]> {
   if (edit.no_cafe == null) return [];
   const [corrected, imported] = await Promise.all([
     supabase.from('playground_cafe_edits').select('*').eq('uid', edit.uid).maybeSingle(),
@@ -150,8 +151,19 @@ const comparable = (value: unknown) =>
   isEmpty(value) ? null : typeof value === 'string' ? value.trim().toLowerCase() : value;
 const display = (value: unknown) => isEmpty(value) ? 'empty' : value === true ? 'Yes' : String(value);
 
+/** What the review email and page show for a submission. */
+export async function describeSubmission(supabase: ReturnType<typeof adminClient>, submission: Row, current: Row): Promise<Change[]> {
+  if (submission.remove_reason) {
+    return [
+      { label: 'Playground', before: 'On the map', after: 'Removed' },
+      { label: 'Reason', before: '', after: String(submission.remove_reason) },
+    ];
+  }
+  return [...describeChanges(submission, current), ...await describeCafeChange(supabase, submission)];
+}
+
 /** What an edit would change, or everything filled in for a new playground (`current` = {}). */
-export function describeChanges(submission: Row, current: Row): Change[] {
+function describeChanges(submission: Row, current: Row): Change[] {
   return Object.entries(playgroundFields(submission))
     // An edit without a photo or location keeps the existing one
     .filter(([field, value]) => !(['photo', 'geom'].includes(field) && isEmpty(value)))
