@@ -1,0 +1,32 @@
+name: Rate Playground Public Transport
+
+on:
+  schedule:
+    - cron: '0 18 2 * *' # 3rd of every month at 4:00am Brisbane time
+  workflow_dispatch: # Allow manual triggering
+
+jobs:
+  rate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+
+    - name: Set up Python
+      uses: actions/setup-python@v7
+      with:
+        python-version: '3.10'
+
+    - name: Install dependencies
+      run: |
+        pip install -r requirements.txt
+
+    - name: Rate playgrounds and upload to Supabase
+      env:
+        SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+        SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+      run: |
+        cd event_scrapers
+        python rate_playground_transit.py
