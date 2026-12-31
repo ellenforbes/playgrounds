@@ -4,9 +4,17 @@ module.exports = async (req, res) => {
   try {
     const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
 
-    const { data, error } = await supabase.from('playgrounds_search_mv').select('*');
+    const [{ data, error }, transit] = await Promise.all([
+      supabase.from('playgrounds_search_mv').select('*'),
+      supabase.from('playground_transit').select('uid, rating, mode, route, every_minutes, stop_distance_m')
+    ]);
 
     if (error) throw new Error(error.message);
+
+    // Public transport ratings. If they can't be loaded, the map still works without them.
+    if (transit.error) console.error('Transport ratings error:', transit.error.message);
+    const ratings = new Map((transit.data || []).map(({ uid, ...rating }) => [uid, rating]));
+    for (const playground of data) playground.transit = ratings.get(playground.uid) || null;
 
     // Vercel keeps a copy for 5 minutes, so edits can take about that long to show. Errors aren't kept.
     res.setHeader('Vercel-CDN-Cache-Control', 'max-age=300');

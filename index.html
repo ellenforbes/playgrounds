@@ -191,69 +191,6 @@
               </div>
             </div>
 
-            <!-- Suburb Search -->
-            <div class="filter-section">
-              <label class="filter-label">Refine Location:</label>
-              <div class="dropdown-wrapper">
-                <input 
-                  type="text" 
-                  id="suburbSearchInput"
-                  placeholder="Search suburbs..."
-                  class="form-input small"
-                />
-                <div id="suburbDropdown" class="dropdown-menu hidden"></div>
-              </div>
-              
-              <div class="mt-2">
-                <div class="flex justify-between items-center mb-1">
-                  <span class="text-xs text-gray-500">Selected:</span>
-                  <button 
-                    onclick="clearAllSuburbs()"
-                    class="text-xs text-red-600 hover:text-red-700 cursor-pointer underline"
-                  >
-                    Clear all
-                  </button>
-                </div>
-                <div 
-                  id="selectedSuburbs"
-                  class="min-h-8 p-2 bg-gray-50 border border-gray-200 rounded flex flex-wrap items-center gap-1"
-                >
-                  <span class="text-gray-400 text-xs">No suburbs selected</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- LGA Search -->
-            <div class="filter-section">
-              <div class="dropdown-wrapper">
-                <input 
-                  type="text" 
-                  id="lgaSearchInput"
-                  placeholder="Search LGAs..."
-                  class="form-input small"
-                />
-                <div id="lgaDropdown" class="dropdown-menu hidden"></div>
-              </div>
-              
-              <div class="mt-2">
-                <div class="flex justify-between items-center mb-1">
-                  <span class="text-xs text-gray-500">Selected:</span>
-                  <button 
-                    onclick="clearAllLGAs()"
-                    class="text-xs text-red-600 hover:text-red-700 cursor-pointer underline"
-                  >
-                    Clear all
-                  </button>
-                </div>
-                <div 
-                  id="selectedLgas"
-                  class="min-h-8 p-2 bg-gray-50 border border-gray-200 rounded flex flex-wrap items-center gap-1"
-                >
-                  <span class="text-gray-400 text-xs">No LGAs selected</span>
-                </div>
-              </div>
-            </div>
-
             <!-- Features Filter -->
             <div class="filter-section">
               <label class="filter-label">Filter on Features:</label>
@@ -331,6 +268,45 @@
                 </label>
                 <div id="parkingOptions">
                   <!-- Options populated by JavaScript -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Public Transport Dropdown (hidden if the ratings can't be loaded) -->
+            <div class="dropdown-wrapper" id="transitFilter">
+              <label class="filter-label">Public Transport:</label>
+              <button type="button" id="transitDropdownBtn" class="dropdown-btn">
+                <span id="transitSelected" class="dropdown-btn-text">Any transport</span>
+                <svg class="dropdown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </button>
+              <div id="transitDropdownMenu" class="dropdown-menu hidden">
+                <label class="dropdown-option dropdown-option-all">
+                  <input type="checkbox" id="alltransit" onchange="toggleAllTransit()">
+                  <span>Any transport</span>
+                </label>
+                <div id="transitOptions">
+                  <label class="dropdown-option">
+                    <input type="checkbox" class="transit-checkbox" value="Great" onchange="updateTransitSelection()">
+                    <span><strong>Great</strong>: every 15 min, within 400 m</span>
+                  </label>
+                  <label class="dropdown-option">
+                    <input type="checkbox" class="transit-checkbox" value="Good" onchange="updateTransitSelection()">
+                    <span><strong>Good</strong>: every 30 min within 400 m, or every 15 min within 800 m</span>
+                  </label>
+                  <label class="dropdown-option">
+                    <input type="checkbox" class="transit-checkbox" value="Okay" onchange="updateTransitSelection()">
+                    <span><strong>Okay</strong>: at least hourly, within 800 m</span>
+                  </label>
+                  <label class="dropdown-option">
+                    <input type="checkbox" class="transit-checkbox" value="Poor" onchange="updateTransitSelection()">
+                    <span><strong>Poor</strong>: a stop within 400 m, but not hourly</span>
+                  </label>
+                  <label class="dropdown-option">
+                    <input type="checkbox" class="transit-checkbox" value="Terrible" onchange="updateTransitSelection()">
+                    <span><strong>Terrible</strong>: no stop within 400 m</span>
+                  </label>
                 </div>
               </div>
             </div>
@@ -538,6 +514,11 @@
       <p>
         Want to suggest improvements or report playground intel? Send me an 
         <a href="/cdn-cgi/l/email-protection#94f1f8f8f1faf9f5e6fdf1f2fbe6f6f1e7d4f3f9f5fdf8baf7fbf9">email</a>.
+      </p>
+      <p style="font-size: var(--font-size-sm); color: var(--text-tertiary);">
+        Public transport ratings are worked out from <a href="https://translink.com.au/about-translink/open-data">Translink</a> and
+        <a href="https://opendata.transport.nsw.gov.au/">Transport for NSW</a> timetables
+        (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). They cover weekdays, 7am to 7pm, and distances are in a straight line.
       </p>
       <p style="font-style: italic; font-size: var(--font-size-sm); color: var(--text-tertiary);">
         © 2027 Playground data for personal use only. Scraping prohibited

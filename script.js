@@ -11,10 +11,6 @@ let map;
 let playgroundLookup = {};
 let allKeywords = [];
 let selectedKeywords = [];
-let allSuburbs = [];
-let selectedSuburbs = [];
-let allLGAs = [];
-let selectedLGAs = [];
 let userLocationMarker = null;
 let userAccuracyCircle = null;
 let watchId = null;
@@ -33,6 +29,7 @@ let allVerifiedOptions = [];
 let allFoxOptions = [];
 let searchIndex = [];
 let searchIndexLoaded = false;
+let transitRatings = {};  // uid → public transport rating, from the search index
 
 // ===== FERRY TRACKING GLOBALS =====
 let ferryLayerGroup = null;
@@ -324,10 +321,11 @@ function toggleFooter() {
 
 function setupEventListeners() {
     const dropdownBtns = [
-        { id: 'typeDropdownBtn',    menus: ['typeDropdownMenu', 'lgaDropdownMenu', 'suburbDropdownMenu'] },
+        { id: 'typeDropdownBtn',    menus: ['typeDropdownMenu'] },
         { id: 'shadeDropdownBtn',   menus: ['shadeDropdownMenu'] },
         { id: 'fencingDropdownBtn', menus: ['fencingDropdownMenu'] },
         { id: 'parkingDropdownBtn', menus: ['parkingDropdownMenu'] },
+        { id: 'transitDropdownBtn', menus: ['transitDropdownMenu'] },
     ];
 
     dropdownBtns.forEach(({ id, menus }) => {
@@ -363,6 +361,7 @@ function handleOutsideClick(event) {
         { btn: 'shadeDropdownBtn',   menu: 'shadeDropdownMenu' },
         { btn: 'fencingDropdownBtn', menu: 'fencingDropdownMenu' },
         { btn: 'parkingDropdownBtn', menu: 'parkingDropdownMenu' },
+        { btn: 'transitDropdownBtn', menu: 'transitDropdownMenu' },
     ].forEach(({ btn, menu }) => {
         const button   = document.getElementById(btn);
         const dropdown = document.getElementById(menu);
@@ -738,7 +737,8 @@ function generateCompactFeaturesList(props) {
     const sections = [
         createFacilitiesSection(props),
         createSecondaryFacilitiesSection(props),
-        createSeatingSection(props)
+        createSeatingSection(props),
+        createTransitSection(props)
     ];
 
     const equipmentSections = createEquipmentSections(props);
@@ -780,6 +780,25 @@ function createSecondaryFacilitiesSection(props) {
 
 function createSeatingSection(props) {
     return hasValue(props.seating) ? `<div style="margin-bottom:8px;">🪑 ${props.seating}</div>` : '';
+}
+
+function createTransitSection(props) {
+    const t = transitRatings[props.uid];
+    if (!t) return '';
+    const icon = { Train: '🚆', Tram: '🚊', Ferry: '⛴️' }[t.mode] || '🚌';
+    let detail = 'No stop within 400 m';
+    if (t.mode) {
+        const often = t.every_minutes === 60 ? 'hourly' : `every ${t.every_minutes} min`;
+        detail = `${t.mode}${t.route ? ` ${t.route}` : ''} at least ${often}, ${t.stop_distance_m} m away`;
+    } else if (t.rating === 'Poor') {
+        detail = `Stop ${t.stop_distance_m} m away, but nothing hourly`;
+    }
+    return `
+        <div style="margin-bottom:8px;">
+            ${icon} ${t.rating} public transport
+            <div style="font-size:var(--font-size-sm);color:var(--text-tertiary);">${detail}</div>
+        </div>
+    `;
 }
 
 function createEquipmentSections(props) {
@@ -951,15 +970,19 @@ function toggleAllShade()    { toggleAllItems('allshades',  '.shade-checkbox',  
 function toggleAllFencing()  { toggleAllItems('allfencing', '.fence-checkbox',   updateFencingSelection); }
 function toggleAllParking()  { toggleAllItems('allparking', '.parking-checkbox', updateParkingSelection); }
 
+function toggleAllTransit()  { toggleAllItems('alltransit', '.transit-checkbox', updateTransitSelection); }
+
 function updateTypeSelection()    { updateSelection('.type-checkbox',    'allTypes',   'typeSelected',    'All types',    filterMarkers); }
 function updateShadeSelection()   { updateSelection('.shade-checkbox',   'allshades',  'shadeSelected',   'Any shade',    filterMarkers); }
 function updateFencingSelection() { updateSelection('.fence-checkbox',   'allfencing', 'fenceSelected',   'Any fencing',  filterMarkers); }
 function updateParkingSelection() { updateSelection('.parking-checkbox', 'allparking', 'parkingSelected', 'Any parking',  filterMarkers); }
+function updateTransitSelection() { updateSelection('.transit-checkbox', 'alltransit', 'transitSelected', 'Any transport', filterMarkers); }
 
 function getSelectedTypes()   { return getSelectedValues('.type-checkbox'); }
 function getSelectedShade()   { return getSelectedValues('.shade-checkbox'); }
 function getSelectedFencing() { return getSelectedValues('.fence-checkbox'); }
 function getSelectedParking() { return getSelectedValues('.parking-checkbox'); }
+function getSelectedTransit() { return getSelectedValues('.transit-checkbox'); }
 
 // ===== MULTI-SELECT SEARCH FUNCTIONALITY =====
 
@@ -1049,12 +1072,8 @@ function updateSelectedItemsDisplay(selectedItemsArray, itemType) {
     if (wrapper) wrapper.style.display = 'block';
 }
 
-function initialiseSuburbSearch()  { initialiseMultiSelectSearch('suburbSearchInput',  'suburbDropdown',  allSuburbs,  selectedSuburbs,  'suburb');  }
-function initialiseLGASearch()     { initialiseMultiSelectSearch('lgaSearchInput',     'lgaDropdown',     allLGAs,     selectedLGAs,     'lga');     }
 function initialiseKeywordSearch() { initialiseMultiSelectSearch('keywordSearchInput', 'keywordDropdown', allKeywords, selectedKeywords, 'keyword'); }
 
-function clearAllSuburbs()   { clearAllItems(selectedSuburbs,  'suburb');  }
-function clearAllLGAs()      { clearAllItems(selectedLGAs,     'lga');     }
 function clearAllKeywords()  { clearAllItems(selectedKeywords, 'keyword'); }
 
 function playgroundMatchesKeywords(playground) {
@@ -1170,7 +1189,7 @@ function getActiveFilters() {
         selectedShade:        getSelectedShade(),
         selectedParking:      getSelectedParking(),
         selectedFencing:      getSelectedFencing(),
-        selectedSuburbs, selectedLGAs,
+        selectedTransit:      getSelectedTransit(),
         selectedTypes:        getSelectedTypes()
     };
 }
@@ -1192,12 +1211,11 @@ function shouldShowPlayground(playground, filters) {
     const classification = playground.classification || 'Unverified';
     if (!isSizeIncluded(classification)) return false;
 
-    if (filters.selectedSuburbs.length  && !filters.selectedSuburbs.includes(playground.suburb))    return false;
-    if (filters.selectedLGAs.length     && !filters.selectedLGAs.includes(playground.lga))          return false;
     if (filters.selectedTypes.length    && !filters.selectedTypes.includes(playground.type))        return false;
     if (filters.selectedShade.length    && !filters.selectedShade.includes(playground.shade))       return false;
     if (filters.selectedFencing.length  && !filters.selectedFencing.includes(playground.fencing))   return false;
     if (filters.selectedParking.length  && !filters.selectedParking.includes(playground.parking))   return false;
+    if (filters.selectedTransit.length  && !filters.selectedTransit.includes(playground.transit?.rating)) return false;
     if (!playgroundMatchesKeywords(playground))                                                      return false;
 
     return true;
@@ -1519,11 +1537,11 @@ async function loadSearchIndex() {
         if (!response.ok) throw new Error(result.error);
 
         searchIndex = result.data;
+        transitRatings = Object.fromEntries(searchIndex.filter(p => p.transit).map(p => [p.uid, p.transit]));
+        document.getElementById('transitFilter').style.display = Object.keys(transitRatings).length ? '' : 'none';
         console.log(`✅ Search index loaded: ${searchIndex.length} records`);
 
         // Extract filter options
-        allSuburbs       = extractUniqueValues(searchIndex, 'suburb');
-        allLGAs          = extractUniqueValues(searchIndex, 'lga');
         allTypes         = extractUniqueValues(searchIndex, 'type');
         allShadeOptions  = extractUniqueValues(searchIndex, 'shade');
         allFencingOptions = extractUniqueValues(searchIndex, 'fencing');
@@ -1540,8 +1558,6 @@ async function loadSearchIndex() {
 
         // Initialise search UI
         initialiseKeywordSearch();
-        initialiseSuburbSearch();
-        initialiseLGASearch();
 
         // Populate filter dropdowns
         populateDropdowns();
