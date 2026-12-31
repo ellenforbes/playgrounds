@@ -1653,6 +1653,18 @@ label,
     }
 }
 
+/* On phones, slide the layer buttons away while a pop-up is open so they don't cover it */
+@media (max-width: 768px) {
+    #toggleButtonContainer {
+        transition: transform 0.2s ease, visibility 0.2s;
+    }
+
+    body:has(.leaflet-popup) #toggleButtonContainer {
+        transform: translateX(calc(100% + 20px));
+        visibility: hidden;
+    }
+}
+
 /* ===== TOPIC TABS ===== */
 .topic-tabs {
     display: flex;
