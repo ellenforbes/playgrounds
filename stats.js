@@ -336,7 +336,7 @@ function renderKPIs() {
         shaded &nbsp;·&nbsp; ${share('with_toilet')} toilet
         &nbsp;·&nbsp; ${share('fenced')} fenced
         &nbsp;·&nbsp; ${share('accessible')} accessible
-        <br>of the ${fmt(checked)} playgrounds checked so far
+        <br>checked so far: ${checkedOf(checked, totalPG)}
       </div>
     </div>
   `;
@@ -587,12 +587,22 @@ function renderFeatureBars(containerId, key, color) {
     </div>`).join('') || '<div class="stats-chart-sub">Not enough playgrounds checked yet</div>';
 }
 
+// e.g. "69 of 76 (91%)"
+const checkedOf = (checked, total) => `${fmt(checked)} of ${fmt(total)} (${pctOf(checked, total) ?? 0}%)`;
+
 function renderFeatureNote() {
   const councils = selectedCouncils();
+  const total    = councils.reduce((s, c) => s + c.total_playgrounds, 0);
+  const checked  = councils.reduce((s, c) => s + c.checked, 0);
   const few = councils.filter(c => c.checked < MIN_CHECKED).map(c => `${c.lga} (${c.checked})`);
-  $('feature-note').textContent =
-    `Based on the ${fmt(councils.reduce((s, c) => s + c.checked, 0))} playgrounds checked so far.` +
-    (few.length ? ` Left out because fewer than ${MIN_CHECKED} are checked: ${few.join(', ')}.` : '');
+
+  let note = `Council playgrounds checked so far: ${checkedOf(checked, total)}, with ${fmt(total - checked)} still to check.`;
+  if (councils.length > 1 && councils.length <= 5) {
+    note += ` ${councils.map(c => `${c.lga}: ${checkedOf(c.checked, c.total_playgrounds)}`).join('; ')}.`;
+  }
+  note += ' The percentages below only use checked playgrounds.';
+  if (few.length) note += ` Left out because fewer than ${MIN_CHECKED} are checked: ${few.join(', ')}.`;
+  $('feature-note').textContent = note;
 }
 
 /* ── Story and rhyme times ───────────────────────────────────*/
