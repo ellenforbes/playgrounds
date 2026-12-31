@@ -19,6 +19,7 @@
 --   * events_ipswich: added Ipswich Art Gallery events (run create_events_ipswich.sql first).
 --   * Hunter councils, Eventbrite and playgroups_nsw: these store local time labelled as UTC, so compare
 --     them with local time too. Their events were staying on the map for 10-11 hours after they started.
+--   * brisbane_events: links open the event itself again (the council changed %3d to %3D in its links).
 
 CREATE OR REPLACE FUNCTION public.get_brisbane_events_with_coords()
  RETURNS TABLE(id uuid, subject text, description text, start_datetime timestamp with time zone, formatteddatetime text, event_type json, agerange json, latitude numeric, longitude numeric, cost text, bookingsrequired text, web_link text, location text, display_category text)
@@ -47,9 +48,9 @@ BEGIN
       be.cost,
       be.bookingsrequired,
       CASE
-        WHEN be.web_link ~ 'eventid%3d[0-9]+' THEN
+        WHEN be.web_link ~* 'eventid(%3d|=)[0-9]+' THEN  -- the council's own link now only opens its general What's On page
           'https://www.brisbane.qld.gov.au/events/findevent/' ||
-          regexp_replace(be.web_link, '.*eventid%3d([0-9]+).*', '\1')
+          regexp_replace(be.web_link, '.*eventid(?:%3d|=)([0-9]+).*', '\1', 'i')
         ELSE
           be.web_link
       END AS web_link,
