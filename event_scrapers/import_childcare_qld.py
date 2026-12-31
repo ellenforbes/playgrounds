@@ -1,9 +1,17 @@
 """
 import_childcare_qld.py
 ──────────────────────────────────────────────────────────────────────────────
-Downloads the ACECQA Queensland services CSV, geocodes new addresses via
-Nominatim (using a Supabase-persisted cache so only NEW addresses hit the
-API), computes NQS scores, then truncates and reloads childcare_queensland.
+Downloads the ACECQA Queensland services CSV, finds each centre's location,
+computes NQS scores, then truncates and reloads childcare_queensland.
+
+Locations come from the Queensland Government's address data (see
+qld_address_lookup.py). They're saved in geocode_cache with how exact they are:
+exact and near ones are reused, rough ones are looked up again each time. To fix
+one by hand, change its latitude and longitude in geocode_cache and set accuracy
+to manual, and the importer will leave it alone.
+
+To see what would move without changing anything:
+    python import_childcare_qld.py --check moves.csv
 
 Environment variables required:
     SUPABASE_URL   — your Supabase project URL
@@ -11,18 +19,22 @@ Environment variables required:
 
 Tables used:
     childcare_queensland  — main data table (truncated + reloaded each run)
-    geocode_cache         — persisted address → lat/lng lookup (append-only)
+    geocode_cache         — address → lat/lng, accuracy and matched_address
 ──────────────────────────────────────────────────────────────────────────────
 """
 
 import csv
 import io
+import json
 import os
+import sys
 import time
 import urllib.request
 import urllib.parse
+from collections import Counter
 from datetime import datetime
 from supabase import create_client, Client
+from qld_address_lookup import GOOD, km, locate
 from scraper_guard import require_min_records
 
 MIN_ROWS = 100  # fail the Action (and leave the table alone) if fewer rows are loaded
@@ -106,25 +118,50 @@ def make_address_key(row: dict) -> str:
     postcode = (row.get('Postcode')      or '').strip()
     return f"{addr}|{suburb}|{postcode}"
 
-def geocode_address(address: str, suburb: str, state: str, postcode: str) -> tuple:
-    """Call Nominatim, try full address then suburb fallback. Returns (lat, lng) or (None, None)."""
-    for query in [
-        f"{address}, {suburb} {state} {postcode}, Australia",
-        f"{suburb} {state} {postcode}, Australia",
+def nominatim(address: str, suburb: str, state: str, postcode: str) -> tuple:
+    """Last resort for a new address. Returns (lat, lng, accuracy), or None."""
+    for query, accuracy in [
+        (f"{address}, {suburb} {state} {postcode}, Australia", 'old'),
+        (f"{suburb} {state} {postcode}, Australia", 'suburb'),
     ]:
-        params  = urllib.parse.urlencode({'q': query, 'format': 'json', 'limit': '1', 'countrycodes': 'au'})
-        url     = f"{NOMINATIM_URL}?{params}"
-        req     = urllib.request.Request(url, headers={'User-Agent': NOMINATIM_AGENT})
+        params = urllib.parse.urlencode({'q': query, 'format': 'json', 'limit': '1', 'countrycodes': 'au'})
+        req    = urllib.request.Request(f"{NOMINATIM_URL}?{params}", headers={'User-Agent': NOMINATIM_AGENT})
         try:
             time.sleep(GEOCODE_DELAY)
             with urllib.request.urlopen(req, timeout=10) as resp:
-                import json
                 results = json.loads(resp.read().decode())
-                if results:
-                    return float(results[0]['lat']), float(results[0]['lon'])
+            if results:
+                return float(results[0]['lat']), float(results[0]['lon']), accuracy
         except Exception as e:
             print(f"  ⚠ Nominatim error for '{query}': {e}")
-    return None, None
+    return None
+
+def find_locations(csv_rows: list, cache: dict) -> dict:
+    """Look up every address without a good location. Returns {address_key: (lat, lng, accuracy, matched)}."""
+    todo = {}
+    for row in csv_rows:
+        key = make_address_key(row)
+        if key not in cache or cache[key][2] not in GOOD:
+            todo[key] = (row.get('ServiceAddress', ''), row.get('Suburb', ''), (row.get('Postcode') or '').strip())
+    print(f"  {len(todo)} addresses to look up")
+
+    try:
+        found = locate(todo, cache) if todo else {}
+    except Exception as e:      # e.g. the service is down: keep the saved locations and try again next time
+        if '--check' in sys.argv:
+            raise
+        print(f"  ⚠ Queensland address service not available, keeping saved locations: {e}")
+        found = {}
+
+    for key, (address, suburb, postcode) in todo.items():
+        if key not in found and key not in cache:
+            place = nominatim(address, suburb, 'QLD', postcode)
+            if place:
+                found[key] = (*place, None)
+
+    counts = Counter(place[2] for place in found.values())
+    print("  Found: " + (", ".join(f"{name} {n}" for name, n in counts.most_common()) or "nothing new"))
+    return found
 
 # ── Supabase helpers ──────────────────────────────────────────────────────────
 
@@ -137,12 +174,13 @@ def load_geocode_cache(supabase: Client) -> dict:
     while True:
         rows = (
             supabase.table(TABLE_GEOCACHE)
-            .select('address_key, latitude, longitude')
+            .select('*')
+            .order('id')
             .range(offset, offset + page_size - 1)
             .execute()
         ).data
         for row in rows:
-            cache[row['address_key']] = (row['latitude'], row['longitude'])
+            cache[row['address_key']] = (row['latitude'], row['longitude'], row.get('accuracy'))
         if len(rows) < page_size:
             break
         offset += page_size
@@ -158,7 +196,7 @@ def save_geocode_cache(supabase: Client, new_entries: list):
             new_entries[i:i + BATCH_SIZE],
             on_conflict='address_key'
         ).execute()
-    print(f"  Saved {len(new_entries)} new geocodes to cache")
+    print(f"  Saved {len(new_entries)} locations")
 
 def insert_childcare(supabase: Client, rows: list):
     """Truncate table then insert all rows in batches."""
@@ -176,6 +214,29 @@ def insert_childcare(supabase: Client, rows: list):
     print(f"Insert complete.")
 
 # ── Main ──────────────────────────────────────────────────────────────────────
+
+def write_moves(path: str, csv_rows: list, cache: dict, found: dict):
+    """List what would change, biggest moves first."""
+    moves = []
+    for row in csv_rows:
+        key = make_address_key(row)
+        old, new = cache.get(key), found.get(key)
+        if new and not old:
+            distance = None
+        elif new and km(*old[:2], *new[:2]) >= 0.1:
+            distance = round(km(*old[:2], *new[:2]), 1)
+        else:
+            continue
+        link = lambda place: f"https://www.google.com/maps?q={place[0]},{place[1]}" if place else ''
+        moves.append([distance, row['ServiceName'], row['ServiceAddress'], row['Suburb'], row['Postcode'],
+                      new[2], new[3] or '', link(old), link(new), row['ServiceApprovalNumber']])
+    moves.sort(key=lambda m: -(m[0] if m[0] is not None else 1e9))
+    with open(path, 'w', newline='', encoding='utf-8-sig') as f:
+        writer = csv.writer(f)
+        writer.writerow(['moved_km', 'service_name', 'address', 'suburb', 'postcode', 'accuracy',
+                         'matched_address', 'old_pin', 'new_pin', 'service_approval_number'])
+        writer.writerows(moves)
+    print(f"  {len(moves)} moves of 100 m or more written to {path}")
 
 def main():
     print("=" * 65)
@@ -199,19 +260,22 @@ def main():
     csv_rows = list(reader)
     print(f"  Parsed {len(csv_rows):,} rows")
 
-    # ── Load geocode cache from Supabase ──────────────────────────────────────
-    print("\nLoading geocode cache from Supabase...")
-    geo_cache    = load_geocode_cache(supabase)
-    new_geocodes = []   # entries to save back after this run
-    geocode_hits = 0
-    geocode_miss = 0
-    geocode_fail = 0
+    # ── Find locations ────────────────────────────────────────────────────────
+    print("\nFinding locations...")
+    geo_cache = load_geocode_cache(supabase)
+    found     = find_locations(csv_rows, geo_cache)
+
+    if '--check' in sys.argv:
+        write_moves(sys.argv[sys.argv.index('--check') + 1], csv_rows, geo_cache, found)
+        return
+
+    locations = {**geo_cache, **found}
 
     # ── Build output rows ─────────────────────────────────────────────────────
     print("\nProcessing rows...")
     output_rows = []
 
-    for i, raw_row in enumerate(csv_rows):
+    for raw_row in csv_rows:
         # Map CSV columns → Supabase columns
         row = {}
         for csv_col, db_col in COL_MAP.items():
@@ -241,43 +305,18 @@ def main():
         # Compute NQS score
         row['score'] = compute_score(raw_row)
 
-        # ── Geocode ───────────────────────────────────────────────────────────
-        key = make_address_key(raw_row)
-        if key in geo_cache:
-            lat, lng = geo_cache[key]
-            geocode_hits += 1
-        else:
-            if i % 50 == 0:
-                print(f"  Geocoding row {i+1}/{len(csv_rows)}...")
-            lat, lng = geocode_address(
-                raw_row.get('ServiceAddress', ''),
-                raw_row.get('Suburb',         ''),
-                raw_row.get('State',          'QLD'),
-                raw_row.get('Postcode',       ''),
-            )
-            if lat is not None:
-                geo_cache[key] = (lat, lng)
-                new_geocodes.append({
-                    'address_key': key,
-                    'latitude':    lat,
-                    'longitude':   lng,
-                })
-                geocode_miss += 1
-            else:
-                geocode_fail += 1
-
-        row['latitude']  = lat
-        row['longitude'] = lng
+        place = locations.get(make_address_key(raw_row))
+        row['latitude'], row['longitude'] = place[:2] if place else (None, None)
         output_rows.append(row)
 
-    print(f"\nGeocode summary:")
-    print(f"  Cache hits  : {geocode_hits}")
-    print(f"  New geocodes: {geocode_miss}")
-    print(f"  Failed      : {geocode_fail}")
+    print(f"  Without a location: {sum(row['latitude'] is None for row in output_rows)}")
 
-    # ── Save new geocodes back to Supabase cache ──────────────────────────────
-    print("\nSaving new geocodes to cache...")
-    save_geocode_cache(supabase, new_geocodes)
+    # ── Save locations ────────────────────────────────────────────────────────
+    print("\nSaving locations...")
+    save_geocode_cache(supabase, [
+        {'address_key': key, 'latitude': lat, 'longitude': lng, 'accuracy': accuracy, 'matched_address': matched}
+        for key, (lat, lng, accuracy, matched) in found.items()
+    ])
 
     # ── Truncate + insert childcare table ─────────────────────────────────────
     insert_childcare(supabase, output_rows)
