@@ -151,6 +151,15 @@ function createChildcarePopup(centre) {
              </div>`)
         .join('');
 
+    // Family day care is registered at the scheme's address, not where children are cared for
+    const familyDayCareNote = centre.service_type === 'Family Day Care'
+        ? `<div style="margin-top:8px;padding:8px 10px;background:#fffbeb;border-left:3px solid #f59e0b;
+                       border-radius:4px;font-size:0.82rem;line-height:1.4;color:#374151;">
+             🏠 <strong>Family day care scheme office.</strong>
+             Care is usually in educators' homes. Contact the scheme for locations near you.
+           </div>`
+        : '';
+
     return `
 <div style="font-family:system-ui,-apple-system,sans-serif;min-width:290px;max-width:340px;padding:12px;">
 
@@ -161,6 +170,7 @@ function createChildcarePopup(centre) {
     ${centre.number_of_approved_places
         ? `<div style="margin-top:4px;font-size:0.82rem;">👶 <strong>${centre.number_of_approved_places}</strong> approved places</div>`
         : ''}
+    ${familyDayCareNote}
   </div>
 
   <!-- Score (hover to expand QA breakdown) -->
@@ -319,7 +329,7 @@ async function loadChildcareForViewport() {
         }
 
         const COLUMNS = [
-            'service_approval_number', 'service_name',
+            'service_approval_number', 'service_name', 'service_type',
             'service_address', 'suburb', 'postcode',
             'latitude', 'longitude',
             'score', 'number_of_approved_places', 'overall_rating',
