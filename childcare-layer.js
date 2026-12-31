@@ -93,6 +93,16 @@ function isExtendedHoursKindy(centre) {
     return startingAge(centre.conditions_on_approval) >= 36;
 }
 
+const EXTENDED_HOURS_KINDY = 'extended_hours_kindy';  // also the value of its tick box in index.html
+
+// The services a centre offers, for both its pop-up and the filters. A kindy with extended hours has that
+// one service instead of long day care and preschool / kindergarten.
+function childcareServices(centre) {
+    const services = Object.keys(CHILDCARE_SERVICE_LABELS).filter(key => isYes(centre[key]));
+    if (!isExtendedHoursKindy(centre)) return services;
+    return [EXTENDED_HOURS_KINDY, ...services.filter(key => key !== 'long_day_care' && !key.startsWith('preschool_'))];
+}
+
 // ── Triangle marker ────────────────────────────────────────────────────────────
 
 function createChildcareIcon(color) {
@@ -170,18 +180,13 @@ function createChildcarePopup(centre) {
     }).join('');
 
     // Services offered
-    let services = Object.entries(CHILDCARE_SERVICE_LABELS)
-        .filter(([key]) => isYes(centre[key]))
-        .map(([key, label]) => ({ key, text: `${CHILDCARE_SERVICE_ICONS[key]} ${label}` }));
-    if (isExtendedHoursKindy(centre)) {
-        // One line instead of "Long Day Care" and "Preschool / Kindergarten"
-        services = [
-            { text: '🎓 Kindy with extended hours' },
-            ...services.filter(({ key }) => key !== 'long_day_care' && !key.startsWith('preschool_')),
-        ];
-    }
-    const serviceItems = services
-        .map(({ text }) => `<div style="padding:2px 0;font-size:0.82rem;">${text}</div>`)
+    const serviceItems = childcareServices(centre)
+        .map(key => {
+            const [icon, label] = key === EXTENDED_HOURS_KINDY
+                ? ['🎓', 'Kindy with extended hours']
+                : [CHILDCARE_SERVICE_ICONS[key], CHILDCARE_SERVICE_LABELS[key]];
+            return `<div style="padding:2px 0;font-size:0.82rem;">${icon} ${label}</div>`;
+        })
         .join('');
 
     // Family day care is registered at the scheme's address, not where children are cared for
@@ -283,7 +288,7 @@ function childcareMatchesFilters(centre, minScore, maxScore) {
 
     // If any service checkboxes are ticked, the centre must offer at least one of them
     return childcareServiceFilters.size === 0
-        || [...childcareServiceFilters].some(key => isYes(centre[key]));
+        || childcareServices(centre).some(key => childcareServiceFilters.has(key));
 }
 
 // Adds and removes only the pins that changed, so moving the map doesn't close
