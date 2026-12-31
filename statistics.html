@@ -21,7 +21,7 @@
       </a>
       <div class="stats-title">
         <h1>Playground Statistics</h1>
-        <p>Playground access vs children's population by SA2 area</p>
+        <p>Council playgrounds compared with the number of children, by council and SA2 area</p>
       </div>
     </div>
     <span class="stats-abs-badge">ABS population data</span>
@@ -32,9 +32,20 @@
 
     <div class="stats-ctrl-group">
       <span class="stats-ctrl-label">Council</span>
-      <select id="lga-select" class="stats-select">
-        <option value="all">All councils</option>
-      </select>
+      <div class="sa2-multiselect-wrap" id="lga-multiselect-wrap">
+        <div class="sa2-multiselect-trigger" id="lga-trigger">
+          <span class="sa2-placeholder" id="lga-placeholder">All councils</span>
+          <svg class="chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M6 9l6 6 6-6"/>
+          </svg>
+        </div>
+        <div class="sa2-dropdown" id="lga-dropdown">
+          <div class="sa2-dropdown-actions">
+            <button class="sa2-action-btn" id="lga-clear-all">Show all councils</button>
+          </div>
+          <div class="sa2-options-list" id="lga-options-list"></div>
+        </div>
+      </div>
     </div>
 
     <div class="stats-ctrl-group">

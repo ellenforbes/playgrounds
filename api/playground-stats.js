@@ -5,6 +5,7 @@
  *   councils  one row per council, with children from population_by_age_lga (newest year)
  *   areas     one row per SA2 area, with children from abs_population_sa2 (Census 2021)
  *
+ * Only council playgrounds are counted, not school, private, shopping centre, pool or hospitality ones.
  * Features (shade, toilets, ...) are only counted for playgrounds that have been checked, because
  * a blank on an unchecked playground means "not known" rather than "no".
  */
@@ -42,35 +43,27 @@ async function read(query) {
   return data;
 }
 
-// playground uid → SA2. Uses the older lookup until the "Update Statistics Areas" job has filled playground_sa2.
-async function readAreas(supabase) {
-  const { data } = await supabase.from('playground_sa2').select('uid, sa2_code, sa2_name').limit(10000);
-  const rows = data?.length ? data : (await read(
-    supabase.from('abs_sa_playground_lookup').select('uid, SA2_CODE21, SA2_NAME21')
-  )).map(r => ({ uid: r.uid, sa2_code: r.SA2_CODE21, sa2_name: r.SA2_NAME21 }));
-  return new Map(rows.map(r => [String(r.uid), r]));
-}
-
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
 
   try {
     const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
 
-    const [playgrounds, areaOf, censusRows, councilRows] = await Promise.all([
+    const [playgrounds, areaMatches, censusRows, councilRows] = await Promise.all([
       read(supabase.from('playgrounds_main')
-        .select('uid, lga, verified, shade, water_play, toilet, fencing, accessible').in('lga', COUNCILS)),
-      readAreas(supabase),
+        .select('uid, lga, verified, shade, water_play, toilet, fencing, accessible').eq('type', 'Council Playground').in('lga', COUNCILS)),
+      read(supabase.from('playground_sa2').select('uid, sa2_code, sa2_name')),
       read(supabase.from('abs_population_sa2')
         .select('SA2_CODE_2021, Age_yr_0_4_P, Age_yr_5_9_P, Age_yr_10_14_P')),
       read(supabase.from('population_by_age_lga').select('lga_name, year, y0_4, y5_9, y10_14').order('year')),
     ]);
 
+    const areaOf = new Map(areaMatches.map(r => [r.uid, r]));
     const councils = Object.fromEntries(COUNCILS.map(lga => [lga, { lga, ...newCounts() }]));
     const areas = {};
     for (const p of playgrounds) {
       count(councils[p.lga], p);
-      const sa2 = areaOf.get(String(p.uid));
+      const sa2 = areaOf.get(p.uid);
       if (!sa2) continue;
       const area = areas[sa2.sa2_code] ??= {
         sa2_code: String(sa2.sa2_code), sa2_name: sa2.sa2_name, in: {}, ...newCounts(),

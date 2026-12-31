@@ -2022,6 +2022,8 @@ label,
     flex-shrink: 0;
 }
 
+#lga-multiselect-wrap { width: 340px; max-width: 100%; }   /* room for two long council names */
+
 .sa2-multiselect-trigger {
     width: 100%;
     display: flex;
@@ -2078,6 +2080,7 @@ label,
     font-weight: 600;
     white-space: nowrap;
     max-width: 160px;
+    min-width: 0;
 }
 
 .sa2-tag span {
@@ -2101,6 +2104,7 @@ label,
 .sa2-tag-remove:hover { opacity: 1; }
 
 .sa2-tag-count {
+    flex-shrink: 0;
     padding: 2px 8px;
     background: rgba(123, 44, 191, 0.15);
     color: var(--primary);

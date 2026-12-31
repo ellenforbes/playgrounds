@@ -4,10 +4,10 @@
 const state = {
   areas:        [],          // every SA2 area
   councils:     [],          // every council
-  merged:       [],          // SA2 areas in the selected council
+  merged:       [],          // SA2 areas in the selected councils
   stories:      null,
   activeAges:   new Set(['0_4', '5_9', '10_14']),
-  selectedLGA:  'all',
+  selectedLGAs: new Set(),   // empty = every council
   selectedSA2s: new Set(),   // empty = show all
   searchTerm:   '',
   sortCol:      null,
@@ -81,19 +81,18 @@ async function loadData() {
   state.stories  = stories;
   state.lastFetched = new Date();
 
-  const select = $('lga-select');
-  if (select.options.length === 1) {
-    state.councils.map(c => c.lga).sort().forEach(lga => select.add(new Option(lga, lga)));
-  }
+  rebuildLGADropdown();
   selectAreas();
 }
 
 const pctOf = (n, checked) => checked > 0 ? Math.round((n / checked) * 100) : null;
 
-// Work out the rows for the selected council
+const isSelectedLGA = lga => state.selectedLGAs.size === 0 || state.selectedLGAs.has(lga);
+
+// Work out the rows for the selected councils
 function selectAreas() {
   state.merged = state.areas
-    .filter(a => state.selectedLGA === 'all' || a.lga === state.selectedLGA)
+    .filter(a => isSelectedLGA(a.lga))
     .map(a => ({
       ...a,
       pct_shade:      pctOf(a.with_shade,      a.checked),
@@ -111,6 +110,104 @@ function recomputeRatios() {
   state.merged.forEach(r => {
     r.kids  = computeKids(r);
     r.ratio = calcRatio(r.total_playgrounds, r.kids);
+  });
+}
+
+/* ── Multi-select dropdowns (shared by councils and SA2 areas) ─*/
+
+// Show the choices in the box: up to 2 tags, then "+N more". items = [[value, label], ...]
+function showTags(prefix, allText, items, onRemove) {
+  const trigger     = $(`${prefix}-trigger`);
+  const placeholder = $(`${prefix}-placeholder`);
+  const chevron     = trigger.querySelector('.chevron');
+  const maxShow     = 2;
+
+  trigger.querySelectorAll('.sa2-tag, .sa2-tag-count').forEach(el => el.remove());
+  placeholder.textContent   = allText;
+  placeholder.style.display = items.length ? 'none' : '';
+
+  items.slice(0, maxShow).forEach(([value, label]) => {
+    const tag = document.createElement('span');
+    tag.className = 'sa2-tag';
+    tag.innerHTML = `<span>${label}</span><button class="sa2-tag-remove" title="Remove">×</button>`;
+    tag.querySelector('.sa2-tag-remove').addEventListener('click', e => {
+      e.stopPropagation();
+      onRemove(value);
+    });
+    trigger.insertBefore(tag, chevron);
+  });
+
+  if (items.length > maxShow) {
+    const more = document.createElement('span');
+    more.className = 'sa2-tag-count';
+    more.textContent = `+${items.length - maxShow} more`;
+    trigger.insertBefore(more, chevron);
+  }
+}
+
+// Open and close the list
+function initDropdown(prefix) {
+  const trigger  = $(`${prefix}-trigger`);
+  const dropdown = $(`${prefix}-dropdown`);
+
+  trigger.addEventListener('click', () => {
+    const open = dropdown.classList.toggle('open');
+    trigger.classList.toggle('open', open);
+    if (open) $(`${prefix}-search`)?.focus();
+  });
+
+  // Close on outside click
+  document.addEventListener('click', e => {
+    if (!$(`${prefix}-multiselect-wrap`).contains(e.target)) {
+      dropdown.classList.remove('open');
+      trigger.classList.remove('open');
+    }
+  });
+}
+
+/* ── Council dropdown ────────────────────────────────────────*/
+function rebuildLGADropdown() {
+  const list = $('lga-options-list');
+  list.innerHTML = state.councils.map(c => c.lga).sort().map(lga => {
+    const on = state.selectedLGAs.has(lga);
+    return `<label class="sa2-option${on ? ' selected' : ''}">
+      <input type="checkbox" value="${lga}" ${on ? 'checked' : ''} />
+      <span class="sa2-option-name">${lga}</span>
+    </label>`;
+  }).join('');
+
+  list.querySelectorAll('input').forEach(cb => {
+    cb.addEventListener('change', () => {
+      if (cb.checked) state.selectedLGAs.add(cb.value);
+      else            state.selectedLGAs.delete(cb.value);
+      cb.closest('.sa2-option').classList.toggle('selected', cb.checked);
+      councilsChanged();
+    });
+  });
+  updateLGATrigger();
+}
+
+function updateLGATrigger() {
+  showTags('lga', 'All councils', [...state.selectedLGAs].map(lga => [lga, lga]), lga => {
+    state.selectedLGAs.delete(lga);
+    rebuildLGADropdown();
+    councilsChanged();
+  });
+}
+
+function councilsChanged() {
+  state.selectedSA2s.clear();   // the areas to choose from have changed
+  updateLGATrigger();
+  selectAreas();
+  render();
+}
+
+function initLGADropdown() {
+  initDropdown('lga');
+  $('lga-clear-all').addEventListener('click', () => {
+    state.selectedLGAs.clear();
+    rebuildLGADropdown();
+    councilsChanged();
   });
 }
 
@@ -155,67 +252,16 @@ function rebuildSA2Dropdown() {
 }
 
 function updateSA2Trigger() {
-  const trigger = $('sa2-trigger');
-  const placeholder = $('sa2-placeholder');
-
-  // Remove old tags
-  trigger.querySelectorAll('.sa2-tag, .sa2-tag-count').forEach(el => el.remove());
-
-  const sel = state.selectedSA2s;
-  if (sel.size === 0) {
-    placeholder.style.display = '';
-    placeholder.textContent = 'All SA2 areas';
-    return;
-  }
-
-  placeholder.style.display = 'none';
-
-  // Show up to 2 tags then "+N more"
-  const codes   = [...sel];
-  const byCode  = Object.fromEntries(state.merged.map(r => [r.sa2_code, r.sa2_name]));
-  const maxShow = 2;
-  const shown   = codes.slice(0, maxShow);
-  const rest    = codes.length - maxShow;
-
-  shown.forEach(code => {
-    const tag = document.createElement('span');
-    tag.className = 'sa2-tag';
-    tag.innerHTML = `<span>${byCode[code] ?? code}</span>
-      <button class="sa2-tag-remove" data-code="${code}" title="Remove">×</button>`;
-    tag.querySelector('.sa2-tag-remove').addEventListener('click', e => {
-      e.stopPropagation();
-      state.selectedSA2s.delete(code);
-      rebuildSA2Dropdown();
-      renderTable();
-    });
-    trigger.insertBefore(tag, trigger.querySelector('.chevron'));
+  const byCode = Object.fromEntries(state.merged.map(r => [r.sa2_code, r.sa2_name]));
+  showTags('sa2', 'All SA2 areas', [...state.selectedSA2s].map(code => [code, byCode[code] ?? code]), code => {
+    state.selectedSA2s.delete(code);
+    rebuildSA2Dropdown();
+    renderTable();
   });
-
-  if (rest > 0) {
-    const more = document.createElement('span');
-    more.className = 'sa2-tag-count';
-    more.textContent = `+${rest} more`;
-    trigger.insertBefore(more, trigger.querySelector('.chevron'));
-  }
 }
 
 function initSA2Dropdown() {
-  const trigger  = $('sa2-trigger');
-  const dropdown = $('sa2-dropdown');
-
-  trigger.addEventListener('click', () => {
-    const open = dropdown.classList.toggle('open');
-    trigger.classList.toggle('open', open);
-    if (open) $('sa2-search')?.focus();
-  });
-
-  // Close on outside click
-  document.addEventListener('click', e => {
-    if (!$('sa2-multiselect-wrap').contains(e.target)) {
-      dropdown.classList.remove('open');
-      trigger.classList.remove('open');
-    }
-  });
+  initDropdown('sa2');
 
   $('sa2-search').addEventListener('input', () => rebuildSA2Dropdown());
 
@@ -239,7 +285,7 @@ function initSA2Dropdown() {
 /* ── Councils ────────────────────────────────────────────────*/
 function selectedCouncils() {
   return state.councils
-    .filter(c => state.selectedLGA === 'all' || c.lga === state.selectedLGA)
+    .filter(c => isSelectedLGA(c.lga))
     .sort((a, b) => a.lga.localeCompare(b.lga));
 }
 
@@ -269,7 +315,7 @@ function renderKPIs() {
 
   el.innerHTML = `
     <div class="stats-kpi-card purple">
-      <div class="stats-kpi-label">Total playgrounds</div>
+      <div class="stats-kpi-label">Council playgrounds</div>
       <div class="stats-kpi-value">${fmt(totalPG)}</div>
       <div class="stats-kpi-sub">across ${active.length} SA2 area${active.length !== 1 ? 's' : ''}</div>
     </div>
@@ -419,7 +465,7 @@ function renderTable() {
     </div>
     <div class="stats-table-footer">
       Showing ${rows.length} of ${state.merged.length} SA2 areas
-      ${state.selectedLGA !== 'all' ? ` · ${state.selectedLGA}` : ''}
+      ${state.selectedLGAs.size ? ` · ${[...state.selectedLGAs].sort().join(', ')}` : ''}
       ${state.selectedSA2s.size > 0 ? ` · ${state.selectedSA2s.size} SA2 selected` : ''}
       ${state.searchTerm ? ` · filtered by "${state.searchTerm}"` : ''}
     </div>
@@ -651,13 +697,6 @@ async function init() {
 }
 
 /* ── Event listeners ─────────────────────────────────────────*/
-$('lga-select').addEventListener('change', e => {
-  state.selectedLGA = e.target.value;
-  state.selectedSA2s.clear();   // clear SA2 selection when council changes
-  selectAreas();
-  render();
-});
-
 $('refresh-btn').addEventListener('click', init);
 
 // table-search is now hidden; SA2 multiselect is the primary filter
@@ -686,5 +725,6 @@ document.querySelectorAll('.stats-age-btn').forEach(btn => {
 });
 
 /* ── Boot ────────────────────────────────────────────────────*/
+initLGADropdown();
 initSA2Dropdown();
 init();
