@@ -1564,7 +1564,14 @@ async function loadVisiblePlaygrounds() {
     isLoadingPlaygrounds = true;
 
     try {
-        const bounds = map.getBounds().pad(0.5);
+        // Rounded outwards to 0.05 degrees, so visitors looking at the same area can share a saved copy
+        const view   = map.getBounds().pad(0.5);
+        const down   = (v) => Math.floor(v * 20) / 20;
+        const up     = (v) => Math.ceil(v * 20) / 20;
+        const bounds = L.latLngBounds(
+            [down(view.getSouth()), down(view.getWest())],
+            [up(view.getNorth()),   up(view.getEast())]
+        );
         const params = new URLSearchParams({
             min_lat: bounds.getSouth(), max_lat: bounds.getNorth(),
             min_lng: bounds.getWest(),  max_lng: bounds.getEast()

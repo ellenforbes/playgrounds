@@ -1,5 +1,8 @@
 const { createClient } = require('@supabase/supabase-js');
 
+// Vercel keeps a copy for 5 minutes, so edits can take about that long to show. Errors aren't kept.
+const keepCopy = (res) => res.setHeader('Vercel-CDN-Cache-Control', 'max-age=300');
+
 module.exports = async (req, res) => {
   try {
     const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
@@ -15,12 +18,14 @@ module.exports = async (req, res) => {
       });
 
       if (error) throw new Error(error.message);
+      keepCopy(res);
       return res.status(200).json({ data, count: data.length, source: 'viewport' });
     }
 
     // Fallback: no bounds provided, return everything (kept for backward compat)
     const { data, error } = await supabase.rpc('get_playgrounds_with_coords');
     if (error) throw new Error(error.message);
+    keepCopy(res);
     return res.status(200).json({ data, count: data.length, source: 'all' });
 
   } catch (error) {

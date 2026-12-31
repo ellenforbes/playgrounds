@@ -8,6 +8,9 @@ module.exports = async (req, res) => {
 
     if (error) throw new Error(error.message);
 
+    // Vercel keeps a copy for 5 minutes, so edits can take about that long to show. Errors aren't kept.
+    res.setHeader('Vercel-CDN-Cache-Control', 'max-age=300');
+
     return res.status(200).json({ data, count: data.length });
 
   } catch (error) {
