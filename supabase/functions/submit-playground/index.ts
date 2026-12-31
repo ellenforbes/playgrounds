@@ -3,7 +3,7 @@
 //
 // Deploy with "Verify JWT" off: the publishable key is checked in serveJson() instead.
 import {
-  adminClient, type Change, describeChanges, reply, type Row, serveJson, signReview, type SubmissionType, TYPES,
+  adminClient, cafeFields, type Change, describeCafeChange, describeChanges, reply, type Row, serveJson, signReview, type SubmissionType, TYPES,
 } from '../_shared/submissions.ts';
 
 const SITE = 'https://playgrounds-iota.vercel.app';
@@ -48,7 +48,9 @@ serveJson(async ({ table, data }, req) => {
   const supabase = adminClient();
 
   // Set here, or by the database, so they can't be chosen by the sender
-  const { id: _id, uid, created_at: _createdAt, geom: _geom, ...fields } = data as Row;
+  const {
+    id: _id, uid, created_at: _createdAt, geom: _geom, no_cafe: _none, cafe_name: _cafe, cafe_distance_m: _metres, ...fields
+  } = data as Row;
   const row: Row = {
     ...fields,
     status: 'pending',
@@ -62,6 +64,7 @@ serveJson(async ({ table, data }, req) => {
     if (error || !playground) return reply(400, { success: false, error: 'Playground not found' });
     current = playground;
     row.uid = uid;
+    Object.assign(row, cafeFields(data as Row));
   }
 
   const { data: saved, error } = await supabase.from(TYPES[type].table).insert(row).select().single();
@@ -72,7 +75,8 @@ serveJson(async ({ table, data }, req) => {
 
   // The submission is safely saved by now, so an email problem is only logged
   try {
-    await sendReviewEmail(type, String(saved[TYPES[type].key]), saved, describeChanges(saved, current));
+    const changes = [...describeChanges(saved, current), ...await describeCafeChange(supabase, saved)];
+    await sendReviewEmail(type, String(saved[TYPES[type].key]), saved, changes);
   } catch (error) {
     console.error('Saved, but the review email failed:', error);
   }

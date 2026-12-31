@@ -21,6 +21,7 @@ const MAX_CHARACTERS = 50_000;
 const INTERNAL_FIELDS = [
   'id', 'uid', 'status', 'submitted_at', 'submitted_by_email', 'submitted_from_ip', 'created_at',
   'browser_fingerprint', 'session_id', 'user_agent', 'submission_metadata', 'last_visit_date',
+  'no_cafe', 'cafe_name', 'cafe_distance_m',  // saved apart from the playground: see NEARBY CAFES
 ];
 
 const LABELS: Record<string, string> = {
@@ -103,6 +104,38 @@ export async function isValidReview(type: string, id: string, code: unknown): Pr
   if (typeof code !== 'string' || !/^[0-9a-f]{64}$/.test(code)) return false;
   const bytes = Uint8Array.from(code.match(/../g)!, (hex) => parseInt(hex, 16));
   return await crypto.subtle.verify('HMAC', await hmacKey(), bytes, linkText(type, id));
+}
+
+// ===== NEARBY CAFES =====
+// Corrections are kept in playground_cafe_edits, which the monthly OpenStreetMap import never changes.
+
+const CAFE_WITHIN_M = 200;
+
+/** The cafe part of a submission, tidied up. Empty if it doesn't mention the cafe. */
+export function cafeFields({ no_cafe, cafe_name, cafe_distance_m }: Row): Row {
+  if (no_cafe === true) return { no_cafe: true, cafe_name: null, cafe_distance_m: null };
+  const name = typeof cafe_name === 'string' ? cafe_name.trim().slice(0, 100) || null : null;
+  const metres = typeof cafe_distance_m === 'number' && cafe_distance_m >= 0 && cafe_distance_m <= CAFE_WITHIN_M
+    ? Math.round(cafe_distance_m) : null;
+  return name || metres !== null ? { no_cafe: false, cafe_name: name, cafe_distance_m: metres } : {};
+}
+
+function describeCafe(none: unknown, name: unknown, metres: unknown): string {
+  return none ? 'No cafe nearby' : `${name || 'Cafe (no name)'}${metres == null ? '' : `, ${metres} m away`}`;
+}
+
+/** What an edit would change about the cafe the map shows now. */
+export async function describeCafeChange(supabase: ReturnType<typeof adminClient>, edit: Row): Promise<Change[]> {
+  if (edit.no_cafe == null) return [];
+  const [corrected, imported] = await Promise.all([
+    supabase.from('playground_cafe_edits').select('*').eq('uid', edit.uid).maybeSingle(),
+    supabase.from('playground_cafes').select('*').eq('uid', edit.uid).maybeSingle(),
+  ]);
+  if (corrected.error || imported.error) throw corrected.error ?? imported.error;
+  const now = corrected.data ?? imported.data ?? { no_cafe: true };
+  const before = describeCafe(now.no_cafe, now.name, now.distance_m);
+  const after = describeCafe(edit.no_cafe, edit.cafe_name, edit.cafe_distance_m);
+  return before === after ? [] : [{ label: 'Nearby cafe', before, after }];
 }
 
 // ===== PLAYGROUND DETAILS =====

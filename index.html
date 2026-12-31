@@ -211,6 +211,10 @@
                   <input type="checkbox" id="filterHasBubbler">
                   Bubbler 💧
                 </label>
+                <label class="feature-filter-option" id="cafeFilter">
+                  <input type="checkbox" id="filterHasCafe">
+                  Cafe within 200 m ☕
+                </label>
               </div>
             </div>
 
@@ -536,6 +540,10 @@
         <a href="https://opendata.transport.nsw.gov.au/">Transport for NSW</a> timetables
         (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). They cover weekdays, 7am to 7pm, and distances are in a straight line.
       </p>
+      <p style="font-size: var(--font-size-sm); color: var(--text-tertiary);">
+        Nearby cafes are from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (© OpenStreetMap contributors), so some may be
+        missing or have closed. Distances are in a straight line.
+      </p>
       <p style="font-style: italic; font-size: var(--font-size-sm); color: var(--text-tertiary);">
         © 2027 Playground data for personal use only. Scraping prohibited
       </p>
@@ -629,6 +637,22 @@
               <label class="checkbox-option"><input type="checkbox" id="edit-bubbler"> Bubbler</label>
               <label class="checkbox-option"><input type="checkbox" id="edit-accessible"> Accessible Features</label>
             </div>
+          </div>
+
+          <!-- Nearby cafe (existing playgrounds only) -->
+          <div class="form-group" id="editCafeSection">
+            <label class="filter-label">Nearby Cafe ☕</label>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="edit-cafe_name">Closest cafe:</label>
+                <input type="text" id="edit-cafe_name" class="form-input" maxlength="100" placeholder="Name, if you know it">
+              </div>
+              <div class="form-group">
+                <label for="edit-cafe_distance">Distance in metres (up to 200):</label>
+                <input type="number" id="edit-cafe_distance" class="form-input" min="0" max="200" step="1">
+              </div>
+            </div>
+            <label class="checkbox-option"><input type="checkbox" id="edit-no_cafe"> No cafe within 200 m</label>
           </div>
 
           <!-- Swings -->

@@ -29,6 +29,7 @@ let allVerifiedOptions = [];
 let allFoxOptions = [];
 let searchIndex = [];
 let searchIndexLoaded = false;
+let nearbyCafes = {};     // uid → nearest cafe within 200 m, from the search index
 let transitRatings = {};  // uid → public transport rating, from the search index
 
 // ===== FERRY TRACKING GLOBALS =====
@@ -336,7 +337,7 @@ function setupEventListeners() {
     const filterIds = [
         'filterHasTrampoline', 'filterHasSkatePark', 'filterHasLargeFlyingFox', 'filterHasSandpit',
         'filterHasScootTrack', 'filterHasWaterPlay', 'filterHasAccessibleFeatures',
-        'filterHasToilet', 'filterHasBBQ', 'filterHasBubbler', 'filterShowEstimated'
+        'filterHasToilet', 'filterHasBBQ', 'filterHasBubbler', 'filterHasCafe', 'filterShowEstimated'
     ];
     filterIds.forEach(id => {
         const el = document.getElementById(id);
@@ -738,7 +739,8 @@ function generateCompactFeaturesList(props) {
         createFacilitiesSection(props),
         createSecondaryFacilitiesSection(props),
         createSeatingSection(props),
-        createTransitSection(props)
+        createTransitSection(props),
+        createCafeSection(props)
     ];
 
     const equipmentSections = createEquipmentSections(props);
@@ -799,6 +801,16 @@ function createTransitSection(props) {
             <div style="font-size:var(--font-size-sm);color:var(--text-tertiary);">${detail}</div>
         </div>
     `;
+}
+
+function createCafeSection(props) {
+    const cafe = nearbyCafes[props.uid];
+    if (!cafe) return '';
+    // Anyone can edit names in OpenStreetMap, so show them as plain text only
+    const name = document.createElement('span');
+    name.textContent = cafe.name || 'Cafe';
+    const distance = cafe.distance_m == null ? ' nearby' : cafe.distance_m <= 20 ? ', right next door' : `, ${cafe.distance_m} m away`;
+    return `<div style="margin-bottom:8px;">☕ ${name.innerHTML}${distance}</div>`;
 }
 
 function createEquipmentSections(props) {
@@ -1185,6 +1197,7 @@ function getActiveFilters() {
         hasToilet:            document.getElementById('filterHasToilet')?.checked || false,
         hasBBQ:               document.getElementById('filterHasBBQ')?.checked || false,
         hasBubbler:           document.getElementById('filterHasBubbler')?.checked || false,
+        hasCafe:              document.getElementById('filterHasCafe')?.checked || false,
         showEstimated:        document.getElementById('filterShowEstimated')?.checked ?? true,
         selectedShade:        getSelectedShade(),
         selectedParking:      getSelectedParking(),
@@ -1205,6 +1218,7 @@ function shouldShowPlayground(playground, filters) {
     if (filters.hasToilet            && playground.toilet !== true)                return false;
     if (filters.hasBBQ               && playground.bbq !== true)                   return false;
     if (filters.hasBubbler           && playground.bubbler !== true)               return false;
+    if (filters.hasCafe              && !playground.cafe)                         return false;
 
     if (!filters.showEstimated && hasEstimatedRating(playground)) return false;
 
@@ -1539,6 +1553,8 @@ async function loadSearchIndex() {
         searchIndex = result.data;
         transitRatings = Object.fromEntries(searchIndex.filter(p => p.transit).map(p => [p.uid, p.transit]));
         document.getElementById('transitFilter').style.display = Object.keys(transitRatings).length ? '' : 'none';
+        nearbyCafes = Object.fromEntries(searchIndex.filter(p => p.cafe).map(p => [p.uid, p.cafe]));
+        document.getElementById('cafeFilter').style.display = Object.keys(nearbyCafes).length ? '' : 'none';
         console.log(`✅ Search index loaded: ${searchIndex.length} records`);
 
         // Extract filter options
@@ -1751,6 +1767,8 @@ async function editPlayground(uniqueId) {
     populateEditForm(data);
     initialiseEditModalKeywords();
     populateEditModalKeywords(data);
+    document.getElementById('editCafeSection').style.display = '';
+    populateCafeFields(normalizedId);
     document.getElementById('editModal').style.display = 'block';
 }
 
@@ -1786,7 +1804,40 @@ function populateEditForm(data) {
     });
 }
 
+// Nearby cafe in the edit form. Only sent if it was changed, so other edits don't overwrite it.
+let cafeBeforeEdit = '';
+
+function readCafeFields() {
+    const name     = document.getElementById('edit-cafe_name').value.trim();
+    const distance = document.getElementById('edit-cafe_distance').value;
+    const noCafe   = document.getElementById('edit-no_cafe').checked;
+    return noCafe ? { no_cafe: true } : { no_cafe: false, cafe_name: name || null, cafe_distance_m: distance === '' ? null : Number(distance) };
+}
+
+function updateCafeInputs() {
+    const noCafe = document.getElementById('edit-no_cafe').checked;
+    ['edit-cafe_name', 'edit-cafe_distance'].forEach(id => { document.getElementById(id).disabled = noCafe; });
+}
+
+function populateCafeFields(uid) {
+    const cafe = nearbyCafes[uid];
+    document.getElementById('edit-cafe_name').value     = cafe?.name || '';
+    document.getElementById('edit-cafe_distance').value = cafe?.distance_m ?? '';
+    document.getElementById('edit-no_cafe').checked     = searchIndex.some(p => p.uid === uid && p.no_cafe);
+    updateCafeInputs();
+    cafeBeforeEdit = JSON.stringify(readCafeFields());
+}
+
+function getCafeChange() {
+    const cafe = readCafeFields();
+    if (JSON.stringify(cafe) === cafeBeforeEdit) return {};
+    if (cafe.no_cafe || cafe.cafe_name || cafe.cafe_distance_m !== null) return cafe;
+    // Everything was cleared: the cafe that was listed isn't there
+    return nearbyCafes[currentEditingPlayground.uid] ? { no_cafe: true } : {};
+}
+
 function setupModalEventListeners() {
+    document.getElementById('edit-no_cafe').addEventListener('change', updateCafeInputs);
     const modal    = document.getElementById('editModal');
     const closeBtn = document.getElementById('closeModalBtn');
     setupPhotoInput();
@@ -1867,6 +1918,7 @@ function openNewPlaygroundModal(lat, lng) {
     desc.textContent   = `Location: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
     currentEditingPlayground = { uid: null, isNew: true, lat, lng, data: {} };
     clearEditForm();
+    document.getElementById('editCafeSection').style.display = 'none';
     modal.style.display = 'block';
     showNotification('Fill in the playground details below', 'success');
 }
@@ -2227,6 +2279,7 @@ async function submitEditToSupabase(formData) {
                 status: 'pending'
             });
             if (!formData.hasNewPhoto) delete payload.photo;
+            Object.assign(payload, getCafeChange());
             await postToEdgeFunction('playgrounds_edits', payload);
             return { success: true };
         }

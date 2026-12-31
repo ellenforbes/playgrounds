@@ -4,7 +4,8 @@
 // Request: { type, id, code } to view, plus action: 'approve' or 'reject' to finish the review.
 // Deploy with "Verify JWT" off: the publishable key is checked in serveJson() instead.
 import {
-  adminClient, describeChanges, isValidReview, playgroundFields, reply, type Row, serveJson, type SubmissionType, TYPES,
+  adminClient, describeCafeChange, describeChanges, isValidReview, playgroundFields, reply, type Row, serveJson,
+  type SubmissionType, TYPES,
 } from '../_shared/submissions.ts';
 
 type Client = ReturnType<typeof adminClient>;
@@ -28,6 +29,15 @@ async function approveEdit(supabase: Client, edit: Row) {
   if (geom) Object.assign(update, { geom, boundaries_updated: false });
   update.last_visit_date = edit.submitted_at;
   check(await supabase.from('playgrounds_main').update(update).eq('uid', edit.uid).select('uid').single());
+  if (edit.no_cafe != null) {
+    check(await supabase.from('playground_cafe_edits').upsert({
+      uid: edit.uid,
+      no_cafe: edit.no_cafe,
+      name: edit.cafe_name,
+      distance_m: edit.cafe_distance_m,
+      updated_at: new Date().toISOString(),
+    }));
+  }
 }
 
 async function approveNew(supabase: Client, playground: Row) {
@@ -67,7 +77,7 @@ serveJson(async (body) => {
       name: submission.name,
       submittedBy: submission.submitted_by_email,
       submittedAt: submission.submitted_at,
-      changes: describeChanges(submission, current),
+      changes: [...describeChanges(submission, current), ...await describeCafeChange(supabase, submission)],
       lat: submission.lat,
       lng: submission.lng,
       photoUrl: photo?.data?.signedUrl,
