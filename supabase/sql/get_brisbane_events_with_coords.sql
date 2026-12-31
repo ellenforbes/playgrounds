@@ -23,6 +23,7 @@
 CREATE OR REPLACE FUNCTION public.get_brisbane_events_with_coords()
  RETURNS TABLE(id uuid, subject text, description text, start_datetime timestamp with time zone, formatteddatetime text, event_type json, agerange json, latitude numeric, longitude numeric, cost text, bookingsrequired text, web_link text, location text, display_category text)
  LANGUAGE plpgsql
+ SET search_path = public, pg_temp  -- keeps Supabase's Security Advisor happy; rerunning without it brings the warning back
 AS $function$
 BEGIN
   RETURN QUERY

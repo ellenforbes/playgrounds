@@ -5,9 +5,12 @@
 ALTER VIEW public.playgrounds_search SET (security_invoker = on);
 ALTER VIEW public.childcare_qld_with_url SET (security_invoker = on);
 
--- Check: reads both views as the public would. It should show row counts and no error.
+-- Check: reads both views as the public would. Both "fixed" columns should be true, and the counts
+-- shouldn't be 0.
 BEGIN;
 SET LOCAL ROLE anon;
-SELECT (SELECT count(*) FROM public.playgrounds_search) AS playgrounds_search,
-       (SELECT count(*) FROM public.childcare_qld_with_url) AS childcare_qld_with_url;
+SELECT (SELECT 'security_invoker=on' = ANY (reloptions) FROM pg_class WHERE oid = 'public.playgrounds_search'::regclass) AS playgrounds_fixed,
+       (SELECT 'security_invoker=on' = ANY (reloptions) FROM pg_class WHERE oid = 'public.childcare_qld_with_url'::regclass) AS childcare_fixed,
+       (SELECT count(*) FROM public.playgrounds_search) AS playgrounds,
+       (SELECT count(*) FROM public.childcare_qld_with_url) AS childcare_centres;
 COMMIT;
