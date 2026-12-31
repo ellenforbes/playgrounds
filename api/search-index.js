@@ -1,9 +1,5 @@
 const { createClient } = require('@supabase/supabase-js');
-
-// The site covers the Hunter Region northwards. This leaves out everything south of Lake Macquarie
-// (Central Coast, Sydney, ACT) and NSW west of the Upper Hunter (e.g. Forbes). The map and its search
-// only show playgrounds in this list, so they're hidden from the site but still in Supabase.
-const inCoverageArea = ({ lat, lng }) => lat > -33.2 && (lat > -29 || lng > 149.7);
+const { inCoverageArea } = require('./_coverage');
 
 module.exports = async (req, res) => {
   try {
@@ -15,6 +11,7 @@ module.exports = async (req, res) => {
     ]);
 
     if (error) throw new Error(error.message);
+    // The map and its search only show playgrounds in this list
     const data = all.filter(inCoverageArea);
 
     // Public transport ratings. If they can't be loaded, the map still works without them.
