@@ -1,7 +1,10 @@
 'use strict';
 
 /* ── State ─────────────────────────────────────────────────── */
+const TABS = ['playgrounds', 'childcare', 'events'];
+
 const state = {
+  tab:          TABS.find(t => location.hash === `#${t}`) ?? 'playgrounds',
   areas:        [],          // every SA2 area
   councils:     [],          // every council
   merged:       [],          // SA2 areas in the selected councils
@@ -71,14 +74,16 @@ async function fetchJSON(url) {
 }
 
 async function loadData() {
-  const [stats, stories] = await Promise.all([
+  const [stats, childcareStats, stories] = await Promise.all([
     fetchJSON('/api/playground-stats'),
+    fetchJSON('/api/childcare-stats').catch(err => { console.error('[stats.js]', err); return null; }),
     fetchJSON('/api/story-times').catch(err => { console.error('[stats.js]', err); return null; }),
   ]);
 
   state.areas    = stats.areas;
   state.councils = stats.councils;
   state.stories  = stories;
+  prepareChildcare(childcareStats);
   state.lastFetched = new Date();
 
   rebuildLGADropdown();
@@ -212,12 +217,27 @@ function initLGADropdown() {
 }
 
 /* ── SA2 multi-select dropdown ───────────────────────────────*/
+
+// Every area with a playground or a childcare centre, in the selected councils
+function areaChoices() {
+  const all = new Map([...childcare.areas, ...state.areas].map(a => [a.sa2_code, a]));
+  return [...all.values()]
+    .filter(a => isSelectedLGA(a.lga))
+    .sort((a, b) => a.lga.localeCompare(b.lga) || a.sa2_name.localeCompare(b.sa2_name));
+}
+
+function areasChanged() {
+  if (state.tab === 'childcare') { renderChildcare(); return; }
+  renderKPIs();
+  renderTable();
+}
+
 function rebuildSA2Dropdown() {
   const list = $('sa2-options-list');
   const term = ($('sa2-search')?.value ?? '').toLowerCase();
 
   // Filter options: match search term AND current LGA filter
-  const options = state.merged.filter(r =>
+  const options = areaChoices().filter(r =>
     (!term || r.sa2_name.toLowerCase().includes(term) || r.lga.toLowerCase().includes(term))
   );
 
@@ -244,7 +264,7 @@ function rebuildSA2Dropdown() {
       else            state.selectedSA2s.delete(code);
       cb.closest('.sa2-option').classList.toggle('selected', cb.checked);
       updateSA2Trigger();
-      renderTable();
+      areasChanged();
     });
   });
 
@@ -252,11 +272,11 @@ function rebuildSA2Dropdown() {
 }
 
 function updateSA2Trigger() {
-  const byCode = Object.fromEntries(state.merged.map(r => [r.sa2_code, r.sa2_name]));
+  const byCode = Object.fromEntries(areaChoices().map(r => [r.sa2_code, r.sa2_name]));
   showTags('sa2', 'All SA2 areas', [...state.selectedSA2s].map(code => [code, byCode[code] ?? code]), code => {
     state.selectedSA2s.delete(code);
     rebuildSA2Dropdown();
-    renderTable();
+    areasChanged();
   });
 }
 
@@ -267,18 +287,18 @@ function initSA2Dropdown() {
 
   $('sa2-select-all').addEventListener('click', () => {
     const term = ($('sa2-search')?.value ?? '').toLowerCase();
-    const visible = state.merged.filter(r =>
+    const visible = areaChoices().filter(r =>
       !term || r.sa2_name.toLowerCase().includes(term) || r.lga.toLowerCase().includes(term)
     );
     visible.forEach(r => state.selectedSA2s.add(r.sa2_code));
     rebuildSA2Dropdown();
-    renderTable();
+    areasChanged();
   });
 
   $('sa2-clear-all').addEventListener('click', () => {
     state.selectedSA2s.clear();
     rebuildSA2Dropdown();
-    renderTable();
+    areasChanged();
   });
 }
 
@@ -615,10 +635,13 @@ const STORY_KINDS = [
 
 function renderStories() {
   destroyChart('stories');
-  const rows = state.stories?.data ?? [];
+  const all  = state.stories?.data ?? [];
+  const rows = all.filter(r => isSelectedLGA(r.lga));
   $('story-chart-wrap').style.display = rows.length ? '' : 'none';
   if (!rows.length) {
-    $('story-sub').textContent = state.stories
+    $('story-sub').textContent = all.length
+      ? `Only ${all.map(r => r.lga).join(', ')} can be compared. Choose one of them to see its sessions.`
+      : state.stories
       ? 'Libraries are on a break, so there are no full weeks to compare yet.'
       : 'Could not load the sessions.';
     $('story-table').innerHTML = '';
@@ -679,14 +702,23 @@ function renderAllCharts() {
   renderFeatureBars('feature-fenced-bars', 'fenced',          C.green);
   renderFeatureBars('feature-access-bars', 'accessible',      C.green);
   renderFeatureNote();
-  renderStories();
 }
 
 /* ── Full render ─────────────────────────────────────────────*/
+// Only the open tab is drawn, because charts can't size themselves while hidden
 function render() {
-  renderKPIs();
-  renderTable();
-  renderAllCharts();
+  TABS.forEach(t => {
+    $(`panel-${t}`).hidden = t !== state.tab;
+    $(`tab-${t}`).setAttribute('aria-selected', t === state.tab);
+  });
+  document.querySelectorAll('[data-for]').forEach(el => {
+    el.style.display = el.dataset.for.split(' ').includes(state.tab) ? '' : 'none';
+  });
+  if (!state.lastFetched) return;
+
+  if (state.tab === 'childcare')   renderChildcare();
+  else if (state.tab === 'events') renderStories();
+  else { renderKPIs(); renderTable(); renderAllCharts(); }
   if (state.lastFetched) {
     $('last-updated').textContent =
       `Loaded ${state.lastFetched.toLocaleTimeString('en-AU')}`;
@@ -708,6 +740,14 @@ async function init() {
 
 /* ── Event listeners ─────────────────────────────────────────*/
 $('refresh-btn').addEventListener('click', init);
+
+document.querySelectorAll('.stats-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.tab = btn.dataset.tab;
+    history.replaceState(null, '', `#${state.tab}`);  // so a tab can be linked to
+    render();
+  });
+});
 
 // table-search is now hidden; SA2 multiselect is the primary filter
 const _ts = $('table-search');
@@ -737,4 +777,5 @@ document.querySelectorAll('.stats-age-btn').forEach(btn => {
 /* ── Boot ────────────────────────────────────────────────────*/
 initLGADropdown();
 initSA2Dropdown();
+render();  // show the right tab while the figures load
 init();

@@ -1902,6 +1902,36 @@ label,
     white-space: nowrap;
 }
 
+/* ── Tabs ───────────────────────────────────────────────── */
+.stats-tabs {
+    display: flex;
+    gap: 6px;
+    margin-top: 20px;
+    border-bottom: 2px solid var(--supplementary);
+}
+
+.stats-tab {
+    font-family: var(--font-family);
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    padding: 10px 18px;
+    margin-bottom: -2px;
+    border: none;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.stats-tab:hover { color: var(--primary); }
+.stats-tab[aria-selected="true"] { color: var(--primary); border-bottom-color: var(--primary); }
+
+@media (max-width: 600px) {
+    .stats-tabs { gap: 0; }
+    .stats-tab  { flex: 1; padding: 10px 4px; font-size: var(--font-size-sm); }
+}
+
 /* ── Section label ──────────────────────────────────────── */
 .stats-section-label {
     font-size: 11px;
@@ -2544,6 +2574,9 @@ th:hover .sort-icon { opacity: 0.6; }
 .feat-track   { flex: 1; height: 8px; background: #f3f0ff; border-radius: 4px; overflow: hidden; }
 .feat-fill    { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
 .feat-pct     { font-size: 11px; width: 34px; text-align: right; color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+
+.feat-wide .feat-label { width: 170px; }
+@media (max-width: 600px) { .feat-wide .feat-label { width: 120px; } }
 
 /* ── Stats page footer ──────────────────────────────────── */
 .stats-footer {

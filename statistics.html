@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Playground Statistics</title>
+  <title>Statistics | Out &amp; About Kids</title>
   <link rel="stylesheet" href="styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
@@ -20,12 +20,19 @@
         Back to map
       </a>
       <div class="stats-title">
-        <h1>Playground Statistics</h1>
-        <p>Council playgrounds compared with the number of children, by council and SA2 area</p>
+        <h1>Statistics</h1>
+        <p>Playgrounds, childcare and library sessions compared with the number of children, by council and SA2 area</p>
       </div>
     </div>
     <span class="stats-abs-badge">ABS population data</span>
   </header>
+
+  <!-- ── Tabs ───────────────────────────────────────────── -->
+  <nav class="stats-tabs" role="tablist">
+    <button class="stats-tab" role="tab" id="tab-playgrounds" aria-controls="panel-playgrounds" data-tab="playgrounds">🛝 Playgrounds</button>
+    <button class="stats-tab" role="tab" id="tab-childcare" aria-controls="panel-childcare" data-tab="childcare">🏫 Childcare</button>
+    <button class="stats-tab" role="tab" id="tab-events" aria-controls="panel-events" data-tab="events">⭐ Events</button>
+  </nav>
 
   <!-- ── Controls ───────────────────────────────────────── -->
   <div class="stats-controls">
@@ -48,7 +55,7 @@
       </div>
     </div>
 
-    <div class="stats-ctrl-group">
+    <div class="stats-ctrl-group" data-for="playgrounds">
       <span class="stats-ctrl-label">Age groups</span>
       <div class="stats-age-toggles">
         <button class="stats-age-btn active" data-age="0_4">0–4 yrs</button>
@@ -58,7 +65,7 @@
     </div>
 
     <div class="sa2-refresh-group">
-      <div class="stats-ctrl-group">
+      <div class="stats-ctrl-group" data-for="playgrounds childcare">
         <span class="stats-ctrl-label">SA2 areas</span>
         <div class="sa2-multiselect-wrap" id="sa2-multiselect-wrap">
           <div class="sa2-multiselect-trigger" id="sa2-trigger">
@@ -83,6 +90,9 @@
       <button class="stats-refresh-btn" id="refresh-btn">↻ Refresh</button>
     </div>
   </div>
+
+  <!-- ══ Playgrounds ════════════════════════════════════════ -->
+  <section class="stats-panel" id="panel-playgrounds" role="tabpanel" aria-labelledby="tab-playgrounds">
 
   <!-- ── KPI cards ──────────────────────────────────────── -->
   <div class="stats-section-label">Overview</div>
@@ -172,6 +182,90 @@
     </div>
   </div>
 
+  <!-- ── SA2 table ──────────────────────────────────────── -->
+  <div class="stats-section-label">SA2 area breakdown</div>
+  <div class="stats-table-wrap" id="table-wrap">
+    <div class="stats-loading"><div class="stats-spinner"></div></div>
+  </div>
+
+  </section>
+
+  <!-- ══ Childcare ══════════════════════════════════════════ -->
+  <section class="stats-panel" id="panel-childcare" role="tabpanel" aria-labelledby="tab-childcare">
+    <div class="stats-chart-card" id="childcare-message" style="display:none;margin-top:28px"></div>
+    <div id="childcare-content">
+
+      <div class="stats-section-label">Overview</div>
+      <div class="stats-kpi-row" id="childcare-kpis"></div>
+
+      <div class="stats-section-label">By council</div>
+      <div class="stats-chart-card" style="margin-bottom:24px">
+        <div class="stats-chart-header">
+          <div>
+            <div class="stats-chart-title">Approved childcare places per 100 children</div>
+            <div class="stats-chart-sub">Places are the most children a centre may have at once, not its vacancies</div>
+          </div>
+          <span class="stats-chart-tag tag-purple">By council</span>
+        </div>
+        <div style="position:relative;height:280px"><canvas id="chart-childcare-places"></canvas></div>
+      </div>
+
+      <div class="stats-grid-2">
+        <div class="stats-chart-card">
+          <div class="stats-chart-header">
+            <div>
+              <div class="stats-chart-title">Rated above the national standard</div>
+              <div class="stats-chart-sub">Exceeding or Excellent, as a share of rated centres</div>
+            </div>
+          </div>
+          <div id="childcare-exceeding"></div>
+        </div>
+        <div class="stats-chart-card">
+          <div class="stats-chart-header">
+            <div>
+              <div class="stats-chart-title">Still working towards the national standard</div>
+              <div class="stats-chart-sub">As a share of rated centres</div>
+            </div>
+          </div>
+          <div id="childcare-working"></div>
+        </div>
+      </div>
+
+      <div class="stats-section-label">By SA2 area</div>
+      <div class="stats-grid-2">
+        <div class="stats-chart-card">
+          <div class="stats-chart-header">
+            <div>
+              <div class="stats-chart-title">Fewest under school age places</div>
+              <div class="stats-chart-sub">Places per 100 children aged 0–4, in areas with at least 100 of them</div>
+            </div>
+          </div>
+          <div id="childcare-fewest"></div>
+        </div>
+        <div class="stats-chart-card">
+          <div class="stats-chart-header">
+            <div>
+              <div class="stats-chart-title">Most under school age places</div>
+              <div class="stats-chart-sub">Over 100 means more places than local children, so families come from other areas</div>
+            </div>
+          </div>
+          <div id="childcare-most"></div>
+        </div>
+      </div>
+
+      <div class="stats-table-wrap" id="childcare-table"></div>
+      <div class="stats-chart-sub" style="margin-top:12px">
+        "Under school age" means long day care, preschool or kindergarten; some of these centres also take school
+        children. "School age" means centres that only offer before school, after school or vacation care. Family day
+        care isn't in the places, because schemes have no approved number. Temporarily closed centres are left out.
+        Areas with neither a centre nor a council playground aren't listed.
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ Events ═════════════════════════════════════════════ -->
+  <section class="stats-panel" id="panel-events" role="tabpanel" aria-labelledby="tab-events">
+
   <!-- ── Story and rhyme times ──────────────────────────── -->
   <div class="stats-section-label">Library story and rhyme times</div>
   <div class="stats-chart-card" style="margin-bottom:24px">
@@ -190,23 +284,21 @@
     </div>
   </div>
 
-  <!-- ── SA2 table ──────────────────────────────────────── -->
-  <div class="stats-section-label">SA2 area breakdown</div>
-  <div class="stats-table-wrap" id="table-wrap">
-    <div class="stats-loading"><div class="stats-spinner"></div></div>
-  </div>
+  </section>
 
   <!-- ── Footer ─────────────────────────────────────────── -->
   <footer class="stats-footer">
     <div style="display:flex;gap:20px;flex-wrap:wrap">
       <span>SA2 population: <a href="https://www.abs.gov.au/census" target="_blank" rel="noopener">ABS Census 2021 (G04)</a></span>
       <span>SA2 boundaries: ABS, from the Digital Atlas of Australia (CC BY 4.0)</span>
-      <span>Playgrounds: Supabase database</span>
+      <span>Childcare: ACECQA national register</span>
+      <span>Council boundaries for childcare: © State of Queensland (Department of Resources)</span>
     </div>
     <span id="last-updated"></span>
   </footer>
 
 </div><!-- /stats-container -->
+<script src="stats-childcare.js"></script>
 <script src="stats.js"></script>
 </body>
 </html>
