@@ -456,20 +456,20 @@
                   🏫 Long Day Care
                 </label>
                 <label class="feature-filter-option">
-                  <input type="checkbox" class="childcare-service-cb" value="kindergarten_program">
-                  🎓 Long Day Care with Kindergarten program
+                  <input type="checkbox" id="childcareKindyAll">
+                  🎓 Kindy
                 </label>
-                <label class="feature-filter-option">
-                  <input type="checkbox" class="childcare-service-cb" value="preschool_kindergarten_part_of_school">
-                  🎓 Preschool / Kinder (Part of School)
+                <label class="feature-filter-option" style="margin-left:22px;">
+                  <input type="checkbox" class="childcare-service-cb" value="standalone_kindy">
+                  Standalone, no extended hours
                 </label>
-                <label class="feature-filter-option">
-                  <input type="checkbox" class="childcare-service-cb" value="preschool_kindergarten_stand_alone">
-                  🎓 Preschool / Kinder (Stand Alone)
-                </label>
-                <label class="feature-filter-option">
+                <label class="feature-filter-option" style="margin-left:22px;">
                   <input type="checkbox" class="childcare-service-cb" value="extended_hours_kindy">
-                  🎓 Kindy with extended hours
+                  Standalone, extended hours
+                </label>
+                <label class="feature-filter-option" style="margin-left:22px;">
+                  <input type="checkbox" class="childcare-service-cb" value="daycare_kindy">
+                  In a daycare (takes younger children too)
                 </label>
                 <label class="feature-filter-option">
                   <input type="checkbox" class="childcare-service-cb" value="outside_school_hours_care_after_school">
@@ -489,13 +489,16 @@
                 Untick all to show every centre.
               </p>
               <p style="font-size:0.73rem;color:#6b7280;margin-top:7px;line-height:1.4;">
-                <strong>Kindergarten program:</strong> only shows daycares recorded as having one in the national
-                register. Others may run one too, so check with the centre.
+                <strong>Kindy:</strong> standalone kindies only take children from about 3. Extended hours means
+                the kindy is registered for long day care. Daycares with a kindy program have long hours too.
               </p>
             </div>
 
             <div class="filter-section filter-placeholder">
-              <p>Source: Australian Children's Education and Care Quality Authority (ACECQA)</p>
+              <p>Sources: Australian Children's Education and Care Quality Authority (ACECQA). Kindergarten programs:
+                <a href="https://earlychildhood.qld.gov.au/freekindy" target="_blank" rel="noopener noreferrer">Free Kindy Finder</a>,
+                © State of Queensland (Department of Education),
+                <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>
             </div>
 
           </div><!-- /filter-panel-childcare -->

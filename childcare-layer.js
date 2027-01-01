@@ -53,6 +53,8 @@ let childcareIsLoading    = false;
 let childcareMovedWhileLoading = false;    // the map moved during a load, so load again afterwards
 let childcareScoreSlider  = null;
 let childcareServiceFilters = new Set();   // empty Set = "show all"
+let freeKindyIds          = null;          // centres on the Free Kindy Finder; null if the list can't be loaded
+let extraKindies          = [];            // state school kindies on the finder but not in the national register
 
 // ── Score helpers ─────────────────────────────────────────────────────────────
 
@@ -93,23 +95,56 @@ function isExtendedHoursKindy(centre) {
     return startingAge(centre.conditions_on_approval) >= 36;
 }
 
-// Services worked out from the register rather than listed in it. The keys are also the tick box values in index.html.
-const DERIVED_SERVICES = {
-    kindergarten_program: ['🎓', 'Kindergarten program'],
-    extended_hours_kindy: ['🎓', 'Kindy with extended hours'],
+// The three types of kindy, worked out from the register and the Free Kindy list. The keys are also the tick box values in index.html.
+const KINDY_TYPES = {
+    standalone_kindy:     ['🎓', 'Standalone kindy, no extended hours'],
+    extended_hours_kindy: ['🎓', 'Standalone kindy, extended hours'],
+    daycare_kindy:        ['🎓', 'Kindergarten program'],
 };
 
-// The services a centre offers, for both its pop-up and the filters. The register lists a daycare that runs a
-// kindergarten program and a kindy with extended hours the same way, so those two get their own wording.
+// The services a centre offers, for both its pop-up and the filters. Each centre is at most one type of kindy.
 function childcareServices(centre) {
     const services = Object.keys(CHILDCARE_SERVICE_LABELS).filter(key => isYes(centre[key]));
-    if (!services.includes('long_day_care')) return services;
+    const others   = services.filter(key => key !== 'long_day_care' && !key.startsWith('preschool_'));
+    const ticked   = services.some(key => key.startsWith('preschool_'));
 
-    const others = services.filter(key => key !== 'long_day_care' && !key.startsWith('preschool_'));
     if (isExtendedHoursKindy(centre)) return ['extended_hours_kindy', ...others];
+    if (!services.includes('long_day_care')) return [...(ticked ? ['standalone_kindy'] : []), ...others];
 
-    const runsKindy = services.some(key => key.startsWith('preschool_'));
-    return ['long_day_care', ...(runsKindy ? ['kindergarten_program'] : []), ...others];
+    const runsKindy = ticked || freeKindyIds?.has(centre.service_approval_number);
+    return ['long_day_care', ...(runsKindy ? ['daycare_kindy'] : []), ...others];
+}
+
+// A line under the services: what we can't be sure of about a centre's kindy
+function kindyNote(centre, services) {
+    if (services.includes('standalone_kindy') || services.includes('extended_hours_kindy')) {
+        const atSchool = isYes(centre.preschool_kindergarten_part_of_school) ? 'Part of a school. ' : '';
+        return `${atSchool}Check the hours with the kindy.`;
+    }
+    if (freeKindyIds && services.includes('long_day_care') && !services.includes('daycare_kindy')) {
+        return 'Kindergarten program: not listed, so check with the centre.';
+    }
+    return '';
+}
+
+// Loads the Free Kindy list once. Without it, daycares are labelled from the national register alone.
+let freeKindyLoading = null;
+function loadFreeKindy() {
+    freeKindyLoading ??= (async () => {
+        const { data, error } = await supabaseClient.from('childcare_free_kindy')
+            .select('centre_id,finder_name,address,suburb,postcode,latitude,longitude,website').limit(10000);
+        if (error || !data.length) {
+            console.warn('Free Kindy list not available:', error?.message ?? 'empty');
+            return;
+        }
+        freeKindyIds = new Set(data.map(k => k.centre_id));
+        extraKindies = data.filter(k => k.latitude && k.longitude).map(k => ({
+            service_approval_number: k.centre_id, service_name: k.finder_name, service_address: k.address,
+            suburb: k.suburb, postcode: k.postcode, latitude: k.latitude, longitude: k.longitude, url: k.website,
+            preschool_kindergarten_part_of_school: 'Yes', not_in_register: true,
+        }));
+    })();
+    return freeKindyLoading;
 }
 
 // ── Triangle marker ────────────────────────────────────────────────────────────
@@ -189,12 +224,14 @@ function createChildcarePopup(centre) {
     }).join('');
 
     // Services offered
-    const serviceItems = childcareServices(centre)
+    const services = childcareServices(centre);
+    const note = kindyNote(centre, services);
+    const serviceItems = services
         .map(key => {
-            const [icon, label] = DERIVED_SERVICES[key] ?? [CHILDCARE_SERVICE_ICONS[key], CHILDCARE_SERVICE_LABELS[key]];
+            const [icon, label] = KINDY_TYPES[key] ?? [CHILDCARE_SERVICE_ICONS[key], CHILDCARE_SERVICE_LABELS[key]];
             return `<div style="padding:2px 0;font-size:0.82rem;">${icon} ${label}</div>`;
         })
-        .join('');
+        .join('') + (note ? `<div style="padding-top:3px;font-size:0.75rem;color:#6b7280;">${note}</div>` : '');
 
     // Family day care is registered at the scheme's address, not where children are cared for
     const familyDayCareNote = centre.service_type === 'Family Day Care'
@@ -212,6 +249,14 @@ function createChildcarePopup(centre) {
            </div>`
         : '';
 
+    const notInRegisterNote = centre.not_in_register
+        ? `<div style="margin-top:8px;padding:8px 10px;background:#eff6ff;border-left:3px solid #2563eb;
+                       border-radius:4px;font-size:0.82rem;line-height:1.4;color:#374151;">
+             ℹ️ <strong>Not from ACECQA.</strong> This state school kindy is listed on the Queensland Government's
+             Free Kindy Finder, but not in the national childcare register, so it has no rating here.
+           </div>`
+        : '';
+
     return `
 <div style="font-family:system-ui,-apple-system,sans-serif;min-width:290px;max-width:340px;padding:12px;">
 
@@ -224,10 +269,11 @@ function createChildcarePopup(centre) {
         : ''}
     ${closedNote}
     ${familyDayCareNote}
+    ${notInRegisterNote}
   </div>
 
   <!-- Score (hover to expand QA breakdown) -->
-  <div style="margin-bottom:10px;position:relative;">
+  ${centre.not_in_register ? '' : `<div style="margin-bottom:10px;position:relative;">
     <span style="font-size:0.82rem;color:#6b7280;">NQS Score: </span>
     <span id="childcare-score-${id}"
           style="font-weight:700;color:${color};font-size:1.05rem;
@@ -249,7 +295,7 @@ function createChildcarePopup(centre) {
       </div>
       ${qaRows}
     </div>
-  </div>
+  </div>`}
 
   ${centre.overall_rating
     ? `<div style="margin-bottom:8px;font-size:0.82rem;">
@@ -312,7 +358,7 @@ function filterChildcareMarkers() {
     if (!childcareLayerGroup || !map) return;
 
     const [minScore, maxScore] = getChildcareScoreRange();
-    const wanted = new Map(childcareAllLoaded
+    const wanted = new Map([...childcareAllLoaded, ...extraKindies]
         .filter(centre => childcareMatchesFilters(centre, minScore, maxScore))
         .map(centre => [centre.service_approval_number, centre]));
 
@@ -391,6 +437,7 @@ async function loadChildcareForViewport() {
             'url',
         ].join(',');
 
+        const freeKindy = loadFreeKindy();
         const { data, error } = await supabaseClient
             .from('childcare_qld_with_url')
             .select(COLUMNS)
@@ -400,6 +447,7 @@ async function loadChildcareForViewport() {
             .lte('latitude',  bounds.getNorth())
             .gte('longitude', bounds.getWest())
             .lte('longitude', bounds.getEast());
+        await freeKindy;
 
         if (error) throw new Error(error.message);
 
@@ -488,15 +536,28 @@ function initialiseChildcareScoreSlider() {
 // ── Service filter checkboxes ──────────────────────────────────────────────────
 
 function initialiseChildcareServiceFilters() {
-    document.querySelectorAll('.childcare-service-cb').forEach(cb => {
-        cb.addEventListener('change', () => {
-            childcareServiceFilters.clear();
-            document.querySelectorAll('.childcare-service-cb:checked').forEach(checked => {
-                childcareServiceFilters.add(checked.value);
-            });
-            if (childcareVisible) filterChildcareMarkers();
+    const apply = () => {
+        childcareServiceFilters.clear();
+        document.querySelectorAll('.childcare-service-cb:checked').forEach(checked => {
+            childcareServiceFilters.add(checked.value);
         });
+        if (childcareVisible) filterChildcareMarkers();
+    };
+    document.querySelectorAll('.childcare-service-cb').forEach(cb => cb.addEventListener('change', apply));
+
+    // "Kindy" ticks or unticks its three types, and shows a dash when only some are ticked
+    const all   = document.getElementById('childcareKindyAll');
+    const types = [...document.querySelectorAll('.childcare-service-cb')].filter(cb => cb.value in KINDY_TYPES);
+    if (!all) return;
+    all.addEventListener('change', () => {
+        types.forEach(cb => { cb.checked = all.checked; });
+        apply();
     });
+    types.forEach(cb => cb.addEventListener('change', () => {
+        const ticked = types.filter(t => t.checked).length;
+        all.checked = ticked === types.length;
+        all.indeterminate = ticked > 0 && ticked < types.length;
+    }));
 }
 
 // ── Patch updateTopicCount to handle childcare tab ────────────────────────────
