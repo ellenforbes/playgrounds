@@ -1485,7 +1485,6 @@ function createPoolPopupContent(pool) {
             ${closed ? `<div style="margin-bottom:6px;">⚠️ <strong>${closed}</strong> (January 2027)</div>` : ''}
             ${place ? `<div style="margin-bottom:6px;">🏊 ${place}</div>` : ''}
             ${season ? `<div style="margin-bottom:6px;">📅 ${season}</div>` : ''}
-            <div>🕧 Check opening times with the ${pool.website ? 'pool or council' : 'council'} before you go</div>
         </div>
     `;
 }
