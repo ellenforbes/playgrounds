@@ -131,16 +131,23 @@ function kindyNote(centre, services) {
 let freeKindyLoading = null;
 function loadFreeKindy() {
     freeKindyLoading ??= (async () => {
-        const { data, error } = await supabaseClient.from('childcare_free_kindy')
-            .select('centre_id,finder_name,address,suburb,postcode,latitude,longitude,website').limit(10000);
+        const [{ data, error }, { data: links }] = await Promise.all([
+            supabaseClient.from('childcare_free_kindy')
+                .select('centre_id,finder_name,address,suburb,postcode,latitude,longitude,website').limit(10000),
+            supabaseClient.from('childcare_urls')
+                .select('service_approval_number,url').like('service_approval_number', 'FK-%'),
+        ]);
         if (error || !data.length) {
             console.warn('Free Kindy list not available:', error?.message ?? 'empty');
             return;
         }
         freeKindyIds = new Set(data.map(k => k.centre_id));
+        // The school's own page, where there is one. The finder only has a general page for these kindies.
+        const schoolLinks = new Map((links ?? []).map(l => [l.service_approval_number, l.url]));
         extraKindies = data.filter(k => k.latitude && k.longitude).map(k => ({
             service_approval_number: k.centre_id, service_name: k.finder_name, service_address: k.address,
-            suburb: k.suburb, postcode: k.postcode, latitude: k.latitude, longitude: k.longitude, url: k.website,
+            suburb: k.suburb, postcode: k.postcode, latitude: k.latitude, longitude: k.longitude,
+            url: schoolLinks.get(k.centre_id) || k.website,
             preschool_kindergarten_part_of_school: 'Yes', not_in_register: true,
         }));
     })();
