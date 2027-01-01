@@ -31,6 +31,7 @@ function prepareChildcare(data) {
   if (!data) return;
 
   // Areas shared by several councils are listed once, naming each of them
+  childcare.freeKindy = data.free_kindy;
   childcare.areas = data.areas.map(a => withRates({ ...a, lga: a.lgas.join(', ') }));
 
   childcare.councils = data.councils.map(c => {
@@ -74,7 +75,8 @@ function renderChildcareKPIs() {
     <div class="stats-kpi-card purple">
       <div class="stats-kpi-label">Long day care places per 100 children</div>
       <div class="stats-kpi-value">${fmt1(per100(sum('daycare_places'), sum('age_0_4')))}</div>
-      <div class="stats-kpi-sub">${fmt(sum('daycare_places'))} places · ${fmt(sum('age_0_4'))} children aged 0–4<br>${source}</div>
+      <div class="stats-kpi-sub">${fmt(sum('daycare_places'))} places · ${fmt(sum('age_0_4'))} children aged 0–4<br>${source}
+        ${childcare.freeKindy ? `<br>${fmt(sum('daycare_kindy_centres'))} of ${fmt(sum('daycare_centres'))} centres run a kindergarten program` : ''}</div>
     </div>
     <div class="stats-kpi-card purple">
       <div class="stats-kpi-label">Kindy places per 100 four-year-olds</div>
