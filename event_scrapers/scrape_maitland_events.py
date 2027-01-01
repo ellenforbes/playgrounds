@@ -13,12 +13,12 @@ MIN_EVENTS = 1  # fail the Action (and leave the table alone) if fewer are scrap
 # NSW school term dates are shared across scrapers (see nsw_school_terms.py)
 from nsw_school_terms import SCHOOL_TERM_DATES
 
-# Branch coordinates
+# Branch coordinates, the same as the site's library pins
 BRANCH_COORDINATES = {
-    "East Maitland": {"latitude": -32.7563, "longitude": 151.5944},
-    "Maitland": {"latitude": -32.7306, "longitude": 151.5581},
-    "Rutherford": {"latitude": -32.7167, "longitude": 151.5333},
-    "Thornton": {"latitude": -32.7833, "longitude": 151.6333}
+    "East Maitland": {"latitude": -32.759635, "longitude": 151.590163},
+    "Maitland": {"latitude": -32.729924, "longitude": 151.553076},
+    "Rutherford": {"latitude": -32.716863, "longitude": 151.52804},
+    "Thornton": {"latitude": -32.777567, "longitude": 151.640399}
 }
 
 class CombinedMaitlandLibraryScraper:
@@ -67,7 +67,7 @@ class CombinedMaitlandLibraryScraper:
                 
                 # Add all occurrences of this weekday in the term
                 while current <= end_date:
-                    if self.today <= current <= self.future_limit:
+                    if self.today.date() <= current.date() <= self.future_limit.date():
                         dates.append(current)
                     current += timedelta(days=7)
         
@@ -79,7 +79,9 @@ class CombinedMaitlandLibraryScraper:
         
         # Handle range (take start time)
         if '-' in time_str:
-            time_str = time_str.split('-')[0].strip()
+            start, end = (part.strip() for part in time_str.split('-', 1))
+            # "3.30 - 4.30pm" only says pm once, at the end
+            time_str = start if start.endswith(('am', 'pm')) else start + end[-2:]
         
         # Parse time
         try:
@@ -118,10 +120,9 @@ class CombinedMaitlandLibraryScraper:
             response = self.session.get(url, timeout=self.timeout)
             response.raise_for_status()
         except requests.RequestException as e:
-            # Keep going with the other pages; the minimum-count guard still
-            # stops the upload if nothing at all could be scraped
-            print(f"  ⚠ Could not fetch {url} after retries: {e}")
-            return []
+            # Stop here, so the events already in the table are kept. Carrying on would
+            # replace them with a list that has none of these weekly sessions.
+            raise SystemExit(f"❌ Could not fetch {url} after retries, so nothing was changed: {e}")
         
         soup = BeautifulSoup(response.content, 'html.parser')
         events = []

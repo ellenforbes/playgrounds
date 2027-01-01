@@ -1,6 +1,7 @@
 # Runs one of the scrapers on this computer (called by Windows Task Scheduler), for
 # sources that can't run on GitHub Actions:
 #   - scrape_newcastle_events.py: newcastlelibraries.com.au's Cloudflare blocks GitHub's servers
+#   - scrape_maitland_events.py: maitlandlibrary.com.au doesn't answer GitHub's servers
 #   - scrape_sunshinecoast_events.py: the council's site sends GitHub's servers blank pages (weekly)
 #   - scrape_facebook_events.py:  needs Ellen's logged-in Facebook Chrome profile
 #
@@ -40,6 +41,8 @@ try {
 
     $env:PYTHONIOENCODING = 'utf-8'
     Set-Location $workDir   # output JSON files are written here, not into the repo
+    # With 'Stop', the first line of any Python warning or error would end the run and hide the rest
+    $ErrorActionPreference = 'Continue'
     & $python $scraper *>&1 | ForEach-Object { Write-Log "$_" }
     Write-Log "exit code: $LASTEXITCODE"
 }

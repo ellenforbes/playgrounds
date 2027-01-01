@@ -1,8 +1,9 @@
 name: Scrape Maitland Events
 
+# No schedule: maitlandlibrary.com.au doesn't answer GitHub's runners, so this scraper runs
+# daily on Ellen's computer via Windows Task Scheduler instead (event_scrapers/run_local_scraper.ps1).
+# Manual runs are kept in case that changes.
 on:
-  schedule:
-    - cron: '55 18 * * *' # Run every day at 4:15am Brisbane TIme
   workflow_dispatch: # Allow manual triggering
 
 
