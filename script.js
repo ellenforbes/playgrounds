@@ -3,9 +3,11 @@
 let playgroundData = null;
 let eventsData = null;
 let librariesData = null;
+let poolsData = null;
 let markerClusterGroup;
 let eventsClusterGroup;
 let librariesClusterGroup;
+let poolsClusterGroup;
 let currentEditingPlayground = null;
 let map;
 let playgroundLookup = {};
@@ -396,6 +398,13 @@ function updateTopicCount() {
             librariesClusterGroup.eachLayer(m => { if (bounds.contains(m.getLatLng())) count++; });
         }
         label = `librar${count !== 1 ? 'ies' : 'y'}`;
+
+    } else if (activeFilterTab === 'pools') {
+        if (map && poolsClusterGroup) {
+            const bounds = map.getBounds();
+            poolsClusterGroup.eachLayer(m => { if (bounds.contains(m.getLatLng())) count++; });
+        }
+        label = `pool${count !== 1 ? 's' : ''}`;
     }
 
     document.querySelectorAll('.playgroundCount').forEach(el => {
@@ -489,6 +498,7 @@ function initialiseClusterGroup() {
 
     markerClusterGroup   = L.markerClusterGroup(clusterOpts(createClusterIcon));
     librariesClusterGroup = L.markerClusterGroup(clusterOpts(createLibraryClusterIcon));
+    poolsClusterGroup    = L.markerClusterGroup(clusterOpts(createPoolClusterIcon));
     eventsClusterGroup   = L.markerClusterGroup(clusterOpts(createEventClusterIcon));
 }
 
@@ -596,6 +606,7 @@ function addMarkersToMap() {
 
 let eventsVisible = false;
 let librariesVisible = false;
+let poolsVisible = false;
 let playgroundsVisible = true;    // Playgrounds start ON
 let activeFilterTab    = 'playgrounds';
 
@@ -656,6 +667,21 @@ function toggleLibraries() {
         btn?.classList.remove('libraries-hidden');
         librariesVisible = true;
         switchFilterTab('libraries');  // auto-switch filter tab
+    }
+    updateTopicCount();
+}
+
+function togglePools() {
+    const btn = document.getElementById('togglePoolsBtn');
+    if (poolsVisible) {
+        map.removeLayer(poolsClusterGroup);
+        btn?.classList.add('pools-hidden');
+        poolsVisible = false;
+    } else {
+        map.addLayer(poolsClusterGroup);
+        btn?.classList.remove('pools-hidden');
+        poolsVisible = true;
+        switchFilterTab('pools');  // auto-switch filter tab
     }
     updateTopicCount();
 }
@@ -1423,6 +1449,71 @@ function createLibraryClusterIcon(cluster) {
     return L.divIcon({
         html: `<div style="background:#ef4444;border:3px solid #b91c1c;width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;font-weight:bold;color:white;font-size:${fontSize}px;box-shadow:0 2px 8px rgba(0,0,0,0.3);">${count}</div>`,
         className: 'library-cluster-icon', iconSize: [size, size], iconAnchor: [size / 2, size / 2]
+    });
+}
+
+// ===== POOL MARKERS =====
+
+function createPoolMarker(pool) {
+    const marker = L.marker([pool.latitude, pool.longitude], {
+        icon: L.divIcon({
+            html: `<div style="width:15px;height:15px;border-radius:50% 50% 50% 0;transform:rotate(135deg);background:#06b6d4;border:2px solid #ffffff;box-shadow:0 2px 4px rgba(0,0,0,0.3);"></div>`,
+            className: 'pool-marker', iconSize: [20, 20], iconAnchor: [10, 10]
+        })
+    });
+    marker.bindPopup(createPoolPopupContent(pool));
+    marker.bindTooltip(pool.name, {
+        permanent: false, direction: 'top', offset: [0, -10], className: 'playground-tooltip'
+    });
+    return marker;
+}
+
+function createPoolPopupContent(pool) {
+    const title = pool.website
+        ? `<a href="${pool.website}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${pool.name} 🔗</a>`
+        : pool.name;
+    const place = { both: 'Indoor and outdoor', indoor: 'Indoor', outdoor: 'Outdoor' }[pool.indoor_outdoor];
+    const season = { seasonal: 'Closes for part of the year', 'year-round': 'Open all year' }[pool.season];
+    // These were collected once, so only closures are shown as fact
+    const closed = { closed: 'Closed', 'being rebuilt': 'Closed while it is rebuilt' }[pool.status];
+    return `
+        <div style="font-family:system-ui,-apple-system,sans-serif;min-width:300px;padding:12px;">
+            <div style="margin-bottom:8px;">
+                <h3 style="font-weight:bold;font-size:var(--font-size-lg);margin:0;">${title}<a href="https://www.google.com/maps?q=${pool.latitude},${pool.longitude}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;margin-left:4px;">📍</a></h3>
+                ${pool.address ? `<div style="font-style:italic;margin-top:2px;">${pool.address}</div>` : ''}
+            </div>
+            ${closed ? `<div style="margin-bottom:6px;">⚠️ <strong>${closed}</strong> (January 2027)</div>` : ''}
+            ${place ? `<div style="margin-bottom:6px;">🏊 ${place}</div>` : ''}
+            ${season ? `<div style="margin-bottom:6px;">📅 ${season}</div>` : ''}
+            <div>🕧 Check opening times with the ${pool.website ? 'pool or council' : 'council'} before you go</div>
+        </div>
+    `;
+}
+
+async function loadPoolsData() {
+    try {
+        const response = await fetch('/api/pools');
+        const result   = await response.json();
+        if (!response.ok) throw new Error(result.error);
+        poolsData = result.data;
+        console.log(`✅ Loaded ${poolsData.length} pools`);
+        poolsClusterGroup.addLayers(poolsData.map(createPoolMarker));
+        updateTopicCount();
+    } catch (err) {
+        console.error('Failed to load pools data:', err);
+    }
+}
+
+function createPoolClusterIcon(cluster) {
+    const count = cluster.getChildCount();
+    let size, fontSize;
+    if      (count < 10)  { size = 25; fontSize = 12; }
+    else if (count < 50)  { size = 35; fontSize = 14; }
+    else if (count < 100) { size = 45; fontSize = 16; }
+    else                  { size = 65; fontSize = 18; }
+    return L.divIcon({
+        html: `<div style="background:#06b6d4;border:3px solid #0e7490;border-radius:50%;width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;font-weight:bold;color:white;font-size:${fontSize}px;box-shadow:0 2px 8px rgba(0,0,0,0.3);">${count}</div>`,
+        className: 'pool-cluster-icon', iconSize: [size, size], iconAnchor: [size / 2, size / 2]
     });
 }
 
@@ -2728,6 +2819,11 @@ function createToggleButtons() {
             <span class="events-text">Libraries</span>
         </button>
 
+        <button id="togglePoolsBtn" class="toggle-events-btn pools-hidden">
+            <span class="events-icon">🏊</span>
+            <span class="events-text">Pools</span>
+        </button>
+
         <button id="toggleFerriesBtn" class="toggle-events-btn ferries-hidden">
             <span class="events-icon">⛴</span>
             <span class="events-text">CityDogs</span>
@@ -2759,6 +2855,9 @@ function initializeToggleButtons() {
         // layer NOT added
         librariesBtn.addEventListener('click', toggleLibraries);
     }
+
+    // Pools — starts OFF
+    document.getElementById('togglePoolsBtn')?.addEventListener('click', togglePools);
 
     // Ferries — starts OFF
     const ferriesBtn = document.getElementById('toggleFerriesBtn');
@@ -2822,9 +2921,10 @@ function initialiseApp() {
     createToggleButtons();
     initializeToggleButtons();
 
-    // Start events/libraries loading but don't show layers yet
+    // Start events/libraries/pools loading but don't show layers yet
     loadEventsData();
     loadLibrariesData();
+    loadPoolsData();
 
     setupEventListeners();
     initialiseMobileDrawer();
