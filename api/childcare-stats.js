@@ -2,8 +2,9 @@
  * api/childcare-stats.js
  *
  * Childcare centres and approved places for the statistics page, worked out fresh from Supabase:
- *   councils  one row per Queensland council that has a centre
- *   areas     one row per SA2 area that has a centre, with children from abs_population_sa2 (Census 2021)
+ *   councils  one row per Queensland council, with children from population_by_age_lga or _qld_areas.json (newest year)
+ *   areas     one row per Queensland SA2 area, with children from abs_population_sa2 (Census 2021)
+ * Councils and areas without a centre are included, with zero places.
  *
  * A centre has one number of approved places, however many services it offers, so each centre is counted once:
  *   daycare  long day care, usually from birth (many also run a kindergarten program or take school children)
@@ -15,6 +16,7 @@
  */
 
 const { createClient } = require('@supabase/supabase-js');
+const QLD = require('./_qld_areas.json');  // made by event_scrapers/build_qld_areas.py
 
 const KINDERGARTEN = ['preschool_kindergarten_part_of_school', 'preschool_kindergarten_stand_alone'];
 const KINDY_FROM_MONTHS = 36;
@@ -71,39 +73,48 @@ module.exports = async (req, res) => {
   try {
     const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
 
-    const [centres, matches, censusRows] = await Promise.all([
+    const [centres, matches, censusRows, councilRows] = await Promise.all([
       read(supabase.from('childcare_queensland')
         .select(['service_approval_number', 'service_type', 'number_of_approved_places', 'overall_rating', 'temporarily_closed',
           'conditions_on_approval', 'long_day_care', ...KINDERGARTEN].join(', '))),
       read(supabase.from('childcare_areas').select('service_approval_number, lga, sa2_code, sa2_name')),
-      read(supabase.from('abs_population_sa2').select('SA2_CODE_2021, Age_yr_4_P, Age_yr_0_4_P, Age_yr_5_9_P, Age_yr_10_14_P')),
+      read(supabase.from('abs_population_sa2').select('SA2_CODE_2021, Age_yr_4_P, Age_yr_0_4_P, Age_yr_5_9_P, Age_yr_10_14_P')
+        .gte('SA2_CODE_2021', 300000000).lt('SA2_CODE_2021', 400000000)),
+      read(supabase.from('population_by_age_lga').select('lga_name, year, y0_4, y5_9, y10_14').order('year')),
     ]);
 
     const areaOf = new Map(matches.map(m => [m.service_approval_number, m]));
-    const councils = {};
-    const areas = {};
+    const councils = Object.fromEntries(QLD.councils.map(c => [c.lga, { ...c, ...newCounts() }]));
+    const areas = Object.fromEntries(QLD.areas.map(a => [a.sa2_code, { ...a, in: {}, ...newCounts() }]));
+
+    // Sorted by year, so the newest year wins
+    for (const r of councilRows) {
+      const c = councils[r.lga_name];
+      if (!c || r.year < c.population_year) continue;
+      Object.assign(c, { population_year: r.year, age_0_4: r.y0_4, age_5_9: r.y5_9, age_10_14: r.y10_14 });
+    }
+
     for (const c of centres) {
       const place = areaOf.get(c.service_approval_number);
       if (!place || isYes(c.temporarily_closed)) continue;
-      count(councils[place.lga] ??= { lga: place.lga, ...newCounts() }, c);
-      const area = areas[place.sa2_code] ??= {
-        sa2_code: String(place.sa2_code), sa2_name: place.sa2_name, in: {}, ...newCounts(),
-      };
+      const area = areas[place.sa2_code];
+      if (!councils[place.lga] || !area) continue;
+      count(councils[place.lga], c);
       count(area, c);
       area.in[place.lga] = (area.in[place.lga] ?? 0) + 1;
     }
 
-    // Some SA2 areas cross a council border. Each is listed once, under the council with most of its centres.
+    // Some SA2 areas cross a council border. Each is listed once, with the council that has most of its centres first.
     const census = new Map(censusRows.map(r => [String(r.SA2_CODE_2021), r]));
-    const areaRows = Object.values(areas).map(({ in: byCouncil, ...area }) => {
+    const areaRows = Object.values(areas).map(({ in: byCouncil, lgas, ...area }) => {
       const pop = census.get(area.sa2_code);
       return {
         ...area,
-        lga: Object.entries(byCouncil).sort((a, b) => b[1] - a[1])[0][0],
+        lgas: [...new Set([...Object.keys(byCouncil).sort((a, b) => byCouncil[b] - byCouncil[a]).slice(0, 1), ...lgas])],
         age_4: pop?.Age_yr_4_P ?? null,
         age_0_4: pop?.Age_yr_0_4_P ?? null, age_5_9: pop?.Age_yr_5_9_P ?? null, age_10_14: pop?.Age_yr_10_14_P ?? null,
       };
-    });
+    }).filter(a => a.centres || a.family_day_care || a.age_0_4 || a.age_5_9 || a.age_10_14);  // not airports, forests or ports
 
     return res.status(200).json({ councils: Object.values(councils), areas: areaRows });
 

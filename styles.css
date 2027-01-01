@@ -2598,6 +2598,9 @@ th:hover .sort-icon { opacity: 0.6; }
 .feat-pct     { font-size: 11px; width: 34px; text-align: right; color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
 
 .feat-wide .feat-label { width: 170px; }
+.stats-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 12px; font-size: 12px; color: var(--text-tertiary); }
+.stats-legend i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; }
+.feat-scroll { max-height: 420px; overflow-y: auto; padding-right: 8px; }
 @media (max-width: 600px) { .feat-wide .feat-label { width: 120px; } }
 
 /* ── Stats page footer ──────────────────────────────────── */

@@ -171,9 +171,22 @@ function initDropdown(prefix) {
 }
 
 /* ── Council dropdown ────────────────────────────────────────*/
+
+// The childcare tab covers every Queensland council. The others cover the councils with playgrounds on the map.
+const tabCouncils = () => (state.tab === 'childcare' && childcare.councils) || state.councils;
+
+// After changing tabs: forget chosen councils that the new tab doesn't have, and list the right choices
+function tabChanged() {
+  const offered = new Set(tabCouncils().map(c => c.lga));
+  state.selectedLGAs.forEach(lga => { if (!offered.has(lga)) state.selectedLGAs.delete(lga); });
+  state.selectedSA2s.clear();
+  rebuildLGADropdown();
+  selectAreas();
+}
+
 function rebuildLGADropdown() {
   const list = $('lga-options-list');
-  list.innerHTML = state.councils.map(c => c.lga).sort().map(lga => {
+  list.innerHTML = tabCouncils().map(c => c.lga).sort().map(lga => {
     const on = state.selectedLGAs.has(lga);
     return `<label class="sa2-option${on ? ' selected' : ''}">
       <input type="checkbox" value="${lga}" ${on ? 'checked' : ''} />
@@ -218,11 +231,10 @@ function initLGADropdown() {
 
 /* ── SA2 multi-select dropdown ───────────────────────────────*/
 
-// Every area with a playground or a childcare centre, in the selected councils
+// Every area the open tab covers, in the selected councils
 function areaChoices() {
-  const all = new Map([...childcare.areas, ...state.areas].map(a => [a.sa2_code, a]));
-  return [...all.values()]
-    .filter(a => isSelectedLGA(a.lga))
+  return (state.tab === 'childcare' ? childcare.areas : state.areas)
+    .filter(a => (a.lgas ?? [a.lga]).some(isSelectedLGA))
     .sort((a, b) => a.lga.localeCompare(b.lga) || a.sa2_name.localeCompare(b.sa2_name));
 }
 
@@ -745,6 +757,7 @@ document.querySelectorAll('.stats-tab').forEach(btn => {
   btn.addEventListener('click', () => {
     state.tab = btn.dataset.tab;
     history.replaceState(null, '', `#${state.tab}`);  // so a tab can be linked to
+    if (state.lastFetched) tabChanged();
     render();
   });
 });

@@ -4,11 +4,8 @@
 
 const childcare = { councils: null, areas: [], sortCol: 'daycare_ratio', sortDir: 'asc' };
 
-const NO_CENTRES = {
-  centres: 0, daycare_centres: 0, daycare_places: 0, kindy_centres: 0, kindy_places: 0, school_centres: 0, school_places: 0,
-  rated: 0, exceeding: 0, meeting: 0, working_towards: 0, family_day_care: 0,
-};
 const MIN_CHILDREN = 100;  // with fewer children aged 0-4 than this, places per 100 children says very little
+const MIN_RATED = 5;       // with fewer rated centres than this, a percentage says very little
 
 const KINDY_COLOR = '#d97706';
 
@@ -28,30 +25,20 @@ function withRates(row) {
   };
 }
 
-// Called once the playground figures are in, because the council populations come from them
 function prepareChildcare(data) {
-  childcare.councils = null;
+  childcare.councils = data && [];
   childcare.areas = [];
   if (!data) return;
 
-  // Areas with a playground but no childcare centre belong in the list too, with zero places
-  const population = Object.fromEntries(state.councils.map(c => [c.lga, c]));
-  const councils   = data.councils.filter(c => population[c.lga]);
-  const covered    = new Set(councils.map(c => c.lga));
-  const hasCentre  = new Set(data.areas.map(a => a.sa2_code));
-  const without = state.areas.filter(a => !hasCentre.has(a.sa2_code)).map(a => ({
-    sa2_code: a.sa2_code, sa2_name: a.sa2_name, lga: a.lga,
-    age_4: a.age_4, age_0_4: a.age_0_4, age_5_9: a.age_5_9, age_10_14: a.age_10_14, ...NO_CENTRES,
-  }));
-  childcare.areas = [...data.areas, ...without].filter(a => covered.has(a.lga)).map(withRates);
+  // Areas shared by several councils are listed once, naming each of them
+  childcare.areas = data.areas.map(a => withRates({ ...a, lga: a.lgas.join(', ') }));
 
-  childcare.councils = councils.map(c => {
-    const { age_0_4, age_5_9, age_10_14, population_year } = population[c.lga];
+  childcare.councils = data.councils.map(c => {
     // The council figures only have ages 0-4 together, so 4-year-olds are estimated from their share in the Census
-    const own = childcare.areas.filter(a => a.lga === c.lga);
+    const own = childcare.areas.filter(a => a.lgas.includes(c.lga));
     const sum = key => own.reduce((s, a) => s + (a[key] ?? 0), 0);
-    const age_4 = Math.round(age_0_4 * sum('age_4') / sum('age_0_4'));
-    return withRates({ ...c, age_4, age_0_4, age_5_9, age_10_14, population_year });
+    const age_4 = sum('age_0_4') ? Math.round(c.age_0_4 * sum('age_4') / sum('age_0_4')) : null;
+    return withRates({ ...c, age_4 });
   });
 }
 
@@ -59,7 +46,13 @@ const childcareCouncils = () => childcare.councils
   .filter(c => isSelectedLGA(c.lga)).sort((a, b) => a.lga.localeCompare(b.lga));
 
 const childcareAreas = () => childcare.areas.filter(a =>
-  isSelectedLGA(a.lga) && (state.selectedSA2s.size === 0 || state.selectedSA2s.has(a.sa2_code)));
+  a.lgas.some(isSelectedLGA) && (state.selectedSA2s.size === 0 || state.selectedSA2s.has(a.sa2_code)));
+
+// Names the councils a chart leaves out, or just counts them if there are many
+function leftOut(rows, why) {
+  if (!rows.length) return '';
+  return ` · ${rows.length > 3 ? `${rows.length} councils` : rows.map(r => r.lga).join(', ')} left out, with ${why}`;
+}
 
 /* ── Cards ───────────────────────────────────────────────────*/
 function renderChildcareKPIs() {
@@ -100,9 +93,29 @@ function renderChildcareKPIs() {
 }
 
 /* ── Charts ──────────────────────────────────────────────────*/
+const SHOW_EACH_END = 7;
+
+// The councils someone has chosen, or else those with the most and the fewest long day care places for their children
+function placesChartCouncils() {
+  const all = childcareCouncils();
+  if (state.selectedLGAs.size) return { rows: all, note: '' };
+
+  // Where councils are equal (several have no places), the one with more children is nearer the end
+  const ranked = all.filter(c => c.age_0_4 >= MIN_CHILDREN)
+    .sort((a, b) => b.daycare_ratio - a.daycare_ratio || a.age_0_4 - b.age_0_4);
+  const gap = { lga: '' };
+  return {
+    rows: [...ranked.slice(0, SHOW_EACH_END), gap, ...ranked.slice(-SHOW_EACH_END)],
+    note: `The ${SHOW_EACH_END} councils with the most long day care places per 100 children, then the ${SHOW_EACH_END} with the fewest`
+      + ` (of those with at least ${MIN_CHILDREN} children aged 0–4). Choose councils above to compare others. `,
+  };
+}
+
 function renderChildcarePlaces() {
   destroyChart('childcarePlaces');
-  const rows = childcareCouncils();
+  const { rows, note } = placesChartCouncils();
+  $('childcare-places-sub').textContent = `${note}Places are the most children a centre may have at once, not its vacancies`;
+  $('childcare-places-wrap').style.minWidth = `${rows.length * 36}px`;  // scrolls sideways on a phone
   const bars = (label, key, color) => ({
     label, data: rows.map(r => r[key]), backgroundColor: color, borderRadius: 4, maxBarThickness: 28,
   });
@@ -120,12 +133,14 @@ function renderChildcarePlaces() {
       responsive: true, maintainAspectRatio: false,
       interaction: { mode: 'index', intersect: false },
       plugins: {
-        legend: { display: true },
+        legend: { display: false },  // shown above the chart instead, so it doesn't scroll out of sight
         tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${fmt1(c.parsed.y)}` } },
       },
       scales: COUNCIL_SCALES,
     },
   });
+  $('childcare-places-legend').innerHTML = state.charts.childcarePlaces.data.datasets
+    .map(d => `<span><i style="background:${d.backgroundColor}"></i>${d.label}</span>`).join('');
 }
 
 // rows = [{ label, value, text, title }]. A full bar is the biggest value, or fullBar if that's more.
@@ -140,10 +155,13 @@ function barList(id, rows, color, empty, fullBar = 1) {
 }
 
 function renderChildcareRatings(id, pct, n, color) {
-  const rows = childcareCouncils().filter(c => c.rated).sort((a, b) => b[pct] - a[pct]);
+  const all  = childcareCouncils();
+  const rows = all.filter(c => c.rated >= MIN_RATED).sort((a, b) => b[pct] - a[pct]);
+  $(`${id}-sub`).textContent = 'As a share of rated centres'
+    + leftOut(all.filter(c => c.rated < MIN_RATED), `fewer than ${MIN_RATED} rated centres`);
   barList(id, rows.map(c => ({
     label: c.lga, value: c[pct], text: `${c[pct]}%`, title: `${c.lga}: ${c[n]} of ${c.rated} rated centres`,
-  })), color, 'No rated centres');
+  })), color, 'Not enough rated centres');
 }
 
 function renderChildcareAreaBars() {
@@ -220,9 +238,7 @@ function renderChildcareTable() {
 }
 
 function renderChildcare() {
-  const problem = !childcare.councils ? 'Could not load the childcare figures.'
-    : !childcareCouncils().length ? 'Childcare figures only cover Queensland councils. Choose a Queensland council to see them.'
-    : '';
+  const problem = childcare.councils ? '' : 'Could not load the childcare figures.';
   $('childcare-message').textContent = problem;
   $('childcare-message').style.display = problem ? '' : 'none';
   $('childcare-content').style.display = problem ? 'none' : '';
