@@ -1255,17 +1255,11 @@ function filterEvents() {
     eventsClusterGroup.clearLayers();
 
     eventsData.forEach(event => {
-        const eventDate = event.start_datetime ? new Date(event.start_datetime) : parseEventDate(event.formatteddatetime);
-
-        // Future-only gate
-        if (futureOnly && eventDate && eventDate < today) return;
-
-        // Date-from gate: compare the end time so ongoing events (e.g. exhibitions) still show
-        const eventEnd = event.end_datetime ? new Date(event.end_datetime) : eventDate;
-        if (fromDate && eventEnd && eventEnd < fromDate) return;
-
-        // Date-to gate
-        if (toDate && eventDate && eventDate > toDate) return;
+        // Date gates: a repeating event has one pin, shown at its first date that fits
+        const dates = eventDates(event);
+        const shown = dates.findIndex(({ date }) => !date
+            || !((futureOnly && date < today) || (fromDate && date < fromDate) || (toDate && date > toDate)));
+        if (shown < 0) return;
 
         // Category gate
         if (!selCategories.includes(event.category)) return;
@@ -1283,11 +1277,38 @@ function filterEvents() {
         }
 
         if (event.latitude != null && event.longitude != null) {
-            eventsClusterGroup.addLayer(createEventMarker(event));
+            const { text, link } = dates[shown];
+            eventsClusterGroup.addLayer(createEventMarker({
+                ...event, formatteddatetime: text, web_link: link, futureDates: dates.slice(shown + 1),
+            }));
         }
     });
 
     updateTopicCount();
+}
+
+// Every date of an event in the next 4 weeks, soonest first: [{ date, text, link }]. Cached on the event.
+function eventDates(event) {
+    if (!event._dates) {
+        const next = { start: event.start_datetime, text: event.formatteddatetime, link: event.web_link };
+        const all = [next, ...(event.later_dates || [])].map(({ start, text, link }) => ({
+            date: start ? new Date(start) : parseEventDate(text), text, link,
+        }));
+        event._dates = all.filter((d, i) => i === 0 || +d.date !== +all[i - 1].date);  // listed twice at the same time
+    }
+    return event._dates;
+}
+
+// "Future dates available" beside the date, which opens the list of dates
+function futureDatesHtml(dates) {
+    if (!dates?.length) return '';
+    return `<details style="margin-top:4px;">
+                <summary style="cursor:pointer;color:#542a7b;font-weight:600;">🔁 Future dates available (${dates.length})</summary>
+                <div style="max-height:130px;overflow-y:auto;margin-top:4px;">
+                    ${dates.map(({ text, link }) => `<div style="padding:2px 0;">${link
+                        ? `<a href="${link}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${text}</a>` : text}</div>`).join('')}
+                </div>
+            </details>`;
 }
 
 // Lower-case title + description + location for the events text search.
@@ -1475,6 +1496,7 @@ function createEventPopupContent(event) {
             <div style="margin-bottom:8px;">
                 <h3 style="font-weight:bold;font-size:var(--font-size-lg);margin:0;">${title}${mapsIcon}</h3>
                 ${event.formatteddatetime ? `<div style="font-style:italic;margin-top:2px;">📅 ${event.formatteddatetime}</div>` : ''}
+                ${futureDatesHtml(event.futureDates)}
             </div>
             ${ageRanges.length  ? `<div style="margin-bottom:6px;">👶 <strong>Ages:</strong> ${ageRanges.join(', ')}</div>` : ''}
             ${eventTypes.length ? `<div style="margin-bottom:6px;">🎯 <strong>Type:</strong> ${eventTypes.join(', ')}</div>` : ''}

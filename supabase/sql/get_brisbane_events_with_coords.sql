@@ -20,16 +20,21 @@
 --   * Hunter councils, Eventbrite and playgroups_nsw: these store local time labelled as UTC, so compare
 --     them with local time too. Their events were staying on the map for 10-11 hours after they started.
 --   * brisbane_events: links open the event itself again (the council changed %3d to %3D in its links).
+--   * all sources: still one row per event, but later_dates now lists its other dates in the next 28 days.
+--   * sources that store local time labelled as UTC: start_datetime is now the real time, so the map's date
+--     filter no longer puts afternoon events on the next day.
 
-CREATE OR REPLACE FUNCTION public.get_brisbane_events_with_coords()
- RETURNS TABLE(id uuid, subject text, description text, start_datetime timestamp with time zone, formatteddatetime text, event_type json, agerange json, latitude numeric, longitude numeric, cost text, bookingsrequired text, web_link text, location text, display_category text)
+BEGIN;
+DROP FUNCTION IF EXISTS public.get_brisbane_events_with_coords();  -- needed because it returns a new column
+CREATE FUNCTION public.get_brisbane_events_with_coords()
+ RETURNS TABLE(id uuid, subject text, description text, start_datetime timestamp with time zone, formatteddatetime text, event_type json, agerange json, latitude numeric, longitude numeric, cost text, bookingsrequired text, web_link text, location text, display_category text, later_dates json)
  LANGUAGE plpgsql
  SET search_path = public, pg_temp  -- keeps Supabase's Security Advisor happy; rerunning without it brings the warning back
 AS $function$
 BEGIN
   RETURN QUERY
   WITH brisbane_events_filtered AS (
-    SELECT DISTINCT ON (be.subject, be.location)
+    SELECT
       be.id,
       be.subject,
       be.description,
@@ -60,14 +65,13 @@ BEGIN
     WHERE be.latitude IS NOT NULL
       AND be.longitude IS NOT NULL
       AND be.start_datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
-    ORDER BY be.subject, be.location, be.start_datetime ASC
   ),
   cessnock_events_filtered AS (
-    SELECT DISTINCT ON (ce.name, ce.venue_address)
+    SELECT
       ce.id,
       ce.name AS subject,
       ce.description,
-      ce.start_date AS start_datetime,
+      (ce.start_date AT TIME ZONE 'UTC') AT TIME ZONE COALESCE(ce.start_timezone, 'Australia/Sydney') AS start_datetime,
       TO_CHAR(ce.start_date, 'FMDay FMDDth "of" FMMonth, FMHH12:MIam') AS formatteddatetime,
       NULL::json AS event_type,
       NULL::json AS agerange,
@@ -82,14 +86,13 @@ BEGIN
     WHERE ce.latitude IS NOT NULL AND ce.longitude IS NOT NULL
       AND ce.start_date BETWEEN ((NOW() AT TIME ZONE COALESCE(ce.start_timezone, 'Australia/Sydney')) AT TIME ZONE 'UTC')
         AND ((NOW() AT TIME ZONE COALESCE(ce.start_timezone, 'Australia/Sydney')) AT TIME ZONE 'UTC') + INTERVAL '28 days'
-    ORDER BY ce.name, ce.venue_address, ce.start_date ASC
   ),
   newcastle_events_filtered AS (
-    SELECT DISTINCT ON (nw.title, nw.location)
+    SELECT
       nw.id,
       nw.title AS subject,
       NULL::text AS description,
-      nw.start_datetime,
+      (nw.start_datetime AT TIME ZONE 'UTC') AT TIME ZONE 'Australia/Sydney' AS start_datetime,
       TO_CHAR(nw.start_datetime, 'FMDay FMDDth "of" FMMonth, FMHH12:MIam') AS formatteddatetime,
       NULL::json AS event_type,
       NULL::json AS agerange,
@@ -104,14 +107,13 @@ BEGIN
     WHERE nw.latitude IS NOT NULL AND nw.longitude IS NOT NULL
       AND nw.start_datetime BETWEEN ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC')
         AND ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC') + INTERVAL '28 days'
-    ORDER BY nw.title, nw.location, nw.start_datetime ASC
   ),
   midcoast_events_filtered AS (
-    SELECT DISTINCT ON (mc.title, mc.location)
+    SELECT
       mc.id,
       mc.title AS subject,
       NULL::text AS description,
-      mc.start_datetime,
+      (mc.start_datetime AT TIME ZONE 'UTC') AT TIME ZONE 'Australia/Sydney' AS start_datetime,
       TO_CHAR(mc.start_datetime, 'FMDay FMDDth "of" FMMonth, FMHH12:MIam') AS formatteddatetime,
       NULL::json AS event_type,
       NULL::json AS agerange,
@@ -126,14 +128,13 @@ BEGIN
     WHERE mc.latitude IS NOT NULL AND mc.longitude IS NOT NULL
       AND mc.start_datetime BETWEEN ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC')
         AND ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC') + INTERVAL '28 days'
-    ORDER BY mc.title, mc.location, mc.start_datetime ASC
   ),
   lakemac_events_filtered AS (
-    SELECT DISTINCT ON (lm.name, lm.location)
+    SELECT
       lm.id,
       lm.name AS subject,
       NULL::text AS description,
-      lm.start_date AS start_datetime,
+      (lm.start_date AT TIME ZONE 'UTC') AT TIME ZONE 'Australia/Sydney' AS start_datetime,
       lm.readable_date AS formatteddatetime,
       NULL::json AS event_type,
       NULL::json AS agerange,
@@ -148,14 +149,13 @@ BEGIN
     WHERE lm.latitude IS NOT NULL AND lm.longitude IS NOT NULL
       AND lm.start_date BETWEEN ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC')
         AND ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC') + INTERVAL '28 days'
-    ORDER BY lm.name, lm.location, lm.start_date ASC
   ),
   muswellbrook_events_filtered AS (
-    SELECT DISTINCT ON (mb.title, mb.location)
+    SELECT
       mb.id,
       mb.title AS subject,
       NULL::text AS description,
-      mb.datetime AS start_datetime,
+      (mb.datetime AT TIME ZONE 'UTC') AT TIME ZONE 'Australia/Sydney' AS start_datetime,
       TO_CHAR(mb.datetime, 'FMDay FMDDth "of" FMMonth, FMHH12:MIam') AS formatteddatetime,
       NULL::json AS event_type,
       NULL::json AS agerange,
@@ -170,14 +170,13 @@ BEGIN
     WHERE mb.latitude IS NOT NULL AND mb.longitude IS NOT NULL
       AND mb.datetime BETWEEN ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC')
         AND ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC') + INTERVAL '28 days'
-    ORDER BY mb.title, mb.location, mb.datetime ASC
   ),
   upperhunter_events_filtered AS (
-    SELECT DISTINCT ON (uh.title, uh.location)
+    SELECT
       uh.id,
       uh.title AS subject,
       uh.description,
-      uh.datetime AS start_datetime,
+      (uh.datetime AT TIME ZONE 'UTC') AT TIME ZONE 'Australia/Sydney' AS start_datetime,
       TO_CHAR(uh.datetime, 'FMDay FMDDth "of" FMMonth, FMHH12:MIam') AS formatteddatetime,
       NULL::json AS event_type,
       NULL::json AS agerange,
@@ -192,14 +191,13 @@ BEGIN
     WHERE uh.latitude IS NOT NULL AND uh.longitude IS NOT NULL
       AND uh.datetime BETWEEN ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC')
         AND ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC') + INTERVAL '28 days'
-    ORDER BY uh.title, uh.location, uh.datetime ASC
   ),
   singleton_events_filtered AS (
-    SELECT DISTINCT ON (sg.title, sg.location)
+    SELECT
       sg.id,
       sg.title AS subject,
       sg.description,
-      sg.datetime AS start_datetime,
+      (sg.datetime AT TIME ZONE 'UTC') AT TIME ZONE 'Australia/Sydney' AS start_datetime,
       TO_CHAR(sg.datetime, 'FMDay FMDDth "of" FMMonth, FMHH12:MIam') AS formatteddatetime,
       NULL::json AS event_type,
       NULL::json AS agerange,
@@ -214,14 +212,13 @@ BEGIN
     WHERE sg.latitude IS NOT NULL AND sg.longitude IS NOT NULL
       AND sg.datetime BETWEEN ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC')
         AND ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC') + INTERVAL '28 days'
-    ORDER BY sg.title, sg.location, sg.datetime ASC
   ),
   portstephens_events_filtered AS (
-    SELECT DISTINCT ON (ps.title, ps.location)
+    SELECT
       ps.id,
       ps.title AS subject,
       ps.description,
-      ps.datetime AS start_datetime,
+      (ps.datetime AT TIME ZONE 'UTC') AT TIME ZONE 'Australia/Sydney' AS start_datetime,
       TO_CHAR(ps.datetime, 'FMDay FMDDth "of" FMMonth, FMHH12:MIam') AS formatteddatetime,
       NULL::json AS event_type,
       NULL::json AS agerange,
@@ -236,14 +233,13 @@ BEGIN
     WHERE ps.latitude IS NOT NULL AND ps.longitude IS NOT NULL
       AND ps.datetime BETWEEN ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC')
         AND ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC') + INTERVAL '28 days'
-    ORDER BY ps.title, ps.location, ps.datetime ASC
   ),
   dungog_events_filtered AS (
-    SELECT DISTINCT ON (dg.title, dg.location)
+    SELECT
       dg.id,
       dg.title AS subject,
       NULL::text AS description,
-      dg.datetime AS start_datetime,
+      (dg.datetime AT TIME ZONE 'UTC') AT TIME ZONE 'Australia/Sydney' AS start_datetime,
       TO_CHAR(dg.datetime, 'FMDay FMDDth "of" FMMonth, FMHH12:MIam') AS formatteddatetime,
       NULL::json AS event_type,
       NULL::json AS agerange,
@@ -258,14 +254,13 @@ BEGIN
     WHERE dg.latitude IS NOT NULL AND dg.longitude IS NOT NULL
       AND dg.datetime BETWEEN ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC')
         AND ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC') + INTERVAL '28 days'
-    ORDER BY dg.title, dg.location, dg.datetime ASC
   ),
   maitland_events_filtered AS (
-    SELECT DISTINCT ON (mtl.title, mtl.location)
+    SELECT
       mtl.id,
       mtl.title AS subject,
       mtl.description,
-      mtl.datetime AS start_datetime,
+      (mtl.datetime AT TIME ZONE 'UTC') AT TIME ZONE 'Australia/Sydney' AS start_datetime,
       TO_CHAR(mtl.datetime, 'FMDay FMDDth "of" FMMonth, FMHH12:MIam') AS formatteddatetime,
       NULL::json AS event_type,
       NULL::json AS agerange,
@@ -280,10 +275,9 @@ BEGIN
     WHERE mtl.latitude IS NOT NULL AND mtl.longitude IS NOT NULL
       AND mtl.datetime BETWEEN ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC')
         AND ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC') + INTERVAL '28 days'
-    ORDER BY mtl.title, mtl.location, mtl.datetime ASC
   ),
   goldcoast_events_filtered AS (
-    SELECT DISTINCT ON (gc.title, gc.location)
+    SELECT
       gc.id,
       gc.title AS subject,
       gc.description,
@@ -301,10 +295,9 @@ BEGIN
     FROM events_goldcoast gc
     WHERE gc.latitude IS NOT NULL AND gc.longitude IS NOT NULL
       AND gc.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
-    ORDER BY gc.title, gc.location, gc.datetime ASC
   ),
   logan_events_filtered AS (
-    SELECT DISTINCT ON (lg.title, lg.location)
+    SELECT
       lg.id,
       lg.title AS subject,
       lg.description,
@@ -322,10 +315,9 @@ BEGIN
     FROM events_logan lg
     WHERE lg.latitude IS NOT NULL AND lg.longitude IS NOT NULL
       AND lg.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
-    ORDER BY lg.title, lg.location, lg.datetime ASC
   ),
   scenicrim_events_filtered AS (
-    SELECT DISTINCT ON (sr.title, sr.location)
+    SELECT
       sr.id,
       sr.title AS subject,
       sr.description,
@@ -343,10 +335,9 @@ BEGIN
     FROM events_scenicrim sr
     WHERE sr.latitude IS NOT NULL AND sr.longitude IS NOT NULL
       AND sr.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
-    ORDER BY sr.title, sr.location, sr.datetime ASC
   ),
   redland_events_filtered AS (
-    SELECT DISTINCT ON (rd.title, rd.location)
+    SELECT
       rd.id,
       rd.title AS subject,
       rd.description,
@@ -364,10 +355,9 @@ BEGIN
     FROM events_redland rd
     WHERE rd.latitude IS NOT NULL AND rd.longitude IS NOT NULL
       AND rd.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
-    ORDER BY rd.title, rd.location, rd.datetime ASC
   ),
   tweed_events_filtered AS (
-    SELECT DISTINCT ON (tw.title, tw.location)
+    SELECT
       tw.id,
       tw.title AS subject,
       tw.description,
@@ -386,10 +376,9 @@ BEGIN
     FROM events_tweed tw
     WHERE tw.latitude IS NOT NULL AND tw.longitude IS NOT NULL
       AND tw.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
-    ORDER BY tw.title, tw.location, tw.datetime ASC
   ),
   moretonbay_events_filtered AS (
-    SELECT DISTINCT ON (mb.title, mb.location)
+    SELECT
       mb.id,
       mb.title AS subject,
       mb.description,
@@ -407,10 +396,9 @@ BEGIN
     FROM events_moretonbay mb
     WHERE mb.latitude IS NOT NULL AND mb.longitude IS NOT NULL
       AND mb.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
-    ORDER BY mb.title, mb.location, mb.datetime ASC
   ),
   noosa_events_filtered AS (
-    SELECT DISTINCT ON (ns.title, ns.location)
+    SELECT
       ns.id,
       ns.title AS subject,
       ns.description,
@@ -428,10 +416,9 @@ BEGIN
     FROM events_noosa ns
     WHERE ns.latitude IS NOT NULL AND ns.longitude IS NOT NULL
       AND ns.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
-    ORDER BY ns.title, ns.location, ns.datetime ASC
   ),
   sunshinecoast_events_filtered AS (
-    SELECT DISTINCT ON (sc.title, sc.location)
+    SELECT
       sc.id,
       sc.title AS subject,
       sc.description,
@@ -449,10 +436,9 @@ BEGIN
     FROM events_sunshinecoast sc
     WHERE sc.latitude IS NOT NULL AND sc.longitude IS NOT NULL
       AND sc.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
-    ORDER BY sc.title, sc.location, sc.datetime ASC
   ),
   ipswich_events_filtered AS (
-    SELECT DISTINCT ON (ip.title, ip.location)
+    SELECT
       ip.id,
       ip.title AS subject,
       ip.description,
@@ -470,14 +456,13 @@ BEGIN
     FROM events_ipswich ip
     WHERE ip.latitude IS NOT NULL AND ip.longitude IS NOT NULL
       AND ip.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
-    ORDER BY ip.title, ip.location, ip.datetime ASC
   ),
   playgroups_nsw_filtered AS (
-    SELECT DISTINCT ON (pnsw.name, pnsw.location)
+    SELECT
       pnsw.id,
       pnsw.name AS subject,
       NULL::text AS description,
-      pnsw.datetime AS start_datetime,
+      (pnsw.datetime AT TIME ZONE 'UTC') AT TIME ZONE 'Australia/Sydney' AS start_datetime,
       pnsw.date_readable AS formatteddatetime,
       NULL::json AS event_type,
       NULL::json AS agerange,
@@ -492,10 +477,9 @@ BEGIN
     WHERE pnsw.latitude IS NOT NULL AND pnsw.longitude IS NOT NULL
       AND pnsw.datetime BETWEEN ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC')
         AND ((NOW() AT TIME ZONE 'Australia/Sydney') AT TIME ZONE 'UTC') + INTERVAL '28 days'
-    ORDER BY pnsw.name, pnsw.location, pnsw.datetime ASC
   ),
   playgroups_qld_filtered AS (
-    SELECT DISTINCT ON (pqld.name, pqld.location)
+    SELECT
       pqld.id,
       pqld.name AS subject,
       pqld.description AS description,
@@ -513,10 +497,9 @@ BEGIN
     FROM playgroups_qld pqld
     WHERE pqld.latitude IS NOT NULL AND pqld.longitude IS NOT NULL
       AND pqld.datetime_stamp BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
-    ORDER BY pqld.name, pqld.location, pqld.datetime_stamp ASC
   ),
   facebook_events_filtered AS (
-    SELECT DISTINCT ON (fbe.title, fbe.location)
+    SELECT
       fbe.id::uuid,
       fbe.title::text AS subject,
       NULL::text AS description,
@@ -534,56 +517,73 @@ BEGIN
     FROM events_facebook fbe
     WHERE fbe.latitude IS NOT NULL AND fbe.longitude IS NOT NULL
       AND fbe.date_timestamp BETWEEN NOW() AND NOW() + INTERVAL '28 days'
-    ORDER BY fbe.title, fbe.location, fbe.date_timestamp ASC
   ),
   combined_events AS (
-    SELECT * FROM brisbane_events_filtered
+    SELECT 'brisbane_events' AS source, e.* FROM brisbane_events_filtered e
     UNION ALL
-    SELECT * FROM cessnock_events_filtered
+    SELECT 'cessnock_events' AS source, e.* FROM cessnock_events_filtered e
     UNION ALL
-    SELECT * FROM newcastle_events_filtered
+    SELECT 'newcastle_events' AS source, e.* FROM newcastle_events_filtered e
     UNION ALL
-    SELECT * FROM midcoast_events_filtered
+    SELECT 'midcoast_events' AS source, e.* FROM midcoast_events_filtered e
     UNION ALL
-    SELECT * FROM lakemac_events_filtered
+    SELECT 'lakemac_events' AS source, e.* FROM lakemac_events_filtered e
     UNION ALL
-    SELECT * FROM muswellbrook_events_filtered
+    SELECT 'muswellbrook_events' AS source, e.* FROM muswellbrook_events_filtered e
     UNION ALL
-    SELECT * FROM upperhunter_events_filtered
+    SELECT 'upperhunter_events' AS source, e.* FROM upperhunter_events_filtered e
     UNION ALL
-    SELECT * FROM singleton_events_filtered
+    SELECT 'singleton_events' AS source, e.* FROM singleton_events_filtered e
     UNION ALL
-    SELECT * FROM portstephens_events_filtered
+    SELECT 'portstephens_events' AS source, e.* FROM portstephens_events_filtered e
     UNION ALL
-    SELECT * FROM dungog_events_filtered
+    SELECT 'dungog_events' AS source, e.* FROM dungog_events_filtered e
     UNION ALL
-    SELECT * FROM maitland_events_filtered
+    SELECT 'maitland_events' AS source, e.* FROM maitland_events_filtered e
     UNION ALL
-    SELECT * FROM goldcoast_events_filtered
+    SELECT 'goldcoast_events' AS source, e.* FROM goldcoast_events_filtered e
     UNION ALL
-    SELECT * FROM logan_events_filtered
+    SELECT 'logan_events' AS source, e.* FROM logan_events_filtered e
     UNION ALL
-    SELECT * FROM scenicrim_events_filtered
+    SELECT 'scenicrim_events' AS source, e.* FROM scenicrim_events_filtered e
     UNION ALL
-    SELECT * FROM redland_events_filtered
+    SELECT 'redland_events' AS source, e.* FROM redland_events_filtered e
     UNION ALL
-    SELECT * FROM tweed_events_filtered
+    SELECT 'tweed_events' AS source, e.* FROM tweed_events_filtered e
     UNION ALL
-    SELECT * FROM moretonbay_events_filtered
+    SELECT 'moretonbay_events' AS source, e.* FROM moretonbay_events_filtered e
     UNION ALL
-    SELECT * FROM noosa_events_filtered
+    SELECT 'noosa_events' AS source, e.* FROM noosa_events_filtered e
     UNION ALL
-    SELECT * FROM sunshinecoast_events_filtered
+    SELECT 'sunshinecoast_events' AS source, e.* FROM sunshinecoast_events_filtered e
     UNION ALL
-    SELECT * FROM ipswich_events_filtered
+    SELECT 'ipswich_events' AS source, e.* FROM ipswich_events_filtered e
     UNION ALL
-    SELECT * FROM playgroups_nsw_filtered
+    SELECT 'playgroups_nsw' AS source, e.* FROM playgroups_nsw_filtered e
     UNION ALL
-    SELECT * FROM playgroups_qld_filtered
+    SELECT 'playgroups_qld' AS source, e.* FROM playgroups_qld_filtered e
     UNION ALL
-    SELECT * FROM facebook_events_filtered
+    SELECT 'facebook_events' AS source, e.* FROM facebook_events_filtered e
+  ),
+  -- One row per event, at its next date, with the rest of its dates in later_dates
+  dated_events AS (
+    SELECT c.*,
+      ROW_NUMBER() OVER same_event AS date_number,
+      JSON_AGG(JSON_BUILD_OBJECT('start', c.start_datetime, 'text', c.formatteddatetime, 'link', c.web_link))
+        OVER (same_event ROWS BETWEEN 1 FOLLOWING AND UNBOUNDED FOLLOWING) AS later_dates
+    FROM combined_events c
+    WINDOW same_event AS (PARTITION BY c.source, c.subject, c.location ORDER BY c.start_datetime)
   )
-  SELECT * FROM combined_events
-  ORDER BY start_datetime ASC;
+  SELECT d.id, d.subject, d.description, d.start_datetime, d.formatteddatetime, d.event_type, d.agerange,
+    d.latitude, d.longitude, d.cost, d.bookingsrequired, d.web_link, d.location, d.display_category, d.later_dates
+  FROM dated_events d
+  WHERE d.date_number = 1
+  ORDER BY d.start_datetime ASC;
 END;
 $function$;
+GRANT EXECUTE ON FUNCTION public.get_brisbane_events_with_coords() TO anon, authenticated, service_role;
+NOTIFY pgrst, 'reload schema';
+COMMIT;
+
+-- Check: events on the map, and how many of them have later dates
+SELECT count(*) AS events, count(later_dates) AS with_later_dates FROM public.get_brisbane_events_with_coords();
