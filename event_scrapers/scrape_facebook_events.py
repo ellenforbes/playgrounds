@@ -11,8 +11,11 @@ Replaces the old three-step manual process (s1_fbscraper -> s2_geocoder -> s3_co
                pages embed the venue's exact coordinates, a clean address and the start time,
                so most events need no geocoding or date parsing at all. Details are cached
                between runs (FB_CACHE below), so only new events are opened each day.
-  3. Filter  - keeps events starting in the next DAYS_AHEAD days within RADIUS_KM of one of
-               the search locations. Pages without coordinates have their address geocoded
+               A repeating event's page only lists the dates nearest to it, so the scraper
+               follows them from one date to the next to find the rest.
+  3. Filter  - keeps events in the next DAYS_AHEAD days within RADIUS_KM of one of the search
+               locations, with a row for each date. Events that run over several days get a row
+               for each day, or one row if they run longer than MAX_DAILY_DAYS. Pages without coordinates have their address geocoded
                with OpenStreetMap Nominatim (same distance check).
   4. Upload  - replaces the table contents (title, date_timestamp, location, latitude,
                longitude, url), unless fewer than MIN_EVENTS were found.
@@ -56,6 +59,8 @@ LOCATIONS = {
 RADIUS_KM = 120        # Brisbane: Gold Coast & Sunshine Coast; Newcastle: Hunter & Port Stephens
 DAYS_AHEAD = 31        # matches the search's date filter
 SCROLLS_PER_SEARCH = 3
+MAX_DAILY_DAYS = 14    # an event running longer than this (like an exhibition) is listed once
+MAX_DATE_PAGES = 12    # most extra pages to open for one repeating event
 MIN_EVENTS = 20        # fail (and leave the table alone) if fewer are found
 TABLE = "events_facebook"
 
@@ -209,6 +214,19 @@ def _unescape(s):
         return s
 
 
+def parse_dates(html):
+    """The dates of a repeating event that its page lists, as {event id: start}."""
+    key = '"comet_neighboring_siblings":'
+    at = html.find(key)
+    if at < 0:
+        return {}
+    try:
+        siblings, _ = json.JSONDecoder().raw_decode(html, at + len(key))
+    except ValueError:
+        return {}
+    return {s["id"]: s["start_timestamp"] for s in siblings or [] if s.get("id") and s.get("start_timestamp")}
+
+
 def parse_event_page(html, page_title):
     """Pull the event's own details out of the page's embedded JSON."""
     at = html.find('"event_place":')
@@ -218,9 +236,12 @@ def parse_event_page(html, page_title):
     title = _unescape(_first(r'<meta property="og:title" content="([^"]*)"', html))
     if not title and page_title:
         title = re.sub(r"\s*\|\s*Facebook\s*$", "", page_title)
+    start = int(_first(r'"start_timestamp":(\d+)', html) or 0) or None
     return {
         "title": (title or "").strip(),
-        "start_ts": int(_first(r'"start_timestamp":(\d+)', html) or 0) or None,
+        "start_ts": start,
+        "end_ts": int(_first(r'"end_timestamp":(\d+)', html) or 0) or None,
+        "dates": parse_dates(html),
         "when": _unescape(_first(r'"day_time_sentence":"([^"]*)"', html)),
         "venue": _unescape(_first(r'"name":"([^"]*)"', place)),
         "address": _unescape(_first(r'"one_line_address":"([^"]*)"', html)
@@ -232,12 +253,27 @@ def parse_event_page(html, page_title):
 
 
 def needs_fetch(cached, now_ts):
-    if not cached:
+    if not cached or "dates" not in cached:
         return True
     if now_ts - cached.get("fetched_at", 0) > REFETCH_AFTER_DAYS * 86400:
         return True
     start = cached.get("start_ts")
+    if max(cached.get("end_ts") or 0, *cached["dates"].values(), 0) > now_ts:
+        return False  # still running, or its later dates are already known
     return bool(start and start < now_ts)  # recurring events move on to their next date
+
+
+def follow_dates(driver, dates, until_ts):
+    """Adds a repeating event's later dates, by opening the last one known until there are no more."""
+    opened = set()
+    while dates and len(opened) < MAX_DATE_PAGES:
+        last = max(dates, key=dates.get)
+        if last in opened or dates[last] > until_ts:
+            return
+        opened.add(last)
+        driver.get(f"https://www.facebook.com/events/{last}/")
+        time.sleep(random.uniform(3, 4.5))
+        dates.update(parse_dates(driver.page_source))
 
 
 def _open_pages(driver, event_ids, found, cache, now_ts, label):
@@ -254,6 +290,11 @@ def _open_pages(driver, event_ids, found, cache, now_ts, label):
         if details["title"].strip().lower() in LOGIN_WALL_TITLES or not details["start_ts"]:
             walled.append(event_id)  # not cached, so it's retried
             continue
+        try:
+            # Far enough ahead to last until the page is opened again
+            follow_dates(driver, details["dates"], now_ts + (DAYS_AHEAD + REFETCH_AFTER_DAYS) * 86400)
+        except WebDriverException as e:
+            print(f"  ⚠️ later dates of {found[event_id]['url']}: {e.msg[:80]}")
         details["fetched_at"] = now_ts
         cache[event_id] = {**cache.get(event_id, {}), **details}
         if i % 25 == 0:
@@ -314,11 +355,29 @@ def geocode(address, geo_cache, last_call=[0.0]):
     return coords
 
 
+def event_dates(event_id, details, now_ts):
+    """[(event id, start)] for each date of a repeating event, or each day of one that runs over several."""
+    start, end = details["start_ts"], details.get("end_ts") or 0
+    dates = details.get("dates") or {}
+    if dates:
+        if start not in dates.values():
+            dates = {event_id: start, **dates}
+        return sorted(dates.items(), key=lambda d: d[1])
+    days = (end - start) // 86400
+    if days < 1:
+        return [(event_id, start)]
+    each_day = [(event_id, start + day * 86400) for day in range(days + 1)]
+    if days <= MAX_DAILY_DAYS:
+        return each_day
+    return [next((d for d in each_day if d[1] > now_ts), each_day[-1])]
+
+
 def build_rows(found, cache):
     geo_cache = load_json(GEOCODE_CACHE, {})
     now = datetime.now(timezone.utc)
     horizon = now + timedelta(days=DAYS_AHEAD)
-    rows, skipped = [], {"no details": 0, "online": 0, "no time": 0, "out of date range": 0,
+    rows, seen = [], set()
+    skipped = {"no details": 0, "online": 0, "no time": 0, "out of date range": 0,
                          "no location": 0, "too far away": 0, "cancelled": 0}
     for event_id, hit in found.items():
         d = cache.get(event_id)
@@ -334,8 +393,9 @@ def build_rows(found, cache):
         if not d.get("start_ts"):
             skipped["no time"] += 1
             continue
-        start = datetime.fromtimestamp(d["start_ts"], timezone.utc)
-        if not (now - timedelta(hours=2) <= start <= horizon):
+        starts = [(date_id, datetime.fromtimestamp(ts, timezone.utc)) for date_id, ts in event_dates(event_id, d, now.timestamp())]
+        starts = [(date_id, start) for date_id, start in starts if now - timedelta(hours=2) <= start <= horizon]
+        if not starts:
             skipped["out of date range"] += 1
             continue
 
@@ -355,16 +415,20 @@ def build_rows(found, cache):
         if (d.get("venue") and d.get("address") and not venue_is_address
                 and d["venue"] not in d["address"]):
             location = f"{d['venue']}, {d['address']}"
-        rows.append({
-            "title": htmllib.unescape(d["title"]),
-            "date_timestamp": start.isoformat(),
-            "location": location,
-            "latitude": round(coords[0], 7),
-            "longitude": round(coords[1], 7),
-            "url": hit["url"],
-        })
+        for date_id, start in starts:
+            if (date_id, start) in seen:  # the search can find a repeating event and one of its dates
+                continue
+            seen.add((date_id, start))
+            rows.append({
+                "title": htmllib.unescape(d["title"]),
+                "date_timestamp": start.isoformat(),
+                "location": location,
+                "latitude": round(coords[0], 7),
+                "longitude": round(coords[1], 7),
+                "url": f"https://www.facebook.com/events/{date_id}/",
+            })
     save_json(GEOCODE_CACHE, geo_cache)
-    print(f"Kept {len(rows)} events; skipped {skipped}")
+    print(f"Kept {len(rows)} dates from {len(found) - sum(skipped.values())} events; skipped {skipped}")
     return rows
 
 
