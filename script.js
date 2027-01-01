@@ -690,11 +690,13 @@ function togglePools() {
     updateTopicCount();
 }
 
-// While the Pools layer is on, pool playgrounds always show, even if the Playgrounds layer is off or its filters
-// leave them out. Ones already showing as playgrounds are skipped, so there is never a second pin.
+// While the Pools layer is on, pool playgrounds show even if the Playgrounds layer is off or its filters leave
+// them out. They go with council pools, and are left out when only pools with lessons are wanted.
+// Ones already showing as playgrounds are skipped, so there is never a second pin.
 function updatePoolPlaygrounds() {
     poolPlaygroundsGroup.clearLayers();
-    if (!poolsVisible) { map.removeLayer(poolPlaygroundsGroup); return; }
+    const filters = getPoolFilters();
+    if (!poolsVisible || !filters.council || filters.learnToSwim) { map.removeLayer(poolPlaygroundsGroup); return; }
 
     const shown = new Set();
     if (playgroundsVisible) markerClusterGroup.eachLayer(m => shown.add(m.playgroundData.uid));
@@ -1493,6 +1495,7 @@ function createPoolPopupContent(pool) {
     const title = pool.website
         ? `<a href="${pool.website}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${pool.name} 🔗</a>`
         : pool.name;
+    const type = { council: 'Council pool', private: 'Private pool' }[pool.category];
     const place = { both: 'Indoor and outdoor', indoor: 'Indoor', outdoor: 'Outdoor' }[pool.indoor_outdoor];
     const season = { seasonal: 'Closes for part of the year', 'year-round': 'Open all year' }[pool.season];
     // These were collected once, so only closures are shown as fact
@@ -1504,10 +1507,33 @@ function createPoolPopupContent(pool) {
                 ${pool.address ? `<div style="font-style:italic;margin-top:2px;">${pool.address}</div>` : ''}
             </div>
             ${closed ? `<div style="margin-bottom:6px;">⚠️ <strong>${closed}</strong> (January 2027)</div>` : ''}
+            ${type ? `<div style="margin-bottom:6px;">🏷️ ${type}</div>` : ''}
+            ${pool.learn_to_swim ? '<div style="margin-bottom:6px;">🎓 Learn to swim lessons</div>' : ''}
             ${place ? `<div style="margin-bottom:6px;">🏊 ${place}</div>` : ''}
             ${season ? `<div style="margin-bottom:6px;">📅 ${season}</div>` : ''}
         </div>
     `;
+}
+
+function getPoolFilters() {
+    return {
+        council:     document.getElementById('filterPoolsCouncil')?.checked ?? true,
+        private:     document.getElementById('filterPoolsPrivate')?.checked ?? true,
+        learnToSwim: document.getElementById('filterPoolsLearnToSwim')?.checked ?? false
+    };
+}
+
+function filterPools() {
+    if (!poolsData) return;
+    const filters = getPoolFilters();
+    const matches = poolsData.filter(pool =>
+        (pool.category === 'private' ? filters.private : filters.council) &&
+        (!filters.learnToSwim || pool.learn_to_swim === true));
+
+    poolsClusterGroup.clearLayers();
+    poolsClusterGroup.addLayers(matches.map(createPoolMarker));
+    updatePoolPlaygrounds();
+    updateTopicCount();
 }
 
 async function loadPoolsData() {
@@ -1517,8 +1543,9 @@ async function loadPoolsData() {
         if (!response.ok) throw new Error(result.error);
         poolsData = result.data;
         console.log(`✅ Loaded ${poolsData.length} pools`);
-        poolsClusterGroup.addLayers(poolsData.map(createPoolMarker));
-        updateTopicCount();
+        // The filters appear once the table says which pools are private
+        document.getElementById('poolFilters')?.toggleAttribute('hidden', !poolsData.some(pool => pool.category));
+        filterPools();
     } catch (err) {
         console.error('Failed to load pools data:', err);
     }

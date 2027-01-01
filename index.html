@@ -439,11 +439,43 @@
           <div id="filter-panel-pools" class="filter-panel">
 
             <div class="filter-section">
-              <label class="filter-label">Council pools</label>
+              <label class="filter-label">Pools</label>
               <p style="font-size:0.75rem;color:#6b7280;line-height:1.5;">
-                Public pools and swimming lagoons run by Queensland councils. Many close over winter, and details
+                Pools and swimming lagoons across Queensland. Many close over winter, and details
                 were collected in January 2027, so check with the pool before you go.
               </p>
+            </div>
+
+            <div id="poolFilters" hidden>
+              <div class="filter-section">
+                <label class="filter-label">Who runs it</label>
+                <div class="feature-filter">
+                  <label class="feature-filter-option">
+                    <input type="checkbox" id="filterPoolsCouncil" checked onchange="filterPools()">
+                    Council
+                  </label>
+                  <label class="feature-filter-option">
+                    <input type="checkbox" id="filterPoolsPrivate" checked onchange="filterPools()">
+                    Private
+                  </label>
+                </div>
+                <p style="font-size:0.75rem;color:#6b7280;line-height:1.5;">
+                  Private pools are mostly swim schools. Many are for lessons only, so ask before going for a swim.
+                </p>
+              </div>
+
+              <div class="filter-section">
+                <label class="filter-label">Lessons</label>
+                <div class="feature-filter">
+                  <label class="feature-filter-option">
+                    <input type="checkbox" id="filterPoolsLearnToSwim" onchange="filterPools()">
+                    Learn to swim
+                  </label>
+                </div>
+                <p style="font-size:0.75rem;color:#6b7280;line-height:1.5;">
+                  Shows only pools where we have confirmed lessons. Others may offer them too.
+                </p>
+              </div>
             </div>
 
             <div class="filter-section">
