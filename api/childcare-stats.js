@@ -12,7 +12,7 @@
  *            so a centre approved only for children from 3 or older also counts as a kindy.
  *   school   only before school, after school or vacation care
  * Family day care schemes are counted separately: they have no approved places, and their address is an office.
- * Centres marked as temporarily closed are left out.
+ * Centres marked as temporarily closed are only counted in temporarily_closed.
  */
 
 const { createClient } = require('@supabase/supabase-js');
@@ -33,7 +33,7 @@ const isYes = value => String(value ?? '').trim().toLowerCase() === 'yes';
 
 const newCounts = () => ({
   centres: 0, daycare_centres: 0, daycare_places: 0, kindy_centres: 0, kindy_places: 0, school_centres: 0, school_places: 0,
-  rated: 0, exceeding: 0, meeting: 0, working_towards: 0, family_day_care: 0,
+  rated: 0, exceeding: 0, meeting: 0, working_towards: 0, family_day_care: 0, temporarily_closed: 0,
 });
 
 // The youngest age in "approved to provide education and care to children from 36 months ...", in months.
@@ -51,6 +51,7 @@ function groupOf(c) {
 }
 
 function count(row, c) {
+  if (isYes(c.temporarily_closed)) { row.temporarily_closed++; return; }
   if (c.service_type === 'Family Day Care') { row.family_day_care++; return; }
   const group = groupOf(c);
   row.centres++;
@@ -96,11 +97,12 @@ module.exports = async (req, res) => {
 
     for (const c of centres) {
       const place = areaOf.get(c.service_approval_number);
-      if (!place || isYes(c.temporarily_closed)) continue;
+      if (!place) continue;
       const area = areas[place.sa2_code];
       if (!councils[place.lga] || !area) continue;
       count(councils[place.lga], c);
       count(area, c);
+      if (isYes(c.temporarily_closed)) continue;
       area.in[place.lga] = (area.in[place.lga] ?? 0) + 1;
     }
 

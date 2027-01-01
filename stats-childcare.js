@@ -61,13 +61,15 @@ function renderChildcareKPIs() {
   const sum    = key => rows.reduce((s, r) => s + (r[key] ?? 0), 0);
   const source = byArea ? 'ABS Census 2021' : `ABS population, ${populationYears(rows)}`;
   const schemes = sum('family_day_care');
+  const closed = sum('temporarily_closed');
 
   $('childcare-kpis').innerHTML = `
     <div class="stats-kpi-card purple">
       <div class="stats-kpi-label">Childcare centres</div>
       <div class="stats-kpi-value">${fmt(sum('centres'))}</div>
       <div class="stats-kpi-sub">${fmt(sum('daycare_centres'))} long day care · ${fmt(sum('kindy_centres'))} kindy · ${fmt(sum('school_centres'))} school age
-        ${schemes ? `<br>plus ${schemes} family day care scheme${schemes !== 1 ? 's' : ''}` : ''}</div>
+        ${schemes ? `<br>plus ${schemes} family day care scheme${schemes !== 1 ? 's' : ''}` : ''}
+        ${closed ? `<br>${closed} temporarily closed centre${closed !== 1 ? 's' : ''} not counted` : ''}</div>
     </div>
     <div class="stats-kpi-card purple">
       <div class="stats-kpi-label">Long day care places per 100 children</div>

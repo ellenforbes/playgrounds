@@ -205,6 +205,13 @@ function createChildcarePopup(centre) {
            </div>`
         : '';
 
+    const closedNote = isYes(centre.temporarily_closed)
+        ? `<div style="margin-top:8px;padding:8px 10px;background:#fef2f2;border-left:3px solid #dc2626;
+                       border-radius:4px;font-size:0.82rem;line-height:1.4;color:#374151;">
+             ⛔ <strong>Temporarily closed</strong>, according to the national childcare register.
+           </div>`
+        : '';
+
     return `
 <div style="font-family:system-ui,-apple-system,sans-serif;min-width:290px;max-width:340px;padding:12px;">
 
@@ -215,6 +222,7 @@ function createChildcarePopup(centre) {
     ${centre.number_of_approved_places
         ? `<div style="margin-top:4px;font-size:0.82rem;">👶 <strong>${centre.number_of_approved_places}</strong> approved places</div>`
         : ''}
+    ${closedNote}
     ${familyDayCareNote}
   </div>
 
@@ -377,7 +385,7 @@ async function loadChildcareForViewport() {
             'service_approval_number', 'service_name', 'service_type', 'conditions_on_approval',
             'service_address', 'suburb', 'postcode',
             'latitude', 'longitude',
-            'score', 'number_of_approved_places', 'overall_rating',
+            'score', 'number_of_approved_places', 'overall_rating', 'temporarily_closed',
             ...QA_FIELDS,
             ...Object.keys(CHILDCARE_SERVICE_LABELS),
             'url',
