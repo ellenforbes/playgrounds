@@ -8,6 +8,7 @@ let markerClusterGroup;
 let eventsClusterGroup;
 let librariesClusterGroup;
 let poolsClusterGroup;
+let poolPlaygroundsGroup;
 let currentEditingPlayground = null;
 let map;
 let playgroundLookup = {};
@@ -499,6 +500,7 @@ function initialiseClusterGroup() {
     markerClusterGroup   = L.markerClusterGroup(clusterOpts(createClusterIcon));
     librariesClusterGroup = L.markerClusterGroup(clusterOpts(createLibraryClusterIcon));
     poolsClusterGroup    = L.markerClusterGroup(clusterOpts(createPoolClusterIcon));
+    poolPlaygroundsGroup = L.layerGroup();
     eventsClusterGroup   = L.markerClusterGroup(clusterOpts(createEventClusterIcon));
 }
 
@@ -638,6 +640,7 @@ function togglePlaygrounds() {
         playgroundsVisible = true;
         switchFilterTab('playgrounds');
     }
+    updatePoolPlaygrounds();
     updateTopicCount();
 }
 
@@ -683,7 +686,24 @@ function togglePools() {
         poolsVisible = true;
         switchFilterTab('pools');  // auto-switch filter tab
     }
+    updatePoolPlaygrounds();
     updateTopicCount();
+}
+
+// While the Pools layer is on, pool playgrounds always show, even if the Playgrounds layer is off or its filters
+// leave them out. Ones already showing as playgrounds are skipped, so there is never a second pin.
+function updatePoolPlaygrounds() {
+    poolPlaygroundsGroup.clearLayers();
+    if (!poolsVisible) { map.removeLayer(poolPlaygroundsGroup); return; }
+
+    const shown = new Set();
+    if (playgroundsVisible) markerClusterGroup.eachLayer(m => shown.add(m.playgroundData.uid));
+    playgroundData?.forEach(playground => {
+        if (playground.type === 'Pool Playground' && !shown.has(playground.uid)) {
+            poolPlaygroundsGroup.addLayer(createMarker(playground));
+        }
+    });
+    map.addLayer(poolPlaygroundsGroup);
 }
 
 // ===== POPUP FUNCTIONALITY =====
@@ -1202,6 +1222,7 @@ function filterMarkers() {
         if (filteredIds.has(playground.uid)) markerClusterGroup.addLayer(createMarker(playground));
     });
 
+    updatePoolPlaygrounds();
     updateTopicCount();
 }
 
