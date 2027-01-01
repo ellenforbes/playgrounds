@@ -158,7 +158,7 @@ function initDropdown(prefix) {
   trigger.addEventListener('click', () => {
     const open = dropdown.classList.toggle('open');
     trigger.classList.toggle('open', open);
-    if (open) $(`${prefix}-search`)?.focus();
+    if (open) $(`${prefix}-search`)?.select();  // so typing replaces the last search
   });
 
   // Close on outside click
@@ -180,19 +180,21 @@ function tabChanged() {
   const offered = new Set(tabCouncils().map(c => c.lga));
   state.selectedLGAs.forEach(lga => { if (!offered.has(lga)) state.selectedLGAs.delete(lga); });
   state.selectedSA2s.clear();
+  $('lga-search').value = '';
   rebuildLGADropdown();
   selectAreas();
 }
 
 function rebuildLGADropdown() {
   const list = $('lga-options-list');
-  list.innerHTML = tabCouncils().map(c => c.lga).sort().map(lga => {
+  const term = $('lga-search').value.trim().toLowerCase();
+  list.innerHTML = tabCouncils().map(c => c.lga).filter(lga => lga.toLowerCase().includes(term)).sort().map(lga => {
     const on = state.selectedLGAs.has(lga);
     return `<label class="sa2-option${on ? ' selected' : ''}">
       <input type="checkbox" value="${lga}" ${on ? 'checked' : ''} />
       <span class="sa2-option-name">${lga}</span>
     </label>`;
-  }).join('');
+  }).join('') || '<div class="sa2-no-results">No councils found</div>';
 
   list.querySelectorAll('input').forEach(cb => {
     cb.addEventListener('change', () => {
@@ -222,8 +224,10 @@ function councilsChanged() {
 
 function initLGADropdown() {
   initDropdown('lga');
+  $('lga-search').addEventListener('input', rebuildLGADropdown);
   $('lga-clear-all').addEventListener('click', () => {
     state.selectedLGAs.clear();
+    $('lga-search').value = '';
     rebuildLGADropdown();
     councilsChanged();
   });
