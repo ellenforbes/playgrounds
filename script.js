@@ -1495,7 +1495,12 @@ function createPoolPopupContent(pool) {
     const title = pool.website
         ? `<a href="${pool.website}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${pool.name} 🔗</a>`
         : pool.name;
-    const type = { council: 'Council pool', private: 'Private pool' }[pool.category];
+    const type = {
+        council: 'Council pool',
+        private: 'Private pool',
+        'private home': 'Private home',
+        'school pool with swim school': 'School pool with swim school'
+    }[pool.category];
     const place = { both: 'Indoor and outdoor', indoor: 'Indoor', outdoor: 'Outdoor' }[pool.indoor_outdoor];
     const season = { seasonal: 'Closes for part of the year', 'year-round': 'Open all year' }[pool.season];
     // These were collected once, so only closures are shown as fact
@@ -1515,11 +1520,14 @@ function createPoolPopupContent(pool) {
     `;
 }
 
+// Apart from learnToSwim, each name matches a category in the pools table
 function getPoolFilters() {
     return {
-        council:     document.getElementById('filterPoolsCouncil')?.checked ?? true,
-        private:     document.getElementById('filterPoolsPrivate')?.checked ?? true,
-        learnToSwim: document.getElementById('filterPoolsLearnToSwim')?.checked ?? false
+        council:        document.getElementById('filterPoolsCouncil')?.checked ?? true,
+        private:        document.getElementById('filterPoolsPrivate')?.checked ?? true,
+        'private home': document.getElementById('filterPoolsHome')?.checked ?? true,
+        'school pool with swim school': document.getElementById('filterPoolsSchool')?.checked ?? true,
+        learnToSwim:    document.getElementById('filterPoolsLearnToSwim')?.checked ?? false
     };
 }
 
@@ -1527,7 +1535,7 @@ function filterPools() {
     if (!poolsData) return;
     const filters = getPoolFilters();
     const matches = poolsData.filter(pool =>
-        (pool.category === 'private' ? filters.private : filters.council) &&
+        filters[pool.category ?? 'council'] &&
         (!filters.learnToSwim || pool.learn_to_swim === true));
 
     poolsClusterGroup.clearLayers();
