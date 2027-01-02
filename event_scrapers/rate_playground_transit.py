@@ -15,7 +15,9 @@ weekday (see FREQUENCY). Trains are the exception: one line is split into many r
 trains in the same direction at a station count together. Distances are straight lines from the
 playground's pin. NSW school buses, rail replacement buses and long-distance coaches aren't counted.
 
-Timetables: Translink (south-east Queensland) and Transport for NSW, both free to reuse with credit.
+Timetables: Translink (south-east Queensland and its regional towns) and Transport for NSW, both free to
+reuse with credit. A council where no playground has a stop within 800 m is left unrated, because its buses
+may just be missing from these timetables.
 
     python rate_playground_transit.py                  update Supabase
     python rate_playground_transit.py --preview x.csv  save the ratings to a file instead
@@ -37,8 +39,11 @@ import zipfile
 
 from scraper_guard import require_min_records, require_supabase_credentials
 
+# Cairns, Townsville, Mackay, Toowoomba, Rockhampton, Bundaberg, Gladstone, Innisfail, Maryborough-Hervey Bay,
+# Whitsunday, Gympie, Kilcoy, Warwick, Bowen, Magnetic Island and North Stradbroke Island
+TRANSLINK = 'SEQ CNS TSV MKY TWB RKY BUN GLT INN MHB WHT GYM KIL WAR BOW MAG NSI'.split()
 FEEDS = {
-    'SEQ': 'https://gtfsrt.api.translink.com.au/GTFS/SEQ_GTFS.zip',
+    **{area: f'https://gtfsrt.api.translink.com.au/GTFS/{area}_GTFS.zip' for area in TRANSLINK},
     'NSW': 'https://opendata.transport.nsw.gov.au/data/dataset/d1f68d4f-b778-44df-9823-cf2fa922e47f/'
            'resource/67974f14-01bf-47b7-bfa5-c7f2f8a950ca/download/full_greater_sydney_gtfs_static_0.zip',
 }
@@ -198,7 +203,10 @@ def rate_all(playgrounds, feed_paths):
         y, x = round(p['lat'] * 100), round(p['lng'] * 100)
         near = [s for i in (-1, 0, 1) for j in (-1, 0, 1) for s in cells.get((y + i, x + j), ())]
         ratings.append({'uid': p['uid'], **rate(p['lat'], p['lng'], near)})
-    return ratings
+    lga = {p['uid']: p['lga'] for p in playgrounds}
+    covered = {lga[r['uid']] for r in ratings if r['nearest_stop_m'] is not None}
+    print('Left unrated, no stops found:', ', '.join(sorted({str(p['lga']) for p in playgrounds} - covered)) or 'none')
+    return [r for r in ratings if lga[r['uid']] in covered]
 
 
 def load_playgrounds(supabase):
