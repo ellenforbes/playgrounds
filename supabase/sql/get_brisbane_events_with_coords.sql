@@ -17,6 +17,7 @@
 --   * events_noosa: added Noosa library events (run create_events_noosa.sql first).
 --   * events_gympie, events_gladstone, events_mackay: added their library events
 --     (run create_events_gympie_gladstone_mackay.sql first).
+--   * events_townsville, events_cairns: added their library events (run create_events_townsville_cairns.sql first).
 --   * events_sunshinecoast: added Sunshine Coast events (run create_events_sunshinecoast.sql first).
 --   * events_ipswich: added Ipswich Art Gallery events (run create_events_ipswich.sql first).
 --   * Hunter councils, Eventbrite and playgroups_nsw: these store local time labelled as UTC, so compare
@@ -479,6 +480,46 @@ BEGIN
     WHERE mk.latitude IS NOT NULL AND mk.longitude IS NOT NULL
       AND mk.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
   ),
+  townsville_events_filtered AS (
+    SELECT
+      tv.id,
+      tv.title AS subject,
+      tv.description,
+      tv.datetime AS start_datetime,
+      TO_CHAR(tv.datetime AT TIME ZONE 'Australia/Brisbane', 'FMDay FMDDth "of" FMMonth, FMHH12:MIam') AS formatteddatetime,
+      NULL::json AS event_type,
+      NULL::json AS agerange,
+      tv.latitude,
+      tv.longitude,
+      NULL::text AS cost,
+      NULL::text AS bookingsrequired,
+      tv.url AS web_link,
+      tv.location,
+      tv.display_category
+    FROM events_townsville tv
+    WHERE tv.latitude IS NOT NULL AND tv.longitude IS NOT NULL
+      AND tv.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
+  ),
+  cairns_events_filtered AS (
+    SELECT
+      cn.id,
+      cn.title AS subject,
+      cn.description,
+      cn.datetime AS start_datetime,
+      TO_CHAR(cn.datetime AT TIME ZONE 'Australia/Brisbane', 'FMDay FMDDth "of" FMMonth, FMHH12:MIam') AS formatteddatetime,
+      NULL::json AS event_type,
+      NULL::json AS agerange,
+      cn.latitude,
+      cn.longitude,
+      NULL::text AS cost,
+      NULL::text AS bookingsrequired,
+      cn.url AS web_link,
+      cn.location,
+      cn.display_category
+    FROM events_cairns cn
+    WHERE cn.latitude IS NOT NULL AND cn.longitude IS NOT NULL
+      AND cn.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
+  ),
   sunshinecoast_events_filtered AS (
     SELECT
       sc.id,
@@ -622,6 +663,10 @@ BEGIN
     SELECT 'gladstone_events' AS source, e.* FROM gladstone_events_filtered e
     UNION ALL
     SELECT 'mackay_events' AS source, e.* FROM mackay_events_filtered e
+    UNION ALL
+    SELECT 'townsville_events' AS source, e.* FROM townsville_events_filtered e
+    UNION ALL
+    SELECT 'cairns_events' AS source, e.* FROM cairns_events_filtered e
     UNION ALL
     SELECT 'sunshinecoast_events' AS source, e.* FROM sunshinecoast_events_filtered e
     UNION ALL
