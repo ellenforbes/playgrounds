@@ -11,7 +11,7 @@
     main { max-width: 640px; margin: 0 auto; padding: 24px; background: white; border-radius: 12px; }
     h1 { font-size: 1.4rem; margin-top: 0; }
     table { border-collapse: collapse; width: 100%; margin: 16px 0; }
-    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; overflow-wrap: anywhere; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; overflow-wrap: anywhere; white-space: pre-line; }
     img { max-width: 100%; border-radius: 8px; }
     button { font-size: 1rem; color: white; border: 0; border-radius: 6px; padding: 12px 24px; margin-right: 8px; cursor: pointer; }
     button:disabled { opacity: 0.5; cursor: default; }
@@ -41,6 +41,7 @@
     const { type, id, code } = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
     const el = elementId => document.getElementById(elementId);
     let isRemoval = false;
+    let noun = 'playground';  // or library or pool
     const buttons = [el('approve'), el('reject')];
 
     async function callReview(action) {
@@ -61,10 +62,11 @@
     async function load() {
       try {
         const submission = await callReview();
-        const isEdit = type === 'edit';
+        const isEdit = type !== 'new';
+        noun = submission.kind || noun;
         isRemoval = submission.removal === true;
         if (isRemoval) el('approve').textContent = 'Approve and remove from map';
-        el('title').textContent = `${isRemoval ? 'Remove' : isEdit ? 'Edit' : 'New playground'}: ${submission.name || 'Unnamed playground'}`;
+        el('title').textContent = `${isRemoval ? 'Remove' : isEdit ? 'Edit' : 'New'} ${noun}: ${submission.name || `Unnamed ${noun}`}`;
         el('submitted').textContent = `Submitted by ${submission.submittedBy || 'unknown'}, ${new Date(submission.submittedAt).toLocaleString('en-AU')}`;
         addCells(el('headings'), 'th', isEdit ? ['Field', 'Now', 'Change to'] : ['Field', 'Value']);
         for (const { label, before, after } of submission.changes) {
@@ -93,7 +95,9 @@
       el('status').textContent = 'Saving…';
       try {
         await callReview(action);
-        el('status').textContent = action === 'approve' ? (isRemoval ? '✅ Approved. It will disappear from the map within about an hour.' : '✅ Approved and added to the map.') : 'Rejected. The map hasn\'t changed.';
+        el('status').textContent = action !== 'approve' ? 'Rejected. The map hasn\'t changed.'
+          : type === 'place' ? `✅ Approved. It can take about 5 minutes to ${isRemoval ? 'disappear from' : 'show on'} the map.`
+          : isRemoval ? '✅ Approved. It will disappear from the map within about an hour.' : '✅ Approved and added to the map.';
         el('details').hidden = true;
       } catch (error) {
         el('status').textContent = `Not saved: ${error.message}`;

@@ -883,9 +883,54 @@
     </div>
   </div>
 
-  <!-- Shown over the map while choosing a playground's correct location -->
+  <!-- Suggest an edit to a library or pool. Its fields are added by editPlace() in script.js -->
+  <div id="placeModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="close" id="closePlaceModalBtn">&times;</span>
+        <h2>Suggest Edit</h2>
+        <p>Help keep the map up to date</p>
+      </div>
+      <div class="modal-body">
+        <div id="placeSuccess" class="success-message" role="status" style="display: none;">
+          Thank you! Your suggestion has been submitted for review.
+        </div>
+
+        <form id="placeRemoveForm" style="display: none;">
+          <div class="form-group">
+            <label class="filter-label" for="placeRemoveReason" id="placeRemoveLabel">Why should this be removed? *</label>
+            <textarea id="placeRemoveReason" class="form-input" rows="4" maxlength="1000" required
+              placeholder="For example: it has closed for good, it's listed twice, or it isn't open to the public"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="filter-label" for="placeRemoveEmail">Your Email (optional)</label>
+            <input type="email" id="placeRemoveEmail" class="form-input" placeholder="your.email@example.com">
+          </div>
+          <button type="submit" class="submit-btn">Suggest Removal</button>
+          <button type="button" id="cancelPlaceRemoveBtn" class="link-btn">← Back to editing</button>
+        </form>
+
+        <form id="placeForm">
+          <button type="button" id="openPlaceRemoveBtn" class="link-btn">🗑️ Suggest removing this</button>
+          <div>
+            <button type="button" id="movePlacePinBtn" class="link-btn">📍 Wrong location? Move the pin</button>
+            <div role="status"><small id="placePinStatus"></small></div>
+            <button type="button" id="undoPlacePinBtn" class="link-btn" style="display: none;">Undo move</button>
+          </div>
+          <div id="placeFields"></div>
+          <div class="form-group">
+            <label class="filter-label" for="placeEmail">Your Email (optional)</label>
+            <input type="email" id="placeEmail" class="form-input" placeholder="your.email@example.com">
+          </div>
+          <button type="submit" class="submit-btn">Submit Edit Suggestion</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shown over the map while choosing the correct location of a playground, library or pool -->
   <div id="movePinBar" class="move-pin-bar" style="display: none;">
-    <p>Drag the 📍 or tap the map where the playground is. The Satellite map can help.</p>
+    <p>Drag the 📍 or tap the map where it should be. The Satellite map can help.</p>
     <button type="button" id="saveMovePinBtn" class="submit-btn">Use this spot</button>
     <button type="button" id="cancelMovePinBtn" class="link-btn">Cancel</button>
   </div>

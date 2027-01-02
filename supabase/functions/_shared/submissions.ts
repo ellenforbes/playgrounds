@@ -1,5 +1,6 @@
 // Shared by submit-playground and review-playground.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { describePlaceEdit } from './places.ts';
 
 export type Row = Record<string, unknown>;
 export type Change = { label: string; before: string; after: string };
@@ -7,6 +8,7 @@ export type Change = { label: string; before: string; after: string };
 export const TYPES = {
   edit: { table: 'playgrounds_edits', key: 'id' },
   new: { table: 'playgrounds_new', key: 'uid' },
+  place: { table: 'place_edits', key: 'id' },  // libraries and pools: see places.ts
 } as const;
 export type SubmissionType = keyof typeof TYPES;
 
@@ -167,7 +169,7 @@ function metresBetween(a: Point, b: Point): number {
   return Math.round(Math.hypot(x, y) * 6_371_000);
 }
 
-function describeMove(to: Point, from: Point | null): Change[] {
+export function describeMove(to: Point, from: Point | null): Change[] {
   const text = ({ lat, lng }: Point) => `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
   const metres = from && metresBetween(from, to);
   if (metres === 0) return [];
@@ -192,6 +194,7 @@ const display = (value: unknown) => isEmpty(value) ? 'empty' : value === true ? 
 
 /** What the review email and page show for a submission. */
 export async function describeSubmission(supabase: ReturnType<typeof adminClient>, submission: Row, current: Row): Promise<Change[]> {
+  if (submission.place_id) return describePlaceEdit(submission, current);
   if (submission.remove_reason) {
     return [
       { label: 'Playground', before: 'On the map', after: 'Removed' },

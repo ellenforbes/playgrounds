@@ -1396,27 +1396,41 @@ function createLibraryMarker(library) {
         })
     });
     marker.bindPopup(createLibraryPopupContent(library));
-    marker.bindTooltip(library.name || 'Unnamed Library', {
+    marker.bindTooltip(escapeHtml(library.name || 'Unnamed Library'), {
         permanent: false, direction: 'top', offset: [0, -10], className: 'playground-tooltip'
     });
     marker.libraryData = library;
     return marker;
 }
 
+// Library and pool details can be suggested by anyone, so they're shown as plain text
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, character => `&#${character.charCodeAt(0)};`);
+}
+
+function placeTitleHtml({ name, website }) {
+    return /^https?:\/\//i.test(website || '')
+        ? `<a href="${escapeHtml(website)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${escapeHtml(name)} 🔗</a>`
+        : escapeHtml(name);
+}
+
 function createLibraryPopupContent(library) {
     const mapsIcon = library.latitude && library.longitude
         ? `<a href="https://www.google.com/maps?q=${library.latitude},${library.longitude}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;margin-left:4px;">📍</a>`
         : '';
-    const title = library.website
-        ? `<a href="${library.website}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${library.name} 🔗</a>`
-        : library.name;
+    const title = placeTitleHtml(library);
     return `
         <div style="font-family:system-ui,-apple-system,sans-serif;min-width:300px;padding:12px;">
             <div style="margin-bottom:8px;">
                 <h3 style="font-weight:bold;font-size:var(--font-size-lg);margin:0;">${title}${mapsIcon}</h3>
-                ${library.address ? `<div style="font-style:italic;margin-top:2px;">${library.address}</div>` : ''}
+                ${library.address && library.address !== '<Null>' ? `<div style="font-style:italic;margin-top:2px;">${escapeHtml(library.address)}</div>` : ''}
             </div>
-            ${library.open ? `<div style="margin-bottom:6px;">🕧 <strong>Open:</strong> ${library.open}</div>` : ''}
+            ${library.open ? `<div style="margin-bottom:6px;">🕧 <strong>Open:</strong> ${escapeHtml(library.open)}</div>` : ''}
+            <div style="margin-top:12px;padding-top:8px;border-top:2px dotted var(--text-light);text-align:right;">
+                <button class="submit-btn" style="padding:6px 12px;font-size:var(--font-size-sm);width:auto;" onclick="editPlace('library','${library.id}')">
+                    Edit Details
+                </button>
+            </div>
         </div>
     `;
 }
@@ -1545,16 +1559,14 @@ function createPoolMarker(pool) {
         })
     });
     marker.bindPopup(createPoolPopupContent(pool));
-    marker.bindTooltip(pool.name, {
+    marker.bindTooltip(escapeHtml(pool.name), {
         permanent: false, direction: 'top', offset: [0, -10], className: 'playground-tooltip'
     });
     return marker;
 }
 
 function createPoolPopupContent(pool) {
-    const title = pool.website
-        ? `<a href="${pool.website}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${pool.name} 🔗</a>`
-        : pool.name;
+    const title = placeTitleHtml(pool);
     const type = {
         council: 'Council pool',
         private: 'Private pool',
@@ -1563,19 +1575,25 @@ function createPoolPopupContent(pool) {
     }[pool.category];
     const place = { both: 'Indoor and outdoor', indoor: 'Indoor', outdoor: 'Outdoor' }[pool.indoor_outdoor];
     const season = { seasonal: 'Closes for part of the year', 'year-round': 'Open all year' }[pool.season];
-    // These were collected once, so only closures are shown as fact
+    // Most were collected once, so only closures are shown as fact, with the month the details were last updated
     const closed = { closed: 'Closed', 'being rebuilt': 'Closed while it is rebuilt' }[pool.status];
+    const checked = new Date(pool.updated_at).toLocaleDateString('en-AU', { month: 'long', year: 'numeric' });
     return `
         <div style="font-family:system-ui,-apple-system,sans-serif;min-width:300px;padding:12px;">
             <div style="margin-bottom:8px;">
                 <h3 style="font-weight:bold;font-size:var(--font-size-lg);margin:0;">${title}<a href="https://www.google.com/maps?q=${pool.latitude},${pool.longitude}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;margin-left:4px;">📍</a></h3>
-                ${pool.address ? `<div style="font-style:italic;margin-top:2px;">${pool.address}</div>` : ''}
+                ${pool.address ? `<div style="font-style:italic;margin-top:2px;">${escapeHtml(pool.address)}</div>` : ''}
             </div>
-            ${closed ? `<div style="margin-bottom:6px;">⚠️ <strong>${closed}</strong> (January 2027)</div>` : ''}
+            ${closed ? `<div style="margin-bottom:6px;">⚠️ <strong>${closed}</strong> (${checked})</div>` : ''}
             ${type ? `<div style="margin-bottom:6px;">🏷️ ${type}</div>` : ''}
             ${pool.learn_to_swim ? '<div style="margin-bottom:6px;">🎓 Learn to swim lessons</div>' : ''}
             ${place ? `<div style="margin-bottom:6px;">🏊 ${place}</div>` : ''}
             ${season ? `<div style="margin-bottom:6px;">📅 ${season}</div>` : ''}
+            <div style="margin-top:12px;padding-top:8px;border-top:2px dotted var(--text-light);text-align:right;">
+                <button class="submit-btn" style="padding:6px 12px;font-size:var(--font-size-sm);width:auto;" onclick="editPlace('pool','${pool.id}')">
+                    Edit Details
+                </button>
+            </div>
         </div>
     `;
 }
@@ -2087,26 +2105,32 @@ function getCafeChange() {
     return nearbyCafes[currentEditingPlayground.uid] ? { no_cafe: true } : {};
 }
 
-// "Move the pin" in the edit form: hides the form while the right spot is chosen on the map
-let movedPin        = null;   // the suggested location, or null to leave the pin where it is
-let movingPinMarker = null;   // only on the map while choosing
+// "Move the pin" in the edit forms: hides the form while the right spot is chosen on the map.
+// `to` is the suggested location, or null to leave the pin where it is. Libraries and pools use placePin.
+const playgroundPin = {
+    modal: 'editModal', status: 'movePinStatus', undo: 'undoMovePinBtn', to: null,
+    from: () => getPlaygroundCoordinates(currentEditingPlayground.data)
+};
+let movingPin       = playgroundPin;  // the one being moved
+let movingPinMarker = null;           // only on the map while choosing
 
-function setMovedPin(position) {
-    movedPin = position;
-    const from = position && getPlaygroundCoordinates(currentEditingPlayground.data);
-    document.getElementById('movePinStatus').textContent = !position ? ''
+function setMovedPin(position, pin = playgroundPin) {
+    pin.to = position;
+    const from = position && pin.from();
+    document.getElementById(pin.status).textContent = !position ? ''
         : from ? `New location chosen, ${formatMetres(map.distance(from, position))} from the current pin.` : 'New location chosen.';
-    document.getElementById('undoMovePinBtn').style.display = position ? '' : 'none';
+    document.getElementById(pin.undo).style.display = position ? '' : 'none';
 }
 
 function formatMetres(metres) {
     return metres < 1000 ? `${Math.round(metres)} m` : `${(metres / 1000).toFixed(1)} km`;
 }
 
-function startMovingPin() {
+function startMovingPin(pin) {
+    movingPin = pin;
     if (isSelectingLocation) deactivateLocationSelection();
-    const start = movedPin || getPlaygroundCoordinates(currentEditingPlayground.data) || map.getCenter();
-    document.getElementById('editModal').style.display = 'none';
+    const start = pin.to || pin.from() || map.getCenter();
+    document.getElementById(pin.modal).style.display = 'none';
     map.closePopup();
     map.setView(start, Math.max(map.getZoom(), 17));
     movingPinMarker = L.marker(start, {
@@ -2136,15 +2160,15 @@ function stopMovingPin() {
 function finishMovingPin(save) {
     if (save) {
         const { lat, lng } = movingPinMarker.getLatLng().wrap();
-        const from = getPlaygroundCoordinates(currentEditingPlayground.data);
-        setMovedPin(from && map.distance(from, { lat, lng }) < 1 ? null : { lat, lng });
+        const from = movingPin.from();
+        setMovedPin(from && map.distance(from, { lat, lng }) < 1 ? null : { lat, lng }, movingPin);
     }
     stopMovingPin();
-    document.getElementById('editModal').style.display = 'block';
+    document.getElementById(movingPin.modal).style.display = 'block';
 }
 
 function setupMovePin() {
-    document.getElementById('movePinBtn').addEventListener('click', startMovingPin);
+    document.getElementById('movePinBtn').addEventListener('click', () => startMovingPin(playgroundPin));
     document.getElementById('undoMovePinBtn').addEventListener('click', () => setMovedPin(null));
     document.getElementById('saveMovePinBtn').addEventListener('click', () => finishMovingPin(true));
     document.getElementById('cancelMovePinBtn').addEventListener('click', () => finishMovingPin(false));
@@ -2152,6 +2176,7 @@ function setupMovePin() {
 
 function setupModalEventListeners() {
     setupMovePin();
+    setupPlaceForm();
     document.getElementById('edit-no_cafe').addEventListener('change', updateCafeInputs);
     const modal    = document.getElementById('editModal');
     const closeBtn = document.getElementById('closeModalBtn');
@@ -2174,6 +2199,141 @@ function setupModalEventListeners() {
 
     if (closeBtn) closeBtn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); closeModal(); });
     window.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+}
+
+// ===== EDIT LIBRARIES AND POOLS =====
+
+// The details people can suggest changes to. The server has the same lists: supabase/functions/_shared/places.ts
+const PLACE_FIELDS = [
+    { name: 'name',    label: 'Name',    required: true },
+    { name: 'address', label: 'Address' },
+    { name: 'council', label: 'Council', required: true },
+    { name: 'website', label: 'Website', type: 'url', max: 500 }
+];
+const PLACE_FORMS = {
+    library: {
+        table: 'libraries', title: 'Library', find: id => librariesData?.find(lib => lib.id === id),
+        fields: [...PLACE_FIELDS, { name: 'open', label: 'Opening hours (one day per line)', rows: 7, max: 2000 }]
+    },
+    pool: {
+        table: 'pools', title: 'Pool', find: id => poolsData?.find(pool => pool.id === id),
+        fields: [
+            ...PLACE_FIELDS,
+            { name: 'category', label: 'Type', required: true, options: { council: 'Council pool', private: 'Private pool', 'private home': 'Private home', 'school pool with swim school': 'School pool with swim school' } },
+            { name: 'learn_to_swim', label: 'Learn to swim lessons', options: { true: 'Yes', false: 'No' } },
+            { name: 'indoor_outdoor', label: 'Indoor or outdoor', options: { indoor: 'Indoor', outdoor: 'Outdoor', both: 'Both' } },
+            { name: 'season', label: 'Season', options: { 'year-round': 'Open all year', seasonal: 'Closes for part of the year' } },
+            { name: 'status', label: 'Status', required: true, options: { open: 'Open', closed: 'Closed', 'being rebuilt': 'Closed while it is rebuilt', unknown: 'Not known' } }
+        ]
+    }
+};
+const placePin = {
+    modal: 'placeModal', status: 'placePinStatus', undo: 'undoPlacePinBtn', to: null,
+    from: () => ({ lat: editingPlace.data.latitude, lng: editingPlace.data.longitude })
+};
+let editingPlace     = null;   // { kind, id, data }
+let placeBeforeEdit  = {};     // the form's values when it was opened, so only changes are sent
+let placeClosesLater = null;
+
+async function editPlace(kind, id) {
+    stopMovingPin();
+    clearTimeout(placeClosesLater);
+    const form = PLACE_FORMS[kind];
+    // The map can be using a copy from a few hours ago, so get the details as they are now
+    const { data: latest, error } = await supabaseClient.from(form.table).select('*').eq('id', id).maybeSingle();
+    if (error) console.error(`Using the map's copy of this ${kind}:`, error);
+    if (!error && !latest) { showNotification(`This ${kind} has already been removed`, 'info'); return; }
+    editingPlace = { kind, id, data: latest || form.find(id) };
+
+    document.getElementById('placeFields').replaceChildren(...form.fields.map(createPlaceField));
+    placeBeforeEdit = readPlaceForm();
+    setMovedPin(null, placePin);
+    document.getElementById('placeEmail').value = '';
+    document.getElementById('placeRemoveForm').reset();
+    document.getElementById('openPlaceRemoveBtn').textContent = `🗑️ Suggest removing this ${kind}`;
+    document.getElementById('placeRemoveLabel').textContent   = `Why should this ${kind} be removed? *`;
+    document.getElementById('placeSuccess').style.display = 'none';
+    showPlaceRemoveForm(false);
+    document.getElementById('placeModal').style.display = 'block';
+    document.querySelector('#placeModal .modal-content').scrollTop = 0;
+}
+
+function createPlaceField({ name, label, type = 'text', required = false, rows, max = 300, options }) {
+    const group   = Object.assign(document.createElement('div'), { className: 'form-group' });
+    const heading = Object.assign(document.createElement('label'), { className: 'filter-label', htmlFor: `place-${name}`, textContent: required ? `${label} *` : label });
+    const input   = document.createElement(options ? 'select' : rows ? 'textarea' : 'input');
+    Object.assign(input, { id: `place-${name}`, className: 'form-input', required });
+    if (options) {
+        if (!required) input.append(new Option('Not known', ''));
+        Object.entries(options).forEach(([value, text]) => input.append(new Option(text, value)));
+    } else {
+        input.maxLength = max;
+        if (rows) input.rows = rows; else input.type = type;
+    }
+    const value = editingPlace.data[name];
+    input.value = value == null || value === '<Null>' ? '' : String(value);
+    group.append(heading, input);
+    return group;
+}
+
+function readPlaceForm() {
+    return Object.fromEntries(PLACE_FORMS[editingPlace.kind].fields.map(({ name }) => {
+        const value = document.getElementById(`place-${name}`).value.trim();
+        return [name, name === 'learn_to_swim' && value ? value === 'true' : value || null];
+    }));
+}
+
+function showPlaceRemoveForm(show) {
+    document.getElementById('placeRemoveForm').style.display = show ? 'block' : 'none';
+    document.getElementById('placeForm').style.display       = show ? 'none' : 'block';
+    document.querySelector('#placeModal h2').textContent = `${show ? 'Suggest Removal' : 'Suggest Edit'}: ${PLACE_FORMS[editingPlace.kind].title}`;
+    if (show) document.getElementById('placeRemoveReason').focus();
+}
+
+async function submitPlaceEdit(form, emailId, details) {
+    const submitBtn = form.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    try {
+        await postToEdgeFunction('place_edits', {
+            kind: editingPlace.kind, place_id: editingPlace.id, ...details,
+            submitted_by_email: document.getElementById(emailId).value || 'anonymous@playground.com'
+        });
+        form.style.display = 'none';
+        document.getElementById('placeSuccess').style.display = 'block';
+        placeClosesLater = setTimeout(closePlaceModal, 3000);
+    } catch (error) {
+        console.error('Error suggesting a change:', error); showErrorMessage(error.message);
+    } finally {
+        submitBtn.disabled = false;
+    }
+}
+
+function closePlaceModal() {
+    clearTimeout(placeClosesLater);
+    document.getElementById('placeModal').style.display = 'none';
+}
+
+function setupPlaceForm() {
+    const on = (id, event, action) => document.getElementById(id).addEventListener(event, action);
+    on('closePlaceModalBtn', 'click', closePlaceModal);
+    on('placeModal', 'click', e => { if (e.target.id === 'placeModal') closePlaceModal(); });
+    on('openPlaceRemoveBtn', 'click', () => showPlaceRemoveForm(true));
+    on('cancelPlaceRemoveBtn', 'click', () => showPlaceRemoveForm(false));
+    on('movePlacePinBtn', 'click', () => startMovingPin(placePin));
+    on('undoPlacePinBtn', 'click', () => setMovedPin(null, placePin));
+    on('placeForm', 'submit', e => {
+        e.preventDefault();
+        const changes = Object.fromEntries(Object.entries(readPlaceForm()).filter(([name, value]) => value !== placeBeforeEdit[name]));
+        Object.assign(changes, placePin.to);
+        if (!Object.keys(changes).length) { showNotification("You haven't changed anything yet", 'info'); return; }
+        submitPlaceEdit(e.target, 'placeEmail', { changes });
+    });
+    on('placeRemoveForm', 'submit', e => {
+        e.preventDefault();
+        const reason = document.getElementById('placeRemoveReason').value.trim();
+        if (!reason) { showErrorMessage('Please say why it should be removed.'); return; }
+        submitPlaceEdit(e.target, 'placeRemoveEmail', { remove_reason: reason });
+    });
 }
 
 // ===== ADD NEW PLAYGROUND =====
@@ -2599,7 +2759,7 @@ async function submitEditToSupabase(formData) {
                 status: 'pending'
             });
             if (!formData.hasNewPhoto) delete payload.photo;
-            Object.assign(payload, getCafeChange(), movedPin);
+            Object.assign(payload, getCafeChange(), playgroundPin.to);
             await postToEdgeFunction('playgrounds_edits', payload);
             return { success: true };
         }
@@ -2675,7 +2835,7 @@ function readEditForm() {
     const fields = [...document.querySelectorAll('#editForm input, #editForm select, #editForm textarea')]
         .filter(el => el.id !== 'edit-email')
         .map(el => el.type === 'checkbox' ? el.checked : el.value.trim());
-    return JSON.stringify([fields, editModalSelectedKeywords, movedPin]);
+    return JSON.stringify([fields, editModalSelectedKeywords, playgroundPin.to]);
 }
 
 function setupFormSubmission() {

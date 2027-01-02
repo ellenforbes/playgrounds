@@ -1,4 +1,4 @@
-// Shows, approves or rejects a playground submission for review.html. The code in the emailed
+// Shows, approves or rejects a playground submission, or an edit to a library or pool, for review.html. The code in the emailed
 // link proves the request came from the review email (see signReview()).
 //
 // Request: { type, id, code } to view, plus action: 'approve' or 'reject' to finish the review.
@@ -6,6 +6,7 @@
 import {
   adminClient, currentPoint, describeSubmission, isValidReview, playgroundFields, pointFrom, reply, type Row, serveJson, type SubmissionType, TYPES,
 } from '../_shared/submissions.ts';
+import { placePoint, PLACES } from '../_shared/places.ts';
 
 type Client = ReturnType<typeof adminClient>;
 
@@ -50,6 +51,25 @@ async function approveRemoval(supabase: Client, { uid, remove_reason }: Row) {
   check(await supabase.from('playgrounds_main').delete().eq('uid', uid));
 }
 
+const placeTable = ({ kind }: Row) => PLACES[String(kind)].table;
+
+async function approvePlaceEdit(supabase: Client, edit: Row) {
+  const update: Row = { ...edit.changes as Row };
+  if (edit.kind === 'pool') update.updated_at = new Date().toISOString();
+  check(await supabase.from(placeTable(edit)).update(update).eq('id', edit.place_id).select('id').single());
+}
+
+/** Takes a library or pool off the map, after saving a full copy in places_removed. */
+async function approvePlaceRemoval(supabase: Client, { kind, place_id, remove_reason }: Row) {
+  const table = placeTable({ kind });
+  const details: Row | null = check(await supabase.from(table).select('*').eq('id', place_id).maybeSingle());
+  if (!details) return;  // already gone
+  check(await supabase.from('places_removed').upsert({
+    place_id, kind, name: details.name, reason: remove_reason, details, removed_at: new Date().toISOString(),
+  }));
+  check(await supabase.from(table).delete().eq('id', place_id));
+}
+
 async function approveNew(supabase: Client, playground: Row) {
   const { lat, lng, ...fields } = playgroundFields(playground);
   check(await supabase.from('playgrounds_main').insert({
@@ -80,7 +100,10 @@ serveJson(async (body) => {
   if (!action) {
     const current = type === 'edit'
       ? check(await supabase.from('playgrounds_main').select('*').eq('uid', submission.uid).maybeSingle()) ?? {}
+      : type === 'place'
+      ? check(await supabase.from(placeTable(submission)).select('*').eq('id', submission.place_id).maybeSingle()) ?? {}
       : {};
+    const moved = type === 'place' ? placePoint((submission.changes ?? {}) as Row) : submission;
     const photo = path ? await supabase.storage.from('PhotosStaging').createSignedUrl(path, 3600) : null;
     return reply(200, {
       success: true,
@@ -89,16 +112,18 @@ serveJson(async (body) => {
       submittedAt: submission.submitted_at,
       changes: await describeSubmission(supabase, submission, current),
       removal: Boolean(submission.remove_reason),
-      lat: submission.lat,
-      lng: submission.lng,
-      currentLocation: currentPoint(current),
+      kind: submission.kind ?? 'playground',
+      lat: moved?.lat,
+      lng: moved?.lng,
+      currentLocation: type === 'place' ? placePoint(current) : currentPoint(current),
       photoUrl: photo?.data?.signedUrl,
     });
   }
 
   if (action === 'approve') {
     if (path) await publishPhoto(supabase, path);
-    const approve = submission.remove_reason ? approveRemoval : type === 'edit' ? approveEdit : approveNew;
+    const approve = type === 'place' ? (submission.remove_reason ? approvePlaceRemoval : approvePlaceEdit)
+      : submission.remove_reason ? approveRemoval : type === 'edit' ? approveEdit : approveNew;
     await approve(supabase, submission);
   }
   check(await supabase.from(`${table}_processed`).insert({
