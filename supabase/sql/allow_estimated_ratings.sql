@@ -1,6 +1,8 @@
 -- Lets an Unverified playground keep an estimated rating (Tiny, Small, Medium or Large) in "classification".
 -- The map shows these in the rating's colour with a dark outline.
 --   * Changing a playground to Digital or Field Visit replaces the estimate with the calculated rating.
+--   * "Exists: Not Digitally Classifiable" and "Unsure If Exists" are replaced too (Jan 2027). They used to stick,
+--     so a verified playground kept the wrong colour. "Super" and "Under Construction" are still kept.
 --   * Changing it back to Unverified clears the rating, unless a new estimate is set at the same time.
 -- Scoring and the rating cut-offs are the same as before. Safe to run more than once.
 
@@ -94,9 +96,7 @@ begin
   if NEW.verified in ('Digital', 'Field Visit') then
     NEW.classification := case
       when NEW.classification = 'Super' then NEW.classification
-      when NEW.classification = 'Unsure If Exists' then NEW.classification
       when NEW.classification = 'Under Construction' then NEW.classification
-      when NEW.classification = 'Exists: Not Digitally Classifiable' then NEW.classification
       when NEW.score < 5 then 'Tiny'
       when NEW.score >= 5 and NEW.score <= 12.5 then 'Small'
       when NEW.score > 12.5 and NEW.score <= 18.5 then 'Medium'
@@ -108,6 +108,12 @@ begin
   return NEW;
 end;
 $function$;
+
+-- Re-rate verified playgrounds that were stuck with one of those labels. Saving the row again runs the rule above.
+UPDATE public.playgrounds_main
+SET verified = verified, classification = classification
+WHERE verified IN ('Digital', 'Field Visit')
+  AND classification IN ('Exists: Not Digitally Classifiable', 'Unsure If Exists');
 
 -- Two older functions that re-rate every playground at once. One would wipe the estimates and the other
 -- uses out-of-date cut-offs. Each is deleted only if no other function or scheduled job mentions it.
@@ -126,7 +132,10 @@ BEGIN
   END LOOP;
 END $$;
 
--- Check: estimates_allowed should be true and old_functions_left should be 0
+-- Check: estimates_allowed should be true, old_functions_left and stuck_ratings should be 0
 SELECT pg_get_functiondef('public.trigger_calculate_score_and_classify()'::regprocedure) LIKE '%keep_estimate%' AS estimates_allowed,
        (SELECT count(*) FROM pg_proc WHERE pronamespace = 'public'::regnamespace
-        AND proname IN ('calculate_playground_scores', 'calculate_score_and_classify')) AS old_functions_left;
+        AND proname IN ('calculate_playground_scores', 'calculate_score_and_classify')) AS old_functions_left,
+       (SELECT count(*) FROM public.playgrounds_main
+        WHERE verified IN ('Digital', 'Field Visit')
+          AND classification IN ('Exists: Not Digitally Classifiable', 'Unsure If Exists')) AS stuck_ratings;
