@@ -1635,12 +1635,13 @@ function createPoolClusterIcon(cluster) {
 // ===== EVENT MARKERS =====
 
 // Used for the stars on the map and in the category legend
-const EVENT_CATEGORY_COLORS = { 'council': '#3b82f6', 'library': '#f59e0b', 'playgroups': '#542a7b', 'other': '#8c0052' };
+const EVENT_CATEGORY_COLORS = { 'council': '#3b82f6', 'library': '#f59e0b', 'playgroups': '#542a7b', 'store': '#0f766e', 'other': '#8c0052' };
 // Groups of events use a pale version of their most common category's colour
 const EVENT_GROUP_COLORS = {
     'council':    { fill: '#dbeafe', stroke: '#3b82f6', text: '#1e3a8a' },
     'library':    { fill: '#fef3c7', stroke: '#f59e0b', text: '#78350f' },
     'playgroups': { fill: '#eadcf7', stroke: '#542a7b', text: '#3b1d59' },
+    'store':      { fill: '#ccfbf1', stroke: '#0f766e', text: '#134e4a' },
     'other':      { fill: '#fbdcec', stroke: '#8c0052', text: '#5f0038' }
 };
 

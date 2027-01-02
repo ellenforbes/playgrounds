@@ -1,0 +1,536 @@
+{
+ "Acacia Ridge Warehouse": {
+  "name": "Bunnings Acacia Ridge",
+  "latitude": -27.59653,
+  "longitude": 153.03485,
+  "timezone": "Australia/Brisbane"
+ },
+ "Airlie Beach Store": {
+  "name": "Bunnings Airlie Beach",
+  "latitude": -20.276911,
+  "longitude": 148.692377,
+  "timezone": "Australia/Brisbane"
+ },
+ "Armidale NSW Warehouse": {
+  "name": "Bunnings Armidale",
+  "latitude": -30.522589,
+  "longitude": 151.679387,
+  "timezone": "Australia/Sydney"
+ },
+ "Arundel Warehouse": {
+  "name": "Bunnings Arundel",
+  "latitude": -27.93353,
+  "longitude": 153.378493,
+  "timezone": "Australia/Brisbane"
+ },
+ "Atherton Store": {
+  "name": "Bunnings Atherton",
+  "latitude": -17.263481,
+  "longitude": 145.477762,
+  "timezone": "Australia/Brisbane"
+ },
+ "Ballina Warehouse": {
+  "name": "Bunnings Ballina",
+  "latitude": -28.863336,
+  "longitude": 153.53151,
+  "timezone": "Australia/Sydney"
+ },
+ "Bennetts Green Warehouse": {
+  "name": "Bunnings Bennetts Green",
+  "latitude": -32.99715,
+  "longitude": 151.68498,
+  "timezone": "Australia/Sydney"
+ },
+ "Bethania Warehouse": {
+  "name": "Bunnings Bethania",
+  "latitude": -27.703623,
+  "longitude": 153.156956,
+  "timezone": "Australia/Brisbane"
+ },
+ "Brendale Warehouse": {
+  "name": "Bunnings Brendale",
+  "latitude": -27.315875,
+  "longitude": 152.965318,
+  "timezone": "Australia/Brisbane"
+ },
+ "Browns Plains Warehouse": {
+  "name": "Bunnings Browns Plains",
+  "latitude": -27.6624,
+  "longitude": 153.044485,
+  "timezone": "Australia/Brisbane"
+ },
+ "Bundaberg Warehouse": {
+  "name": "Bunnings Bundaberg",
+  "latitude": -24.890208,
+  "longitude": 152.324402,
+  "timezone": "Australia/Brisbane"
+ },
+ "Bundamba Warehouse": {
+  "name": "Bunnings Bundamba",
+  "latitude": -27.609618,
+  "longitude": 152.80502,
+  "timezone": "Australia/Brisbane"
+ },
+ "Burleigh Waters Warehouse": {
+  "name": "Bunnings Burleigh Waters",
+  "latitude": -28.099909,
+  "longitude": 153.427073,
+  "timezone": "Australia/Brisbane"
+ },
+ "Byron Bay Store": {
+  "name": "Bunnings Byron Bay",
+  "latitude": -28.637172,
+  "longitude": 153.582562,
+  "timezone": "Australia/Sydney"
+ },
+ "Caboolture Warehouse": {
+  "name": "Bunnings Caboolture",
+  "latitude": -27.04194,
+  "longitude": 152.974968,
+  "timezone": "Australia/Brisbane"
+ },
+ "Cairns Central Warehouse": {
+  "name": "Bunnings Cairns",
+  "latitude": -16.934406,
+  "longitude": 145.772861,
+  "timezone": "Australia/Brisbane"
+ },
+ "Caloundra Warehouse": {
+  "name": "Bunnings Caloundra",
+  "latitude": -26.796292,
+  "longitude": 153.104879,
+  "timezone": "Australia/Brisbane"
+ },
+ "Cannon Hill Warehouse": {
+  "name": "Bunnings Cannon Hill",
+  "latitude": -27.472576,
+  "longitude": 153.096349,
+  "timezone": "Australia/Brisbane"
+ },
+ "Capalaba Warehouse": {
+  "name": "Bunnings Capalaba",
+  "latitude": -27.52302,
+  "longitude": 153.18881,
+  "timezone": "Australia/Brisbane"
+ },
+ "Carseldine Warehouse": {
+  "name": "Bunnings Carseldine",
+  "latitude": -27.332259,
+  "longitude": 153.009124,
+  "timezone": "Australia/Brisbane"
+ },
+ "Cessnock Warehouse": {
+  "name": "Bunnings Cessnock",
+  "latitude": -32.842504,
+  "longitude": 151.354321,
+  "timezone": "Australia/Sydney"
+ },
+ "Coffs Harbour Warehouse": {
+  "name": "Bunnings Coffs Harbour",
+  "latitude": -30.31388,
+  "longitude": 153.091841,
+  "timezone": "Australia/Sydney"
+ },
+ "Dalby Store": {
+  "name": "Bunnings Dalby",
+  "latitude": -27.198158,
+  "longitude": 151.275054,
+  "timezone": "Australia/Brisbane"
+ },
+ "Dubbo Warehouse": {
+  "name": "Bunnings Dubbo",
+  "latitude": -32.261168,
+  "longitude": 148.646632,
+  "timezone": "Australia/Sydney"
+ },
+ "Fairfield Waters Warehouse": {
+  "name": "Bunnings Fairfield Waters",
+  "latitude": -19.316165,
+  "longitude": 146.821053,
+  "timezone": "Australia/Brisbane"
+ },
+ "Forster Warehouse": {
+  "name": "Bunnings Forster",
+  "latitude": -32.198681,
+  "longitude": 152.51779,
+  "timezone": "Australia/Sydney"
+ },
+ "Gladstone Warehouse": {
+  "name": "Bunnings Gladstone",
+  "latitude": -23.876086,
+  "longitude": 151.225782,
+  "timezone": "Australia/Brisbane"
+ },
+ "Glendale Warehouse": {
+  "name": "Bunnings Glendale",
+  "latitude": -32.944191,
+  "longitude": 151.624719,
+  "timezone": "Australia/Sydney"
+ },
+ "Grafton Warehouse": {
+  "name": "Bunnings Grafton",
+  "latitude": -29.705756,
+  "longitude": 152.944073,
+  "timezone": "Australia/Sydney"
+ },
+ "Gympie Warehouse": {
+  "name": "Bunnings Gympie",
+  "latitude": -26.222745,
+  "longitude": 152.690736,
+  "timezone": "Australia/Brisbane"
+ },
+ "Heatherbrae Warehouse": {
+  "name": "Bunnings Heatherbrae",
+  "latitude": -32.792777,
+  "longitude": 151.72445,
+  "timezone": "Australia/Sydney"
+ },
+ "Hervey Bay Warehouse": {
+  "name": "Bunnings Hervey Bay",
+  "latitude": -25.290844,
+  "longitude": 152.838403,
+  "timezone": "Australia/Brisbane"
+ },
+ "Indooroopilly Store": {
+  "name": "Bunnings Indooroopilly",
+  "latitude": -27.50116,
+  "longitude": 152.97628,
+  "timezone": "Australia/Brisbane"
+ },
+ "Innisfail Store": {
+  "name": "Bunnings Innisfail",
+  "latitude": -17.524807,
+  "longitude": 146.02751,
+  "timezone": "Australia/Brisbane"
+ },
+ "Inverell Store": {
+  "name": "Bunnings Inverell",
+  "latitude": -29.76943,
+  "longitude": 151.12086,
+  "timezone": "Australia/Sydney"
+ },
+ "Kawana Store": {
+  "name": "Bunnings Kawana",
+  "latitude": -26.736523,
+  "longitude": 153.118918,
+  "timezone": "Australia/Brisbane"
+ },
+ "Kempsey Warehouse": {
+  "name": "Bunnings Kempsey",
+  "latitude": -31.101512,
+  "longitude": 152.830182,
+  "timezone": "Australia/Sydney"
+ },
+ "Keperra Warehouse": {
+  "name": "Bunnings Keperra",
+  "latitude": -27.419316,
+  "longitude": 152.949334,
+  "timezone": "Australia/Brisbane"
+ },
+ "Kingaroy Warehouse": {
+  "name": "Bunnings Kingaroy",
+  "latitude": -26.55815,
+  "longitude": 151.83961,
+  "timezone": "Australia/Brisbane"
+ },
+ "Kotara Warehouse": {
+  "name": "Bunnings Kotara",
+  "latitude": -32.939004,
+  "longitude": 151.709911,
+  "timezone": "Australia/Sydney"
+ },
+ "Lawnton Store": {
+  "name": "Bunnings Lawnton",
+  "latitude": -27.288234,
+  "longitude": 152.985278,
+  "timezone": "Australia/Brisbane"
+ },
+ "Lismore Warehouse": {
+  "name": "Bunnings Lismore",
+  "latitude": -28.823181,
+  "longitude": 153.266611,
+  "timezone": "Australia/Sydney"
+ },
+ "Logan Road Mt Gravatt Store": {
+  "name": "Bunnings Logan Rd Mt Gravatt",
+  "latitude": -27.530744,
+  "longitude": 153.073537,
+  "timezone": "Australia/Brisbane"
+ },
+ "Loganholme Store": {
+  "name": "Bunnings Loganholme",
+  "latitude": -27.657357,
+  "longitude": 153.168408,
+  "timezone": "Australia/Brisbane"
+ },
+ "Mackay North Warehouse": {
+  "name": "Bunnings Mackay North",
+  "latitude": -21.101369,
+  "longitude": 149.158616,
+  "timezone": "Australia/Brisbane"
+ },
+ "Maitland Warehouse": {
+  "name": "Bunnings Maitland",
+  "latitude": -32.725133,
+  "longitude": 151.541217,
+  "timezone": "Australia/Sydney"
+ },
+ "Manly West Warehouse": {
+  "name": "Bunnings Manly West",
+  "latitude": -27.468014,
+  "longitude": 153.152607,
+  "timezone": "Australia/Brisbane"
+ },
+ "Maroochydore Warehouse": {
+  "name": "Bunnings Maroochydore",
+  "latitude": -26.664618,
+  "longitude": 153.0845,
+  "timezone": "Australia/Brisbane"
+ },
+ "Maryborough Warehouse": {
+  "name": "Bunnings Maryborough",
+  "latitude": -25.535655,
+  "longitude": 152.695667,
+  "timezone": "Australia/Brisbane"
+ },
+ "Mermaid Waters Store": {
+  "name": "Bunnings Mermaid Waters",
+  "latitude": -28.047203,
+  "longitude": 153.408102,
+  "timezone": "Australia/Brisbane"
+ },
+ "Morayfield Warehouse": {
+  "name": "Bunnings Morayfield",
+  "latitude": -27.113367,
+  "longitude": 152.950236,
+  "timezone": "Australia/Brisbane"
+ },
+ "Morisset Warehouse - Advantage Avenue": {
+  "name": "Bunnings Morisset",
+  "latitude": -33.119968,
+  "longitude": 151.470802,
+  "timezone": "Australia/Sydney"
+ },
+ "Mt Gravatt Warehouse": {
+  "name": "Bunnings Mt Gravatt",
+  "latitude": -27.532587,
+  "longitude": 153.095169,
+  "timezone": "Australia/Brisbane"
+ },
+ "Mt Isa Store": {
+  "name": "Bunnings Mt Isa",
+  "latitude": -20.71909,
+  "longitude": 139.49376,
+  "timezone": "Australia/Brisbane"
+ },
+ "Mudgee Store": {
+  "name": "Bunnings Mudgee",
+  "latitude": -32.611594,
+  "longitude": 149.605524,
+  "timezone": "Australia/Sydney"
+ },
+ "Narrabri Store": {
+  "name": "Bunnings Narrabri",
+  "latitude": -30.307427,
+  "longitude": 149.782042,
+  "timezone": "Australia/Sydney"
+ },
+ "Nerang Warehouse": {
+  "name": "Bunnings Nerang",
+  "latitude": -28.00664,
+  "longitude": 153.339872,
+  "timezone": "Australia/Brisbane"
+ },
+ "Newstead Warehouse": {
+  "name": "Bunnings Newstead",
+  "latitude": -27.4436,
+  "longitude": 153.04331,
+  "timezone": "Australia/Brisbane"
+ },
+ "Noosaville Warehouse": {
+  "name": "Bunnings Noosaville",
+  "latitude": -26.41106,
+  "longitude": 153.0427,
+  "timezone": "Australia/Brisbane"
+ },
+ "North Lakes Warehouse": {
+  "name": "Bunnings North Lakes",
+  "latitude": -27.212139,
+  "longitude": 152.997407,
+  "timezone": "Australia/Brisbane"
+ },
+ "Oxenford Warehouse": {
+  "name": "Bunnings Oxenford",
+  "latitude": -27.887537,
+  "longitude": 153.312299,
+  "timezone": "Australia/Brisbane"
+ },
+ "Oxley Warehouse": {
+  "name": "Bunnings Oxley Warehouse",
+  "latitude": -27.56794,
+  "longitude": 152.98046,
+  "timezone": "Australia/Brisbane"
+ },
+ "Paget Mackay Warehouse": {
+  "name": "Bunnings Paget Mackay",
+  "latitude": -21.168028,
+  "longitude": 149.155632,
+  "timezone": "Australia/Brisbane"
+ },
+ "Pimpama Warehouse": {
+  "name": "Bunnings Pimpama",
+  "latitude": -27.820943,
+  "longitude": 153.29622,
+  "timezone": "Australia/Brisbane"
+ },
+ "Plainland Warehouse": {
+  "name": "Bunnings Plainland",
+  "latitude": -27.564839,
+  "longitude": 152.422909,
+  "timezone": "Australia/Brisbane"
+ },
+ "Port Macquarie Warehouse": {
+  "name": "Bunnings Port Macquarie",
+  "latitude": -31.455034,
+  "longitude": 152.874383,
+  "timezone": "Australia/Sydney"
+ },
+ "Port Stephens Warehouse": {
+  "name": "Bunnings Port Stephens",
+  "latitude": -32.748785,
+  "longitude": 152.070375,
+  "timezone": "Australia/Sydney"
+ },
+ "Robina Warehouse": {
+  "name": "Bunnings Robina",
+  "latitude": -28.08483,
+  "longitude": 153.38979,
+  "timezone": "Australia/Brisbane"
+ },
+ "Rockhampton Warehouse": {
+  "name": "Bunnings Rockhampton",
+  "latitude": -23.329874,
+  "longitude": 150.519809,
+  "timezone": "Australia/Brisbane"
+ },
+ "Rothwell Warehouse": {
+  "name": "Bunnings Rothwell",
+  "latitude": -27.218037,
+  "longitude": 153.063058,
+  "timezone": "Australia/Brisbane"
+ },
+ "Singleton Warehouse": {
+  "name": "Bunnings Singleton",
+  "latitude": -32.542617,
+  "longitude": 151.148593,
+  "timezone": "Australia/Sydney"
+ },
+ "Smithfield QLD Warehouse": {
+  "name": "Bunnings Smithfield QLD",
+  "latitude": -16.840966,
+  "longitude": 145.694985,
+  "timezone": "Australia/Brisbane"
+ },
+ "South Tweed Heads Warehouse": {
+  "name": "Bunnings Tweed Heads",
+  "latitude": -28.204542,
+  "longitude": 153.537179,
+  "timezone": "Australia/Sydney"
+ },
+ "Southport Warehouse": {
+  "name": "Bunnings Southport",
+  "latitude": -27.972321,
+  "longitude": 153.376753,
+  "timezone": "Australia/Brisbane"
+ },
+ "Springfield Central Warehouse": {
+  "name": "Bunnings Springfield Central",
+  "latitude": -27.676121,
+  "longitude": 152.898223,
+  "timezone": "Australia/Brisbane"
+ },
+ "Stafford Warehouse": {
+  "name": "Bunnings Stafford",
+  "latitude": -27.409714,
+  "longitude": 153.009794,
+  "timezone": "Australia/Brisbane"
+ },
+ "Tamworth Warehouse": {
+  "name": "Bunnings Tamworth",
+  "latitude": -31.087879,
+  "longitude": 150.907698,
+  "timezone": "Australia/Sydney"
+ },
+ "Taree Warehouse": {
+  "name": "Bunnings Taree",
+  "latitude": -31.891324,
+  "longitude": 152.446056,
+  "timezone": "Australia/Sydney"
+ },
+ "Toowoomba North Warehouse": {
+  "name": "Bunnings Toowoomba North",
+  "latitude": -27.552603,
+  "longitude": 151.953384,
+  "timezone": "Australia/Brisbane"
+ },
+ "Toowoomba West Warehouse": {
+  "name": "Bunnings Toowoomba West",
+  "latitude": -27.586749,
+  "longitude": 151.915589,
+  "timezone": "Australia/Brisbane"
+ },
+ "Townsville Central Warehouse": {
+  "name": "Bunnings Townsville",
+  "latitude": -19.278608,
+  "longitude": 146.757335,
+  "timezone": "Australia/Brisbane"
+ },
+ "Townsville North Warehouse": {
+  "name": "Bunnings Townsville North",
+  "latitude": -19.258268,
+  "longitude": 146.700874,
+  "timezone": "Australia/Brisbane"
+ },
+ "Underwood Compton Road Warehouse": {
+  "name": "Bunnings Underwood Compton Rd",
+  "latitude": -27.618952,
+  "longitude": 153.111434,
+  "timezone": "Australia/Brisbane"
+ },
+ "Victoria Point Warehouse": {
+  "name": "Bunnings Victoria Point",
+  "latitude": -27.5851,
+  "longitude": 153.283423,
+  "timezone": "Australia/Brisbane"
+ },
+ "Virginia Warehouse": {
+  "name": "Bunnings Virginia",
+  "latitude": -27.37295,
+  "longitude": 153.061035,
+  "timezone": "Australia/Brisbane"
+ },
+ "Wallsend Warehouse": {
+  "name": "Bunnings Wallsend",
+  "latitude": -32.89724,
+  "longitude": 151.67375,
+  "timezone": "Australia/Sydney"
+ },
+ "Warwick Warehouse": {
+  "name": "Bunnings Warwick",
+  "latitude": -28.213161,
+  "longitude": 152.039272,
+  "timezone": "Australia/Brisbane"
+ },
+ "West Ipswich Warehouse": {
+  "name": "Bunnings West Ipswich",
+  "latitude": -27.616552,
+  "longitude": 152.74871,
+  "timezone": "Australia/Brisbane"
+ },
+ "Yeppoon Warehouse": {
+  "name": "Bunnings Yeppoon",
+  "latitude": -23.13947,
+  "longitude": 150.74114,
+  "timezone": "Australia/Brisbane"
+ }
+}

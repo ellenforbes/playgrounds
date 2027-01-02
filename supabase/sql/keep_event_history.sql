@@ -84,6 +84,7 @@ BEGIN
     ('events_cairns',        'datetime',       'Australia/Brisbane', 'utc'),
     ('events_sunshinecoast', 'datetime',       'Australia/Brisbane', 'utc'),
     ('events_ipswich',       'datetime',       'Australia/Brisbane', 'utc'),
+    ('events_stores',        'datetime',       'Australia/Brisbane', 'utc'),  -- NSW stores: start_timezone
     ('events_facebook',      'date_timestamp', 'Australia/Brisbane', 'utc'),
     ('playgroups_qld',       'datetime_stamp', 'Australia/Brisbane', 'utc'),
     ('events_tweed',         'datetime',       'Australia/Sydney',   'utc'),
@@ -107,5 +108,5 @@ BEGIN
   END LOOP;
 END $$;
 
--- Check: this should say 28
+-- Check: this should say 29
 SELECT count(*) AS tables_keeping_history FROM pg_trigger WHERE tgname = 'save_event_history';

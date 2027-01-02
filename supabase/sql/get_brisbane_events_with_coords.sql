@@ -18,6 +18,7 @@
 --   * events_gympie, events_gladstone, events_mackay: added their library events
 --     (run create_events_gympie_gladstone_mackay.sql first).
 --   * events_townsville, events_cairns: added their library events (run create_events_townsville_cairns.sql first).
+--   * events_stores: added kids' events at Bunnings, IKEA and Apple stores (run create_events_stores.sql first).
 --   * events_sunshinecoast: added Sunshine Coast events (run create_events_sunshinecoast.sql first).
 --   * events_ipswich: added Ipswich Art Gallery events (run create_events_ipswich.sql first).
 --   * Hunter councils, Eventbrite and playgroups_nsw: these store local time labelled as UTC, so compare
@@ -621,6 +622,26 @@ BEGIN
     WHERE fbe.latitude IS NOT NULL AND fbe.longitude IS NOT NULL
       AND fbe.date_timestamp BETWEEN NOW() AND NOW() + INTERVAL '28 days'
   ),
+  store_events_filtered AS (
+    SELECT
+      st.id,
+      st.title AS subject,
+      st.description,
+      st.datetime AS start_datetime,
+      TO_CHAR(st.datetime AT TIME ZONE st.start_timezone, 'FMDay FMDDth "of" FMMonth, FMHH12:MIam') AS formatteddatetime,
+      NULL::json AS event_type,
+      NULL::json AS agerange,
+      st.latitude,
+      st.longitude,
+      st.cost,
+      st.bookingsrequired,
+      st.url AS web_link,
+      st.location,
+      st.display_category
+    FROM events_stores st
+    WHERE st.latitude IS NOT NULL AND st.longitude IS NOT NULL
+      AND st.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
+  ),
   combined_events AS (
     SELECT 'brisbane_events' AS source, e.* FROM brisbane_events_filtered e
     UNION ALL
@@ -677,6 +698,8 @@ BEGIN
     SELECT 'playgroups_qld' AS source, e.* FROM playgroups_qld_filtered e
     UNION ALL
     SELECT 'facebook_events' AS source, e.* FROM facebook_events_filtered e
+    UNION ALL
+    SELECT 'store_events' AS source, e.* FROM store_events_filtered e
   ),
   -- One row per event, at its next date, with the rest of its dates in later_dates
   dated_events AS (
