@@ -1635,7 +1635,13 @@ function createPoolClusterIcon(cluster) {
 
 // Used for the stars on the map and in the category legend
 const EVENT_CATEGORY_COLORS = { 'council': '#3b82f6', 'library': '#f59e0b', 'playgroups': '#542a7b', 'other': '#8c0052' };
-const EVENT_GROUP_COLORS    = { fill: '#dbeafe', stroke: '#3b82f6', text: '#1e3a8a' };
+// Groups of events use a pale version of their most common category's colour
+const EVENT_GROUP_COLORS = {
+    'council':    { fill: '#dbeafe', stroke: '#3b82f6', text: '#1e3a8a' },
+    'library':    { fill: '#fef3c7', stroke: '#f59e0b', text: '#78350f' },
+    'playgroups': { fill: '#eadcf7', stroke: '#542a7b', text: '#3b1d59' },
+    'other':      { fill: '#fbdcec', stroke: '#8c0052', text: '#5f0038' }
+};
 
 function eventStarSvg(size, fill, stroke, shadow) {
     return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" style="filter:drop-shadow(${shadow});"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/></svg>`;
@@ -1653,7 +1659,7 @@ function drawEventLegendStars() {
         const color = EVENT_CATEGORY_COLORS[el.dataset.category];
         el.innerHTML = color
             ? eventStarSvg(18, color, '#ffffff', '0 1px 1px rgba(0,0,0,0.3)')
-            : eventStarSvg(22, EVENT_GROUP_COLORS.fill, EVENT_GROUP_COLORS.stroke, '0 1px 1px rgba(0,0,0,0.3)');
+            : eventStarSvg(22, EVENT_GROUP_COLORS.council.fill, EVENT_GROUP_COLORS.council.stroke, '0 1px 1px rgba(0,0,0,0.3)');
     });
 }
 
@@ -1665,6 +1671,7 @@ function createEventMarker(event) {
             className: 'event-star-marker', iconSize: [24, 24], iconAnchor: [12, 12]
         })
     });
+    marker.eventCategory = event.category;
     marker.bindPopup(createEventPopupContent(event));
     if (window.innerWidth > 768) {
         marker.bindTooltip(event.subject || 'Unnamed Event', {
@@ -1736,15 +1743,23 @@ function setDefaultEventDates() {
     fromInput.max   = toInput.max = addDays(EVENTS_MAX_DAYS_AHEAD);
 }
 
+function getEventGroupColors(cluster) {
+    const counts = {};
+    cluster.getAllChildMarkers().forEach(({ eventCategory }) => { counts[eventCategory] = (counts[eventCategory] || 0) + 1; });
+    const mostCommon = Object.keys(EVENT_GROUP_COLORS).reduce((a, b) => (counts[b] || 0) > (counts[a] || 0) ? b : a);
+    return EVENT_GROUP_COLORS[mostCommon];
+}
+
 function createEventClusterIcon(cluster) {
     const count = cluster.getChildCount();
+    const { fill, stroke, text } = getEventGroupColors(cluster);
     let size, fontSize, starSize;
     if      (count < 10)  { size = 45; fontSize = 13; starSize = 36; }
     else if (count < 50)  { size = 55; fontSize = 15; starSize = 46; }
     else if (count < 100) { size = 65; fontSize = 17; starSize = 56; }
     else                  { size = 75; fontSize = 19; starSize = 66; }
     return L.divIcon({
-        html: `<div style="position:relative;width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;"><div style="position:absolute;line-height:0;">${eventStarSvg(starSize, EVENT_GROUP_COLORS.fill, EVENT_GROUP_COLORS.stroke, '0 3px 6px rgba(0,0,0,0.4)')}</div><div style="position:relative;z-index:1;font-weight:bold;color:${EVENT_GROUP_COLORS.text};font-size:${fontSize}px;">${count}</div></div>`,
+        html: `<div style="position:relative;width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;"><div style="position:absolute;line-height:0;">${eventStarSvg(starSize, fill, stroke, '0 3px 6px rgba(0,0,0,0.4)')}</div><div style="position:relative;z-index:1;font-weight:bold;color:${text};font-size:${fontSize}px;">${count}</div></div>`,
         className: 'custom-cluster-icon', iconSize: [size, size], iconAnchor: [size / 2, size / 2]
     });
 }
