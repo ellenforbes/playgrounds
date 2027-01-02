@@ -1790,16 +1790,11 @@ label,
     letter-spacing: 0.04em;
 }
 
-/* ===== LIBRARIES PLACEHOLDER ===== */
-.filter-placeholder {
-    background: #f9fafb;
-    border: 1px dashed #d1d5db;
-    border-radius: var(--radius-md);
-    padding: var(--space-md);
-    text-align: center;
-    color: var(--text-tertiary);
-    font-style: italic;
-    font-size: var(--font-size-sm);
+/* ===== LIBRARY OPEN DAYS ===== */
+.library-days {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 4px;
 }
 
 /* ===== PLAYGROUNDS TOGGLE BUTTON (right panel) ===== */

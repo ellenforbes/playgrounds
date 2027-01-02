@@ -412,22 +412,46 @@
           <div id="filter-panel-libraries" class="filter-panel">
 
             <div class="filter-section">
-              <label class="filter-label">Libraries</label>
-              <div class="feature-filter">
-                <label class="feature-filter-option">
-                  <input type="checkbox" id="filterLibrariesOpenNow" onchange="filterLibraries()">
-                  Open now 🕐
-                </label>
-              </div>
-            </div>
-
-            <div class="filter-section filter-placeholder">
-              <p>More library filters coming soon.</p>
+              <label class="filter-label" for="filterLibrariesCouncil">Council area</label>
+              <select id="filterLibrariesCouncil" class="form-input" onchange="filterLibraries(); zoomToLibraryCouncil()">
+                <option value="">All councils</option>
+              </select>
             </div>
 
             <div class="filter-section">
+              <label class="filter-label">Open on</label>
+              <div class="feature-filter library-days">
+                <label class="feature-filter-option">
+                  <input type="checkbox" class="library-day-cb" value="0" onchange="filterLibraries()">
+                  Mon
+                </label>
+                <label class="feature-filter-option">
+                  <input type="checkbox" class="library-day-cb" value="1" onchange="filterLibraries()">
+                  Tue
+                </label>
+                <label class="feature-filter-option">
+                  <input type="checkbox" class="library-day-cb" value="2" onchange="filterLibraries()">
+                  Wed
+                </label>
+                <label class="feature-filter-option">
+                  <input type="checkbox" class="library-day-cb" value="3" onchange="filterLibraries()">
+                  Thu
+                </label>
+                <label class="feature-filter-option">
+                  <input type="checkbox" class="library-day-cb" value="4" onchange="filterLibraries()">
+                  Fri
+                </label>
+                <label class="feature-filter-option">
+                  <input type="checkbox" class="library-day-cb" value="5" onchange="filterLibraries()">
+                  Sat
+                </label>
+                <label class="feature-filter-option">
+                  <input type="checkbox" class="library-day-cb" value="6" onchange="filterLibraries()">
+                  Sun
+                </label>
+              </div>
               <p style="font-size:0.75rem;color:#6b7280;line-height:1.5;">
-                Includes details from the State Library of Queensland's public libraries directory 2026, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.
+                Shows libraries open on any of the days you tick, and leaves out those with no hours listed. Hours can change, so check with the library before you go.
               </p>
             </div>
 

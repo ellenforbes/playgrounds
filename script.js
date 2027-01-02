@@ -1430,17 +1430,67 @@ function addLibrariesToMap() {
     });
 }
 
+// Which days a library opens, from its opening hours text: a set of 0 (Monday) to 6 (Sunday).
+// Councils write hours in many ways: "Mon: 9am-5pm", "Monday to Friday, 9am to 6pm", "Closed: Monday, Tuesday",
+// or the day on one line and its hours on the next. Days open only some weeks or months count as open.
+const DAY_NAMES = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const DAY_PATTERN = '(mon|tue|wed|thu|fri|sat|sun)(?:s|rs|day|sday|nesday|rsday|urday)?s?(?![a-z])';
+
+function getOpenDays(hours) {
+    const openDays = new Set();
+    let waitingDays = [];     // days still waiting for hours on the next line
+    let hoursFirst  = false;  // hours still waiting for days on the next line
+
+    for (const line of (hours || '').toLowerCase().replace(/\([^)]*\)/g, '').split(/\r?\n/)) {
+        const days = [];
+        const rest = line.replace(new RegExp(`\\b${DAY_PATTERN}(?:\\s*(?:-|–|—|to)\\s*${DAY_PATTERN})?`, 'g'), (_, first, last) => {
+            const start = DAY_NAMES.indexOf(first);
+            const end   = last ? DAY_NAMES.indexOf(last) : start;
+            for (let day = start; day <= end; day++) days.push(day);
+            return ' ';
+        });
+        const isOpen   = /\d|open|appointment/.test(rest);
+        const isClosed = !isOpen && /closed/.test(rest);
+
+        if (days.length) {
+            if (isOpen || (hoursFirst && !isClosed)) days.forEach(day => openDays.add(day));
+            waitingDays = isOpen || isClosed || hoursFirst ? [] : days;
+            hoursFirst = false;
+        } else if (isOpen) {
+            waitingDays.forEach(day => openDays.add(day));
+            hoursFirst = !waitingDays.length;
+            waitingDays = [];
+        }
+    }
+    return openDays;
+}
+
+function populateLibraryCouncils() {
+    const select = document.getElementById('filterLibrariesCouncil');
+    [...new Set(librariesData.map(lib => lib.council).filter(Boolean))].sort()
+        .forEach(council => select.add(new Option(council, council)));
+}
+
+// The chosen council may be far from where the map is
+function zoomToLibraryCouncil() {
+    const council = document.getElementById('filterLibrariesCouncil').value;
+    const points  = (librariesData || []).filter(lib => lib.council === council && lib.latitude != null && lib.longitude != null)
+        .map(lib => [lib.latitude, lib.longitude]);
+    if (council && points.length) map.fitBounds(points, { padding: [40, 40], maxZoom: 14 });
+}
+
 //Library filtering
 function filterLibraries() {
     if (!librariesData?.length) return;
 
-    // const openNow = document.getElementById('filterLibrariesOpenNow')?.checked;
-    // Parsing opening hours reliably requires knowing the data format —
-    // add logic here once the field format is confirmed.
+    const council = document.getElementById('filterLibrariesCouncil').value;
+    const days    = [...document.querySelectorAll('.library-day-cb:checked')].map(cb => Number(cb.value));
 
     librariesClusterGroup.clearLayers();
     librariesData.forEach(lib => {
-        if (lib.latitude != null && lib.longitude != null) {
+        if (lib.latitude != null && lib.longitude != null
+            && (!council || lib.council === council)
+            && (!days.length || days.some(day => lib.openDays.has(day)))) {
             librariesClusterGroup.addLayer(createLibraryMarker(lib));
         }
     });
@@ -1455,6 +1505,11 @@ async function loadLibrariesData() {
         const result   = await response.json();
         if (!response.ok) throw new Error(result.error);
         librariesData = result.data;
+        librariesData.forEach(lib => {
+            if (lib.open === '<Null>') lib.open = null;
+            lib.openDays = getOpenDays(lib.open);
+        });
+        populateLibraryCouncils();
         console.log(`✅ Loaded ${librariesData.length} libraries`);
         if (librariesData.length) addLibrariesToMap();
     } catch (err) {
