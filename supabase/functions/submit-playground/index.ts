@@ -3,7 +3,7 @@
 //
 // Deploy with "Verify JWT" off: the publishable key is checked in serveJson() instead.
 import {
-  adminClient, cafeFields, type Change, describeSubmission, reply, type Row, serveJson, signReview, type SubmissionType, TYPES,
+  adminClient, cafeFields, type Change, describeSubmission, pointFrom, reply, type Row, serveJson, signReview, type SubmissionType, TYPES,
 } from '../_shared/submissions.ts';
 
 const SITE = 'https://playgrounds-iota.vercel.app';
@@ -67,7 +67,14 @@ serveJson(async ({ table, data }, req) => {
     if (error || !playground) return reply(400, { success: false, error: 'Playground not found' });
     current = playground;
     row.uid = uid;
-    Object.assign(row, reason ? { name: playground.name, remove_reason: reason } : cafeFields(data as Row));
+    delete row.lat;
+    delete row.lng;
+    const { lat, lng } = data as Row;
+    const point = pointFrom({ lat, lng });
+    if (!reason && (lat != null || lng != null) && !point) {
+      return reply(400, { success: false, error: 'The new location must be in Australia' });
+    }
+    Object.assign(row, reason ? { name: playground.name, remove_reason: reason } : { ...cafeFields(data as Row), ...point });
     if (!(await describeSubmission(supabase, row, current)).length) {
       return reply(400, { success: false, error: 'Nothing has been changed' });
     }

@@ -139,6 +139,45 @@ async function describeCafeChange(supabase: ReturnType<typeof adminClient>, edit
   return before === after ? [] : [{ label: 'Nearby cafe', before, after }];
 }
 
+// ===== MOVED PINS =====
+// An edit has lat and lng only when it suggests a new location.
+
+export type Point = { lat: number; lng: number };
+
+/** The location in a submission, or null if there isn't a usable one. Must be in or near Australia. */
+export function pointFrom({ lat, lng }: Row): Point | null {
+  return typeof lat === 'number' && typeof lng === 'number' && lat > -45 && lat < -9 && lng > 110 && lng < 156
+    ? { lat, lng } : null;
+}
+
+/** Where a playground is on the map now. The database gives its location as PostGIS's hex code for a point. */
+export function currentPoint({ geom }: Row): Point | null {
+  if (typeof geom !== 'string' || !/^([0-9a-f]{2}){21,}$/i.test(geom)) return null;
+  const view = new DataView(Uint8Array.from(geom.match(/../g)!, (hex) => parseInt(hex, 16)).buffer);
+  const littleEndian = view.getUint8(0) === 1;
+  const start = view.getUint32(1, littleEndian) & 0x20000000 ? 9 : 5;  // skips the coordinate system, if it's there
+  if (view.byteLength < start + 16) return null;
+  return pointFrom({ lng: view.getFloat64(start, littleEndian), lat: view.getFloat64(start + 8, littleEndian) });
+}
+
+function metresBetween(a: Point, b: Point): number {
+  const radians = Math.PI / 180;
+  const x = (b.lng - a.lng) * radians * Math.cos((a.lat + b.lat) / 2 * radians);
+  const y = (b.lat - a.lat) * radians;
+  return Math.round(Math.hypot(x, y) * 6_371_000);
+}
+
+function describeMove(to: Point, from: Point | null): Change[] {
+  const text = ({ lat, lng }: Point) => `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+  const metres = from && metresBetween(from, to);
+  if (metres === 0) return [];
+  return [{
+    label: 'Map location',
+    before: from ? text(from) : 'unknown',
+    after: text(to) + (metres ? ` (moved ${metres} m)` : ''),
+  }];
+}
+
 // ===== PLAYGROUND DETAILS =====
 
 /** The submission's columns that belong to the playground itself. */
@@ -159,7 +198,13 @@ export async function describeSubmission(supabase: ReturnType<typeof adminClient
       { label: 'Reason', before: '', after: String(submission.remove_reason) },
     ];
   }
-  return [...describeChanges(submission, current), ...await describeCafeChange(supabase, submission)];
+  const to = current.uid ? pointFrom(submission) : null;  // new playgrounds list their latitude and longitude instead
+  const { lat: _lat, lng: _lng, ...details } = submission;
+  return [
+    ...(to ? describeMove(to, currentPoint(current)) : []),
+    ...describeChanges(to ? details : submission, current),
+    ...await describeCafeChange(supabase, submission),
+  ];
 }
 
 /** What an edit would change, or everything filled in for a new playground (`current` = {}). */

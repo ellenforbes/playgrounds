@@ -26,6 +26,7 @@
     <div id="details" hidden>
       <p id="submitted"></p>
       <p id="map" hidden><a target="_blank" rel="noopener">View the location on Google Maps</a></p>
+      <p id="currentMap" hidden><a target="_blank" rel="noopener">View where the pin is now on Google Maps</a></p>
       <img id="photo" alt="Submitted photo" hidden>
       <table><thead><tr id="headings"></tr></thead><tbody id="changes"></tbody></table>
       <button id="approve">Approve</button>
@@ -72,6 +73,12 @@
         if (submission.lat != null && submission.lng != null) {
           el('map').firstElementChild.href = `https://www.google.com/maps?q=${Number(submission.lat)},${Number(submission.lng)}`;
           el('map').hidden = false;
+          if (submission.currentLocation) {
+            const { lat, lng } = submission.currentLocation;
+            el('map').firstElementChild.textContent = 'View the suggested location on Google Maps';
+            el('currentMap').firstElementChild.href = `https://www.google.com/maps?q=${lat},${lng}`;
+            el('currentMap').hidden = false;
+          }
         }
         if (submission.photoUrl) { el('photo').src = submission.photoUrl; el('photo').hidden = false; }
         el('status').textContent = submission.changes.length ? '' : 'This submission doesn\'t change anything.';

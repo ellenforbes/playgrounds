@@ -654,6 +654,11 @@
 
         <form id="editForm">
           <button type="button" id="openRemoveBtn" class="link-btn">🗑️ Suggest removing this playground</button>
+          <div id="movePinSection">
+            <button type="button" id="movePinBtn" class="link-btn">📍 Wrong location? Move the pin</button>
+            <div role="status"><small id="movePinStatus"></small></div>
+            <button type="button" id="undoMovePinBtn" class="link-btn" style="display: none;">Undo move</button>
+          </div>
           <!-- Basic Info -->
           <div class="form-group">
             <label class="filter-label">Playground Name *</label>
@@ -868,6 +873,13 @@
         </form>
       </div>
     </div>
+  </div>
+
+  <!-- Shown over the map while choosing a playground's correct location -->
+  <div id="movePinBar" class="move-pin-bar" style="display: none;">
+    <p>Drag the 📍 or tap the map where the playground is. The Satellite map can help.</p>
+    <button type="button" id="saveMovePinBtn" class="submit-btn">Use this spot</button>
+    <button type="button" id="cancelMovePinBtn" class="link-btn">Cancel</button>
   </div>
 
   <!-- Scripts -->

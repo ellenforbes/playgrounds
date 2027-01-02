@@ -1919,6 +1919,7 @@ function populateFormDropdown(selectId, options) {
 // ===== EDIT MODAL =====
 
 async function editPlayground(uniqueId) {
+    stopMovingPin();
     const normalizedId = uniqueId?.toString().trim();
     let data = playgroundLookup[normalizedId];
 
@@ -1927,7 +1928,7 @@ async function editPlayground(uniqueId) {
         const { data: fullData, error } = await supabaseClient
             .from('playgrounds_main').select('*').eq('uid', normalizedId).single();
         if (error) { console.error('Error loading playground:', error); alert('Failed to load playground details'); return; }
-        data = fullData;
+        data = { ...data, ...fullData };  // keeps lat and lng, which the full row doesn't have
         playgroundLookup[normalizedId] = data;
     }
 
@@ -1939,6 +1940,8 @@ async function editPlayground(uniqueId) {
     populateCafeFields(normalizedId);
     document.getElementById('removeForm').reset();
     document.getElementById('openRemoveBtn').style.display = '';
+    document.getElementById('movePinSection').style.display = '';
+    setMovedPin(null);
     showRemoveForm(false);
     formBeforeEdit = readEditForm();
     document.getElementById('editModal').style.display = 'block';
@@ -2008,7 +2011,71 @@ function getCafeChange() {
     return nearbyCafes[currentEditingPlayground.uid] ? { no_cafe: true } : {};
 }
 
+// "Move the pin" in the edit form: hides the form while the right spot is chosen on the map
+let movedPin        = null;   // the suggested location, or null to leave the pin where it is
+let movingPinMarker = null;   // only on the map while choosing
+
+function setMovedPin(position) {
+    movedPin = position;
+    const from = position && getPlaygroundCoordinates(currentEditingPlayground.data);
+    document.getElementById('movePinStatus').textContent = !position ? ''
+        : from ? `New location chosen, ${formatMetres(map.distance(from, position))} from the current pin.` : 'New location chosen.';
+    document.getElementById('undoMovePinBtn').style.display = position ? '' : 'none';
+}
+
+function formatMetres(metres) {
+    return metres < 1000 ? `${Math.round(metres)} m` : `${(metres / 1000).toFixed(1)} km`;
+}
+
+function startMovingPin() {
+    if (isSelectingLocation) deactivateLocationSelection();
+    const start = movedPin || getPlaygroundCoordinates(currentEditingPlayground.data) || map.getCenter();
+    document.getElementById('editModal').style.display = 'none';
+    map.closePopup();
+    map.setView(start, Math.max(map.getZoom(), 17));
+    movingPinMarker = L.marker(start, {
+        draggable: true, zIndexOffset: 1000,
+        icon: L.divIcon({ html: '<div class="temp-location-marker">📍</div>', className: 'temp-location-marker-container', iconSize: [32, 32], iconAnchor: [16, 32] })
+    }).addTo(map);
+    map.on('click', placeMovingPin);
+    document.getElementById('map').classList.add('map-click-mode');
+    document.getElementById('movePinBar').style.display = 'block';
+    document.body.classList.add('moving-pin');
+}
+
+function placeMovingPin(e) {
+    movingPinMarker.setLatLng(e.latlng);
+}
+
+function stopMovingPin() {
+    if (!movingPinMarker) return;
+    map.off('click', placeMovingPin);
+    map.removeLayer(movingPinMarker);
+    movingPinMarker = null;
+    document.getElementById('map').classList.remove('map-click-mode');
+    document.getElementById('movePinBar').style.display = 'none';
+    document.body.classList.remove('moving-pin');
+}
+
+function finishMovingPin(save) {
+    if (save) {
+        const { lat, lng } = movingPinMarker.getLatLng().wrap();
+        const from = getPlaygroundCoordinates(currentEditingPlayground.data);
+        setMovedPin(from && map.distance(from, { lat, lng }) < 1 ? null : { lat, lng });
+    }
+    stopMovingPin();
+    document.getElementById('editModal').style.display = 'block';
+}
+
+function setupMovePin() {
+    document.getElementById('movePinBtn').addEventListener('click', startMovingPin);
+    document.getElementById('undoMovePinBtn').addEventListener('click', () => setMovedPin(null));
+    document.getElementById('saveMovePinBtn').addEventListener('click', () => finishMovingPin(true));
+    document.getElementById('cancelMovePinBtn').addEventListener('click', () => finishMovingPin(false));
+}
+
 function setupModalEventListeners() {
+    setupMovePin();
     document.getElementById('edit-no_cafe').addEventListener('change', updateCafeInputs);
     const modal    = document.getElementById('editModal');
     const closeBtn = document.getElementById('closeModalBtn');
@@ -2045,6 +2112,7 @@ function initialiseAddNewPlayground() {
 }
 
 function toggleLocationSelection() {
+    stopMovingPin();
     const addBtn       = document.getElementById('addNewPlaygroundBtn');
     const mapContainer = document.getElementById('map');
     isSelectingLocation = !isSelectingLocation;
@@ -2092,6 +2160,8 @@ function openNewPlaygroundModal(lat, lng) {
     document.getElementById('editCafeSection').style.display = 'none';
     showRemoveForm(false);
     document.getElementById('openRemoveBtn').style.display = 'none';
+    document.getElementById('movePinSection').style.display = 'none';
+    setMovedPin(null);
     header.textContent = 'Add New Playground';
     modal.style.display = 'block';
     showNotification('Fill in the playground details below', 'success');
@@ -2453,7 +2523,7 @@ async function submitEditToSupabase(formData) {
                 status: 'pending'
             });
             if (!formData.hasNewPhoto) delete payload.photo;
-            Object.assign(payload, getCafeChange());
+            Object.assign(payload, getCafeChange(), movedPin);
             await postToEdgeFunction('playgrounds_edits', payload);
             return { success: true };
         }
@@ -2529,7 +2599,7 @@ function readEditForm() {
     const fields = [...document.querySelectorAll('#editForm input, #editForm select, #editForm textarea')]
         .filter(el => el.id !== 'edit-email')
         .map(el => el.type === 'checkbox' ? el.checked : el.value.trim());
-    return JSON.stringify([fields, editModalSelectedKeywords]);
+    return JSON.stringify([fields, editModalSelectedKeywords, movedPin]);
 }
 
 function setupFormSubmission() {

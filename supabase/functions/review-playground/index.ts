@@ -4,7 +4,7 @@
 // Request: { type, id, code } to view, plus action: 'approve' or 'reject' to finish the review.
 // Deploy with "Verify JWT" off: the publishable key is checked in serveJson() instead.
 import {
-  adminClient, describeSubmission, isValidReview, playgroundFields, reply, type Row, serveJson, type SubmissionType, TYPES,
+  adminClient, currentPoint, describeSubmission, isValidReview, playgroundFields, pointFrom, reply, type Row, serveJson, type SubmissionType, TYPES,
 } from '../_shared/submissions.ts';
 
 type Client = ReturnType<typeof adminClient>;
@@ -23,9 +23,10 @@ async function publishPhoto(supabase: Client, path: string) {
 }
 
 async function approveEdit(supabase: Client, edit: Row) {
-  const { geom, photo: _photo, ...update } = playgroundFields(edit);
+  const { geom: _geom, lat: _lat, lng: _lng, photo: _photo, ...update } = playgroundFields(edit);
+  const point = pointFrom(edit);
   if (photoPath(edit)) update.photo = photoPath(edit);
-  if (geom) Object.assign(update, { geom, boundaries_updated: false });
+  if (point) Object.assign(update, { geom: `SRID=4326;POINT(${point.lng} ${point.lat})`, boundaries_updated: false });
   update.last_visit_date = edit.submitted_at;
   check(await supabase.from('playgrounds_main').update(update).eq('uid', edit.uid).select('uid').single());
   if (edit.no_cafe != null) {
@@ -90,6 +91,7 @@ serveJson(async (body) => {
       removal: Boolean(submission.remove_reason),
       lat: submission.lat,
       lng: submission.lng,
+      currentLocation: currentPoint(current),
       photoUrl: photo?.data?.signedUrl,
     });
   }
