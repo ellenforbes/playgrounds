@@ -2203,17 +2203,16 @@ function setupModalEventListeners() {
 
 // ===== EDIT LIBRARIES AND POOLS =====
 
-// The details people can suggest changes to. The server has the same lists: supabase/functions/_shared/places.ts
+// The details people can suggest changes to. The server checks them: supabase/functions/_shared/places.ts
 const PLACE_FIELDS = [
     { name: 'name',    label: 'Name',    required: true },
     { name: 'address', label: 'Address' },
-    { name: 'council', label: 'Council', required: true },
     { name: 'website', label: 'Website', type: 'url', max: 500 }
 ];
 const PLACE_FORMS = {
     library: {
         table: 'libraries', title: 'Library', find: id => librariesData?.find(lib => lib.id === id),
-        fields: [...PLACE_FIELDS, { name: 'open', label: 'Opening hours (one day per line)', rows: 7, max: 2000 }]
+        fields: [...PLACE_FIELDS, { name: 'council', label: 'Council', required: true }, { name: 'open', label: 'Opening hours (one day per line)', rows: 7, max: 2000 }]
     },
     pool: {
         table: 'pools', title: 'Pool', find: id => poolsData?.find(pool => pool.id === id),
