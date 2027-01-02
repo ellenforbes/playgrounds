@@ -169,6 +169,8 @@ ORGANIZER_IDS = [
     "82549136163",   # LoganARTS
     "1347354923",    # State Library of Queensland
     "65102065633",   # Gold Coast Libraries
+    "66571600873",   # Toowoomba Region Libraries
+    "8858533685",    # Burdekin Library
     "6212723759",    # Museum of Brisbane
     "67471959573",   # Stacey Rodda Annerly
     "104725898391",  # Living Museum of Logan
@@ -221,6 +223,8 @@ COUNCIL_ORGANIZER_IDS = {
     "32507525885",   # MidCoast Libraries and Culture
     "107190148231",  # Port Stephens Libraries
     "65102065633",   # Gold Coast Libraries
+    "66571600873",   # Toowoomba Region Libraries
+    "8858533685",    # Burdekin Library
     "82549136163",   # LoganARTS
     "104725898391",  # Living Museum of Logan
     "105438723481",  # Logan Art Gallery

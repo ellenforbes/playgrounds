@@ -1,0 +1,47 @@
+name: Scrape Gympie, Gladstone and Mackay Library Events
+
+on:
+  schedule:
+    - cron: '5 18 * * *' # Run every day at 4:05am Brisbane time
+  workflow_dispatch: # Allow manual triggering
+
+env:
+  SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+  SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+
+jobs:
+  scrape-and-upload:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+
+    - name: Set up Python
+      uses: actions/setup-python@v7
+      with:
+        python-version: '3.10'
+
+    - name: Install dependencies
+      id: install
+      run: |
+        pip install -r requirements.txt
+
+    # Each council runs even if the one before it failed
+    - name: Gympie
+      if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      run: |
+        cd event_scrapers
+        python scrape_gympie_events.py
+
+    - name: Gladstone
+      if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      run: |
+        cd event_scrapers
+        python scrape_gladstone_events.py
+
+    - name: Mackay
+      if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      run: |
+        cd event_scrapers
+        python scrape_mackay_events.py

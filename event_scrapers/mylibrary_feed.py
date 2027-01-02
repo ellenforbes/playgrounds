@@ -1,6 +1,7 @@
 """
 Shared code for council libraries that run their events on mylibrary.digital
-(scrape_logan_events.py, scrape_moretonbay_events.py, scrape_noosa_events.py,
+(scrape_gladstone_events.py, scrape_gympie_events.py, scrape_logan_events.py,
+scrape_mackay_events.py, scrape_moretonbay_events.py, scrape_noosa_events.py,
 scrape_scenicrim_events.py, scrape_tweed_events.py). Each has a public RSS feed at
   https://<library>.events.mylibrary.digital/rss   (about a month of events)
 

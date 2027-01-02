@@ -15,6 +15,8 @@
 --   * events_tweed: added Tweed library events, in NSW time (run create_events_tweed.sql first).
 --   * events_moretonbay: added City of Moreton Bay library events (run create_events_moretonbay.sql first).
 --   * events_noosa: added Noosa library events (run create_events_noosa.sql first).
+--   * events_gympie, events_gladstone, events_mackay: added their library events
+--     (run create_events_gympie_gladstone_mackay.sql first).
 --   * events_sunshinecoast: added Sunshine Coast events (run create_events_sunshinecoast.sql first).
 --   * events_ipswich: added Ipswich Art Gallery events (run create_events_ipswich.sql first).
 --   * Hunter councils, Eventbrite and playgroups_nsw: these store local time labelled as UTC, so compare
@@ -417,6 +419,66 @@ BEGIN
     WHERE ns.latitude IS NOT NULL AND ns.longitude IS NOT NULL
       AND ns.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
   ),
+  gympie_events_filtered AS (
+    SELECT
+      gy.id,
+      gy.title AS subject,
+      gy.description,
+      gy.datetime AS start_datetime,
+      TO_CHAR(gy.datetime AT TIME ZONE 'Australia/Brisbane', 'FMDay FMDDth "of" FMMonth, FMHH12:MIam') AS formatteddatetime,
+      NULL::json AS event_type,
+      NULL::json AS agerange,
+      gy.latitude,
+      gy.longitude,
+      NULL::text AS cost,
+      NULL::text AS bookingsrequired,
+      gy.url AS web_link,
+      gy.location,
+      gy.display_category
+    FROM events_gympie gy
+    WHERE gy.latitude IS NOT NULL AND gy.longitude IS NOT NULL
+      AND gy.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
+  ),
+  gladstone_events_filtered AS (
+    SELECT
+      gl.id,
+      gl.title AS subject,
+      gl.description,
+      gl.datetime AS start_datetime,
+      TO_CHAR(gl.datetime AT TIME ZONE 'Australia/Brisbane', 'FMDay FMDDth "of" FMMonth, FMHH12:MIam') AS formatteddatetime,
+      NULL::json AS event_type,
+      NULL::json AS agerange,
+      gl.latitude,
+      gl.longitude,
+      NULL::text AS cost,
+      NULL::text AS bookingsrequired,
+      gl.url AS web_link,
+      gl.location,
+      gl.display_category
+    FROM events_gladstone gl
+    WHERE gl.latitude IS NOT NULL AND gl.longitude IS NOT NULL
+      AND gl.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
+  ),
+  mackay_events_filtered AS (
+    SELECT
+      mk.id,
+      mk.title AS subject,
+      mk.description,
+      mk.datetime AS start_datetime,
+      TO_CHAR(mk.datetime AT TIME ZONE 'Australia/Brisbane', 'FMDay FMDDth "of" FMMonth, FMHH12:MIam') AS formatteddatetime,
+      NULL::json AS event_type,
+      NULL::json AS agerange,
+      mk.latitude,
+      mk.longitude,
+      NULL::text AS cost,
+      NULL::text AS bookingsrequired,
+      mk.url AS web_link,
+      mk.location,
+      mk.display_category
+    FROM events_mackay mk
+    WHERE mk.latitude IS NOT NULL AND mk.longitude IS NOT NULL
+      AND mk.datetime BETWEEN NOW() AND (NOW() + INTERVAL '28 days')
+  ),
   sunshinecoast_events_filtered AS (
     SELECT
       sc.id,
@@ -554,6 +616,12 @@ BEGIN
     SELECT 'moretonbay_events' AS source, e.* FROM moretonbay_events_filtered e
     UNION ALL
     SELECT 'noosa_events' AS source, e.* FROM noosa_events_filtered e
+    UNION ALL
+    SELECT 'gympie_events' AS source, e.* FROM gympie_events_filtered e
+    UNION ALL
+    SELECT 'gladstone_events' AS source, e.* FROM gladstone_events_filtered e
+    UNION ALL
+    SELECT 'mackay_events' AS source, e.* FROM mackay_events_filtered e
     UNION ALL
     SELECT 'sunshinecoast_events' AS source, e.* FROM sunshinecoast_events_filtered e
     UNION ALL

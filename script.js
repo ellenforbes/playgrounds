@@ -1343,7 +1343,8 @@ function eventDates(event) {
         const all = [next, ...(event.later_dates || [])].map(({ start, text, link }) => ({
             date: start ? new Date(start) : parseEventDate(text), text, link,
         }));
-        event._dates = all.filter((d, i) => i === 0 || +d.date !== +all[i - 1].date);  // listed twice at the same time
+        const now = new Date();  // the events list can be up to six hours old, so leave out dates that have started
+        event._dates = all.filter((d, i) => !(d.date && d.date < now) && (i === 0 || +d.date !== +all[i - 1].date));  // or are listed twice at the same time
     }
     return event._dates;
 }

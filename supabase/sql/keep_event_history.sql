@@ -77,6 +77,9 @@ BEGIN
     ('events_redland',       'datetime',       'Australia/Brisbane', 'utc'),
     ('events_moretonbay',    'datetime',       'Australia/Brisbane', 'utc'),
     ('events_noosa',         'datetime',       'Australia/Brisbane', 'utc'),
+    ('events_gympie',        'datetime',       'Australia/Brisbane', 'utc'),
+    ('events_gladstone',     'datetime',       'Australia/Brisbane', 'utc'),
+    ('events_mackay',        'datetime',       'Australia/Brisbane', 'utc'),
     ('events_sunshinecoast', 'datetime',       'Australia/Brisbane', 'utc'),
     ('events_ipswich',       'datetime',       'Australia/Brisbane', 'utc'),
     ('events_facebook',      'date_timestamp', 'Australia/Brisbane', 'utc'),
@@ -102,5 +105,5 @@ BEGIN
   END LOOP;
 END $$;
 
--- Check: this should say 23
+-- Check: this should say 26
 SELECT count(*) AS tables_keeping_history FROM pg_trigger WHERE tgname = 'save_event_history';

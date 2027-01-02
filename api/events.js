@@ -10,6 +10,8 @@ module.exports = async (req, res) => {
     if (error) throw new Error(error.message);
     const data = all.filter(e => inCoverageArea({ lat: e.latitude, lng: e.longitude }));
 
+    // Vercel keeps a copy for six hours, so map visits don't each load every event from Supabase
+    res.setHeader('Vercel-CDN-Cache-Control', 'max-age=21600');
     return res.status(200).json({ data, count: data.length });
 
   } catch (error) {
