@@ -1465,16 +1465,20 @@ function getOpenDays(hours) {
     return openDays;
 }
 
-function populateLibraryCouncils() {
-    const select = document.getElementById('filterLibrariesCouncil');
-    [...new Set(librariesData.map(lib => lib.council).filter(Boolean))].sort()
-        .forEach(council => select.add(new Option(council, council)));
+function getLibraryCouncilText() {
+    return document.getElementById('filterLibrariesCouncil').value.trim().toLowerCase();
 }
 
-// The chosen council may be far from where the map is
+function populateLibraryCouncils() {
+    const list = document.getElementById('libraryCouncils');
+    [...new Set(librariesData.map(lib => lib.council).filter(Boolean))].sort()
+        .forEach(council => list.append(new Option(council, council)));
+}
+
+// The council may be far from where the map is. Moves only once its whole name is typed or chosen.
 function zoomToLibraryCouncil() {
-    const council = document.getElementById('filterLibrariesCouncil').value;
-    const points  = (librariesData || []).filter(lib => lib.council === council && lib.latitude != null && lib.longitude != null)
+    const council = getLibraryCouncilText();
+    const points  = (librariesData || []).filter(lib => lib.council?.toLowerCase() === council && lib.latitude != null && lib.longitude != null)
         .map(lib => [lib.latitude, lib.longitude]);
     if (council && points.length) map.fitBounds(points, { padding: [40, 40], maxZoom: 14 });
 }
@@ -1483,13 +1487,13 @@ function zoomToLibraryCouncil() {
 function filterLibraries() {
     if (!librariesData?.length) return;
 
-    const council = document.getElementById('filterLibrariesCouncil').value;
+    const council = getLibraryCouncilText();
     const days    = [...document.querySelectorAll('.library-day-cb:checked')].map(cb => Number(cb.value));
 
     librariesClusterGroup.clearLayers();
     librariesData.forEach(lib => {
         if (lib.latitude != null && lib.longitude != null
-            && (!council || lib.council === council)
+            && (!council || lib.council?.toLowerCase().includes(council))
             && (!days.length || days.some(day => lib.openDays.has(day)))) {
             librariesClusterGroup.addLayer(createLibraryMarker(lib));
         }
