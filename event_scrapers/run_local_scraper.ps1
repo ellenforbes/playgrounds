@@ -3,9 +3,11 @@
 #   - scrape_newcastle_events.py: newcastlelibraries.com.au's Cloudflare blocks GitHub's servers
 #   - scrape_maitland_events.py: maitlandlibrary.com.au doesn't answer GitHub's servers
 #   - scrape_sunshinecoast_events.py: the council's site sends GitHub's servers blank pages (weekly)
+#   - scrape_store_events.py Bunnings: Bunnings refuses requests from GitHub's servers (weekly)
 #   - scrape_facebook_events.py:  needs Ellen's logged-in Facebook Chrome profile
 #
 # Usage:  run_local_scraper.ps1 -Script scrape_newcastle_events.py
+#         run_local_scraper.ps1 -Script scrape_store_events.py -ScraperArgs Bunnings
 #
 # Supabase credentials are read from a private file outside the repo:
 #   %USERPROFILE%\.playgrounds\supabase.env   containing two lines:
@@ -14,7 +16,10 @@
 #
 # Log: %LOCALAPPDATA%\playgrounds-scrapers\<script name>.log
 
-param([Parameter(Mandatory = $true)][string]$Script)
+param(
+    [Parameter(Mandatory = $true)][string]$Script,
+    [string]$ScraperArgs = ''   # passed on to the scraper, separated by spaces
+)
 
 $ErrorActionPreference = 'Stop'
 $python  = 'C:\Python314\python.exe'
@@ -43,7 +48,8 @@ try {
     Set-Location $workDir   # output JSON files are written here, not into the repo
     # With 'Stop', the first line of any Python warning or error would end the run and hide the rest
     $ErrorActionPreference = 'Continue'
-    & $python $scraper *>&1 | ForEach-Object { Write-Log "$_" }
+    $extra = @($ScraperArgs -split ' ' | Where-Object { $_ })
+    & $python $scraper @extra *>&1 | ForEach-Object { Write-Log "$_" }
     Write-Log "exit code: $LASTEXITCODE"
 }
 catch {

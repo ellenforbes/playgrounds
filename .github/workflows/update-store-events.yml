@@ -1,8 +1,8 @@
-name: Scrape Store Events (Bunnings, IKEA, Apple)
+name: Scrape Store Events (IKEA, Apple)
 
 on:
   schedule:
-    - cron: '25 18 * * *' # Run every day at 4:25am Brisbane time
+    - cron: '25 18 * * 0' # Run every Monday at 4:25am Brisbane time (Sunday evening in UTC)
   workflow_dispatch: # Allow manual triggering
 
 env:
@@ -26,7 +26,8 @@ jobs:
       run: |
         pip install -r requirements.txt
 
-    - name: Bunnings, IKEA and Apple
+    # Bunnings refuses GitHub's servers, so it runs on Ellen's computer (see run_local_scraper.ps1)
+    - name: IKEA and Apple
       run: |
         cd event_scrapers
-        python scrape_store_events.py
+        python scrape_store_events.py IKEA Apple

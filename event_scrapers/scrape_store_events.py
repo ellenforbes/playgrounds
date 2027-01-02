@@ -9,15 +9,19 @@ Sources, all public and read the same way the store's own web page reads them:
 
 Spotlight and Westfield also run kids' events, but their websites have a bot check, so they are not scraped.
 
+Bunnings refuses requests from GitHub's servers, so it runs on Ellen's computer (see run_local_scraper.ps1).
+IKEA and Apple run on GitHub Actions.
+
 Each store chain is replaced separately: if one can't be read, its old events stay, the others still
-update, and the run ends with an error so it shows in GitHub.
+update, and the run ends with an error.
 
 Bunnings events only name the store, so bunnings_stores.json has each store's position (from the
 bunnings.com.au store pages). A new store is reported and skipped until it's added there.
 
 Usage:
-  python scrape_store_events.py            # fetch and upload to Supabase
-  python scrape_store_events.py --dry-run  # fetch only, write a CSV preview
+  python scrape_store_events.py                       # every chain: fetch and upload to Supabase
+  python scrape_store_events.py IKEA Apple            # only these chains
+  python scrape_store_events.py Bunnings --dry-run    # fetch only, write a CSV preview
 """
 
 import json
@@ -220,14 +224,21 @@ def upload(retailer, rows):
     print(f"Uploaded {len(rows)} {retailer} events to {TABLE}")
 
 
+SCRAPERS = {"Bunnings": scrape_bunnings, "IKEA": scrape_ikea, "Apple": scrape_apple}
+
+
 def main():
     dry_run = "--dry-run" in sys.argv
+    chosen = [arg for arg in sys.argv[1:] if not arg.startswith("--")] or list(SCRAPERS)
+    unknown = [name for name in chosen if name not in SCRAPERS]
+    if unknown:
+        sys.exit(f"Unknown store: {', '.join(unknown)}. Choose from {', '.join(SCRAPERS)}.")
     preview, failed = [], []
     now = datetime.now(timezone.utc)
-    for retailer, scrape in (("Bunnings", scrape_bunnings), ("IKEA", scrape_ikea), ("Apple", scrape_apple)):
+    for retailer in chosen:
         print(f"\n{retailer}")
         try:
-            rows = [r for r in scrape() if datetime.fromisoformat(r["datetime"]) >= now]
+            rows = [r for r in SCRAPERS[retailer]() if datetime.fromisoformat(r["datetime"]) >= now]
             rows.sort(key=lambda r: (r["datetime"], r["location"]))
             print(f"{len(rows)} upcoming kids' events at {len({r['location'] for r in rows})} stores")
             if dry_run:
